@@ -911,7 +911,6 @@ function drawMenu(dtf) {
     const h = LOGO_H, w = IMG.logo.naturalWidth * h / IMG.logo.naturalHeight;
     ctx.drawImage(IMG.logo, MENU_X - w / 2, LOGO_Y - h / 2 + bob, w, h);
   } else text('SEVEN SCOP', MENU_X, 150 + bob, 76, YEL, { stroke: 4 });
-  if (ST.menuHeader) text(t(ST.menuHeader).toUpperCase(), MENU_X, MENU_Y0 - 78, 30, SKY, { stroke: 3 });
   // tombol
   const el = (now() - ST.menuT0) / 1000;
   const kSm = 1 - Math.pow(0.65, dtf * 15 / 30);
