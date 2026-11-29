@@ -1,7 +1,7 @@
 {
   "name": "Seven Scop",
   "short_name": "Seven Scop",
-  "description": "Game kartu Seven bergaya toon",
+  "description": "Game kartu bergaya toon: 7 Spade & Capsa Banting",
   "start_url": "/",
   "scope": "/",
   "display": "fullscreen",
