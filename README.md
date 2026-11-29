@@ -1,8 +1,8 @@
 # ♠ Seven Scop
 
-Game kartu bergaya toon: **7 Spade** (Seven/Sevens) dan **Capsa Banting**. Kamu lawan PC, 2 sampai 4 pemain, bisa dimainkan langsung di browser.
+Game kartu bergaya toon: **7 Spade** (Seven/Sevens), **Capsa Banting**, dan **Durak**. Kamu lawan PC, 2 sampai 4 pemain, bisa dimainkan langsung di browser.
 
-Di menu: **Main Baru → pilih game (7 Spade / Capsa) → pilih jumlah pemain**.
+Di menu: **Main Baru → pilih game (7 Spade / Capsa / Durak) → pilih jumlah pemain**.
 
 ## Cara main 7 Spade
 
@@ -21,6 +21,16 @@ Di menu: **Main Baru → pilih game (7 Spade / Capsa) → pilih jumlah pemain**.
 - Yang kartunya **habis duluan menang**.
 - Cara main: sentuh kartu untuk memilih (kartu naik), lalu tekan **BANTING!**. Keyboard: Enter = banting, P = pass.
 
+## Cara main Durak
+
+- Dek **36 kartu** (6 sampai As). Tiap pemain pegang **6 kartu**. Kartu paling bawah dek dibuka jadi **TRUF** (kartu truf berwarna pink).
+- Pemegang truf terkecil **menyerang** pemain di sebelahnya dengan 1 kartu.
+- Penahan wajib **menangkis** pakai kartu jenis sama yang lebih tinggi, atau kartu **truf** (truf hanya kalah oleh truf yang lebih tinggi). Kalau tidak bisa/tidak mau: **AMBIL** semua kartu di meja.
+- Setelah ditangkis, penyerang boleh menambah kartu yang **angkanya sudah ada di meja** (maks 6), atau tekan **BERES!** - kartu dibuang dan penahan gantian menyerang.
+- Habis tiap ronde, semua isi kartu lagi sampai 6 dari dek. Dek habis + kartu habis = **AMAN**.
+- Yang terakhir masih pegang kartu = **DURAK** (kalah).
+- Kartu **hijau** di tanganmu = boleh dimainkan. Keyboard: Enter/B = beres, A/T = ambil.
+
 Kontrol: mouse/sentuh, atau keyboard (↑ ↓ Enter Esc di menu; Esc saat main = kembali ke menu).
 
 ## Main di HP
@@ -36,6 +46,7 @@ Kontrol: mouse/sentuh, atau keyboard (↑ ↓ Enter Esc di menu; Esc saat main =
 |---|---|
 | `index.html`, `style.css`, `game.js` | Versi web (yang dipasang di Vercel) |
 | `capsa.js` | Mode Capsa Banting untuk versi web |
+| `durak.js` | Mode Durak untuk versi web |
 | `assets/img`, `assets/snd` | Gambar dan suara versi web |
 | `desktop/` | Versi desktop Python/tkinter + gambar & suaranya |
 | `vercel.json` | Pengaturan Vercel (situs statis, tanpa build) |
