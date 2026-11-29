@@ -1,13 +1,25 @@
 # ♠ Seven Scop
 
-Game kartu **Seven** (Sevens) bergaya toon: kamu lawan PC, 2 sampai 4 pemain, bisa dimainkan langsung di browser.
+Game kartu bergaya toon: **7 Spade** (Seven/Sevens) dan **Capsa Banting**. Kamu lawan PC, 2 sampai 4 pemain, bisa dimainkan langsung di browser.
 
-## Cara main
+Di menu: **Main Baru → pilih game (7 Spade / Capsa) → pilih jumlah pemain**.
+
+## Cara main 7 Spade
 
 - Kartu **♠7** membuka permainan. Setelah itu, tiap jenis kartu (Sekop, Hati, Wajik, Keriting) dimulai dari 7 lalu disambung ke atas (8 → K → As) atau ke bawah (6 → 2 → As).
 - Kartu **hijau** di tanganmu bisa dimainkan. Kalau tidak ada yang hijau, kamu wajib **membuang** satu kartu (oranye). Kartu 6 dan 8 tidak boleh dibuang selama masih ada kartu lain.
 - Kartu yang dibuang jadi minus: A = 15, K = 13, Q = 12, J = 11, angka sesuai nilainya.
 - Setelah semua kartu habis, **minus paling sedikit menang**.
+
+## Cara main Capsa Banting
+
+- Tiap pemain dapat **13 kartu**. Urutan angka: 3 (terendah) → 4 … K → A → **2 (tertinggi)**. Urutan jenis: ♦ < ♣ < ♥ < ♠.
+- Pemegang kartu terkecil (**3♦** kalau 4 pemain) buka duluan dan wajib memakai kartu itu.
+- Kombinasi: **satuan, pair, tris**, dan **5 kartu**: straight < flush < full house < four of a kind < straight flush.
+- Lawan harus membalas dengan jumlah kartu yang sama dan lebih tinggi, atau **PASS**. Kalau semua pass, yang terakhir main dapat giliran bebas.
+- **BOM:** four of a kind atau straight flush boleh membanting kartu 2 satuan.
+- Yang kartunya **habis duluan menang**.
+- Cara main: sentuh kartu untuk memilih (kartu naik), lalu tekan **BANTING!**. Keyboard: Enter = banting, P = pass.
 
 Kontrol: mouse/sentuh, atau keyboard (↑ ↓ Enter Esc di menu; Esc saat main = kembali ke menu).
 
@@ -23,6 +35,7 @@ Kontrol: mouse/sentuh, atau keyboard (↑ ↓ Enter Esc di menu; Esc saat main =
 | Folder / file | Isi |
 |---|---|
 | `index.html`, `style.css`, `game.js` | Versi web (yang dipasang di Vercel) |
+| `capsa.js` | Mode Capsa Banting untuk versi web |
 | `assets/img`, `assets/snd` | Gambar dan suara versi web |
 | `desktop/` | Versi desktop Python/tkinter + gambar & suaranya |
 | `vercel.json` | Pengaturan Vercel (situs statis, tanpa build) |

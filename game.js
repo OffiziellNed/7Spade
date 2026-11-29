@@ -297,7 +297,7 @@ function later(ms, fn) { const g = GEN; setTimeout(() => { if (g === GEN) fn(); 
 
 // ======================= STATE =======================
 const ST = {
-  scene: 'menu',
+  scene: 'menu', mode: 'seven',   // mode: 'seven' (7 Spade) atau 'capsa' (Capsa Banting)
   // game
   players: [], board: {}, current: 0, isFirst: true, active: false, busy: false, sort: 'warna',
   last: null, lastAnim: null, hidden: null, pop: null, fly: null, fx: [], comics: [],
@@ -334,6 +334,7 @@ const points = p => p.dead.concat(p.hand).reduce((a, c) => a + RANK_POINTS[c.r],
 
 function startGame(n) {
   GEN++; tweens = []; stopSound();
+  ST.mode = 'seven';
   ST.dialog = null; ST.overlay = null; ST.fly = null; ST.pop = null; ST.hidden = null; ST.fx = []; ST.comics = []; ST.wiggle = {};
   const deck = []; for (const s of SUITS) for (const r of RANKS) deck.push({ s, r });
   for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
@@ -476,6 +477,7 @@ function endGame() {
 
 // ======================= TANGAN PEMAIN =======================
 function layoutHand() {
+  if (ST.mode === 'capsa') { capLayout(); return; }
   const old = {}; for (const h of ST.hand) old[cardKey(h.c)] = h.off;
   ST.hand = [];
   if (!ST.players.length) return;
@@ -834,13 +836,21 @@ function menuMain(sel = 0) {
     { lab: () => t('exit'), act: doExit, style: 'exit' },
   ], sel);
 }
-function menuNew() {
+function menuNew(sel = 0) {
   setMenu('new_game', [
-    { lab: () => t('p2'), act: () => showDeal(2), style: 'main' },
-    { lab: () => t('p3'), act: () => showDeal(3), style: 'main' },
-    { lab: () => t('p4'), act: () => showDeal(4), style: 'main' },
+    { lab: () => t('g_seven'), act: () => menuPlayers('seven'), style: 'main' },
+    { lab: () => t('g_capsa'), act: () => menuPlayers('capsa'), style: 'main' },
     { lab: () => t('back'), act: () => menuMain(0), style: 'back' },
-  ]);
+  ], sel);
+}
+function menuPlayers(mode) {
+  const go = n => { ST.mode = mode; showDeal(n); };
+  setMenu(mode === 'capsa' ? 'h_capsa' : 'h_seven', [
+    { lab: () => t('p2'), act: () => go(2), style: 'main' },
+    { lab: () => t('p3'), act: () => go(3), style: 'main' },
+    { lab: () => t('p4'), act: () => go(4), style: 'main' },
+    { lab: () => t('back'), act: () => menuNew(mode === 'capsa' ? 1 : 0), style: 'back' },
+  ], 2);
 }
 function menuOptions(sel = 0) {
   setMenu('options', [
@@ -860,6 +870,8 @@ function menuBack() {
   if (ST.menuHeader === 'language') menuOptions(0);
   else if (ST.menuHeader === 'options') menuMain(1);
   else if (ST.menuHeader === 'new_game') menuMain(0);
+  else if (ST.menuHeader === 'h_seven') menuNew(0);
+  else if (ST.menuHeader === 'h_capsa') menuNew(1);
 }
 function doExit() {
   try { window.close(); } catch (e) { }
@@ -947,7 +959,7 @@ function dealFinish() {
   ST.dealTok++; stopSound();
   ST.scene = 'game';
   topbar.classList.remove('hidden'); logEl.classList.remove('hidden');
-  startGame(ST.dealN);
+  if (ST.mode === 'capsa') capStart(ST.dealN); else startGame(ST.dealN);
 }
 function drawDeal() {
   drawCoverImage(IMG.deal, 1 / 3);
@@ -1050,6 +1062,7 @@ cv.addEventListener('pointerdown', e => {
     else { const [x1, y1, x2, y2] = dlgBox(); if (!(x1 <= x && x <= x2 && y1 <= y && y <= y2)) closeDialog(ST.dialog.cancel); }
     return;
   }
+  if (ST.mode === 'capsa') { capPointer(x, y, e); return; }
   for (let i = ST.hand.length - 1; i >= 0; i--) {
     const h = ST.hand[i];
     if (Math.abs(x - h.x) <= h.w / 2 && Math.abs(y - (h.y + h.off)) <= h.h / 2) { humanClick(h.c); return; }
@@ -1086,6 +1099,10 @@ window.addEventListener('keydown', e => {
     e.preventDefault(); return;
   }
   if (ST.overlay && (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ')) { closeOverlay(); return; }
+  if (ST.mode === 'capsa' && !ST.overlay) {
+    if (e.key === 'Enter') { capHumanPlay(); return; }
+    if (e.key === 'p' || e.key === 'P') { capHumanPass(); return; }
+  }
   if (e.key === 'Escape') askMenu();
 });
 
@@ -1096,6 +1113,7 @@ function frame() {
   runTweens();
   if (ST.scene === 'menu') drawMenu(dtf);
   else if (ST.scene === 'deal') drawDeal();
+  else if (ST.mode === 'capsa') drawCapsa(dtf);
   else drawGame(dtf);
   requestAnimationFrame(frame);
 }
