@@ -18,6 +18,8 @@ Object.assign(TXT.en, {
   cap_log_start: 'Capsa {n} players - {name} leads, must use {card}',
   cap_log_play: '{name}: {combo} {cards}', cap_log_pass: '{name} passes', cap_log_new: '{name} gets a free lead',
   cap_log_end: 'Game over! {name} is out of cards',
+  g_warzone: '♣ War Zone', h_warzone: 'War Zone', wz_pick: 'tap a green card to throw it',
+  wz_log_start: 'War Zone {n} players - single cards only, {name} starts',
 });
 Object.assign(TXT.id, {
   g_seven: '♠ 7 Spade', g_capsa: '♦ Capsa', h_seven: '7 Spade', h_capsa: 'Capsa Banting',
@@ -29,6 +31,8 @@ Object.assign(TXT.id, {
   cap_log_start: 'Capsa {n} pemain - {name} buka duluan, wajib pakai {card}',
   cap_log_play: '{name}: {combo} {cards}', cap_log_pass: '{name} pass', cap_log_new: '{name} dapat giliran bebas',
   cap_log_end: 'Selesai! Kartu {name} habis duluan',
+  g_warzone: '♣ War Zone', h_warzone: 'War Zone', wz_pick: 'sentuh kartu hijau untuk dikeluarkan',
+  wz_log_start: 'War Zone {n} pemain - cuma kartu satuan, {name} mulai duluan',
 });
 
 // ======================= NILAI KARTU =======================
@@ -42,7 +46,7 @@ const capName = cb => t('cap_names')[cb.kind];
 // kenali kombinasi; null kalau tidak sah
 function capClassify(cards) {
   const n = cards.length;
-  if (![1, 2, 3, 5].includes(n)) return null;
+  if (![1, 2, 3, 5].includes(n) || (CAP.war && n !== 1)) return null;
   const vs = cards.map(capVal).sort((a, b) => b - a);
   const ranks = cards.map(c => c.r), same = ranks.every(r => r === ranks[0]);
   if (n === 1) return { kind: 'single', n, tier: 0, pw: [vs[0]], cards };
@@ -82,6 +86,7 @@ function capBeats(a, b) {
 // semua kombinasi sah dari satu tangan
 function capCombos(hand) {
   const out = [], h = hand, L = h.length;
+  if (CAP.war) return h.map(c => capClassify([c]));
   for (let i = 0; i < L; i++) {
     out.push(capClassify([h[i]]));
     for (let j = i + 1; j < L; j++) {
@@ -96,7 +101,7 @@ function capCombos(hand) {
 }
 
 // ======================= STATE =======================
-const CAP = { table: null, under: null, passed: new Set(), first: true, starter: null, sel: new Set(), fly: [], clearK: 0, landK: 1, msg: null };
+const CAP = { war: false, table: null, under: null, passed: new Set(), first: true, starter: null, sel: new Set(), fly: [], clearK: 0, landK: 1, msg: null };
 const CAP_C = [565, 282], PILE_W = 74, PILE_H = 104, PILE_STEP = 60;
 const CAP_RX = (RIGHT_BOX[0] + RIGHT_BOX[2]) / 2, CAP_BTN = [[CAP_RX, 352], [CAP_RX, 432]], CAP_BW = 172, CAP_BH = 58;
 const CAP_HAND_CX = 545, CAP_HAND_Y = 655;
@@ -108,9 +113,9 @@ function capSeat(i) {
 }
 const capSeatOrHand = i => i === 0 ? [CAP_HAND_CX, 560] : [capSeat(i)[0], capSeat(i)[1] - 70];
 
-function capStart(n) {
+function capStart(n, war = false) {
   GEN++; tweens = []; stopSound();
-  ST.mode = 'capsa';
+  ST.mode = war ? 'warzone' : 'capsa'; CAP.war = war;
   ST.dialog = null; ST.overlay = null; ST.fly = null; ST.pop = null; ST.hidden = null; ST.fx = []; ST.comics = []; ST.wiggle = {};
   const deck = []; for (const s of SUITS) for (const r of RANKS) deck.push({ s, r });
   for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
@@ -119,10 +124,11 @@ function capStart(n) {
   // kartu terkecil yang dibagikan (3♦ kalau 4 pemain) -> pemegangnya jalan duluan
   let starter = null, who = 0;
   ST.players.forEach((p, i) => p.hand.forEach(c => { if (!starter || capVal(c) < capVal(starter)) { starter = c; who = i; } }));
-  Object.assign(CAP, { table: null, under: null, passed: new Set(), first: true, starter, sel: new Set(), fly: [], clearK: 0, landK: 1, msg: null });
+  if (war) { who = Math.floor(Math.random() * n); starter = null; }      // War Zone: siapa saja bisa mulai
+  Object.assign(CAP, { table: null, under: null, passed: new Set(), first: !war, starter, sel: new Set(), fly: [], clearK: 0, landK: 1, msg: null });
   ST.active = true; ST.busy = false; ST.last = null; ST.sort = 'angka';
   ST.current = who;
-  logLine(t('cap_log_start', { n, name: ST.players[who].name, card: cardStr(starter) }));
+  logLine(war ? t('wz_log_start', { n, name: ST.players[who].name }) : t('cap_log_start', { n, name: ST.players[who].name, card: cardStr(starter) }));
   refresh();
   capTurnStart();
 }
@@ -227,7 +233,7 @@ function capEnd(wi) {
 
 // ======================= OTAK PC =======================
 function capBot() {
-  if (ST.mode !== 'capsa' || !ST.active || ST.busy) return;
+  if ((ST.mode !== 'capsa' && ST.mode !== 'warzone') || !ST.active || ST.busy) return;
   if (ST.dialog) { later(200, capBot); return; }
   const pi = ST.current; if (pi === 0) return;
   const p = ST.players[pi], all = capCombos(p.hand);
@@ -288,6 +294,12 @@ function capHumanPass() {
 function capToggle(card) {
   if (!ST.active) return;
   const k = cardKey(card);
+  if (CAP.war) {
+    if (ST.dialog || ST.overlay || !capMyTurn()) return;
+    const err = capCheck([card]);
+    if (err) { CAP.msg = { text: err, t0: now() }; ST.wiggle[k] = now(); return; }
+    capPlay(0, capClassify([card])); return;
+  }
   if (CAP.sel.has(k)) CAP.sel.delete(k); else CAP.sel.add(k);
   for (const h of ST.hand) h.sel = CAP.sel.has(cardKey(h.c));
 }
@@ -297,7 +309,7 @@ function capBtnHit(x, y) {
 }
 function capPointer(x, y, e) {
   const b = capBtnHit(x, y);
-  if (b === 0) { capHumanPlay(); return; }
+  if (b === 0 && !CAP.war) { capHumanPlay(); return; }
   if (b === 1) { capHumanPass(); return; }
   for (let i = ST.hand.length - 1; i >= 0; i--) {
     const h = ST.hand[i];
@@ -324,9 +336,10 @@ function capLayout() {
   const xs = []; let x = 0, prev = null;
   for (const c of sorted) { if (ST.sort === 'warna' && prev && prev !== c.s) x += SUIT_GAP * hs; xs.push(x); x += step; prev = c.s; }
   const total = xs.length ? xs[xs.length - 1] + w : 0, off = CAP_HAND_CX - total / 2 + w / 2;
+  const canPlay = CAP.war && capMyTurn();
   sorted.forEach((c, i) => {
     const k = cardKey(c);
-    ST.hand.push({ c, x: off + xs[i], y: CAP_HAND_Y, w, h, sel: CAP.sel.has(k), off: old[k] || 0 });
+    ST.hand.push({ c, x: off + xs[i], y: CAP_HAND_Y, w, h, sel: CAP.sel.has(k), play: canPlay && !capCheck([c]), off: old[k] || 0 });
   });
 }
 
@@ -412,7 +425,7 @@ function capDrawSide() {
   const my = capMyTurn(), [px, py] = ST.pointer, hv = (!ST.dialog && !ST.overlay) ? capBtnHit(px, py) : -1;
   const canPlay = my && !capCheck(sel), canPass = my && !!CAP.table;
   const pulse = canPlay && S.anim ? Math.sin(now() / 140) * 0.5 + 0.5 : 0;
-  capButton(CAP_BTN[0][0], CAP_BTN[0][1] - pulse * 3, t('cap_play'), YEL, canPlay, hv === 0);
+  if (!CAP.war) capButton(CAP_BTN[0][0], CAP_BTN[0][1] - pulse * 3, t('cap_play'), YEL, canPlay, hv === 0);
   capButton(CAP_BTN[1][0], CAP_BTN[1][1], t('cap_pass'), PINK, canPass, hv === 1);
   return hv;
 }
@@ -427,7 +440,7 @@ function drawCapsa(dtf) {
   ctx.fillStyle = gr; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
   toonPanel(...BOARD_BOX, PANEL); toonPanel(...RIGHT_BOX, PANEL); toonPanel(...HAND_BOX, PANEL_H);
   text(t('your_cards'), 40, 556, 18, YEL, { stroke: 2, align: 'left' });
-  text(t('cap_pick'), 60 + measure(t('your_cards'), 18), 557, 14, '#e0ffe9', { stroke: 1.5, align: 'left' });
+  text(CAP.war ? t('wz_pick') : t('cap_pick'), 60 + measure(t('your_cards'), 18), 557, 14, '#e0ffe9', { stroke: 1.5, align: 'left' });
 
   capDrawPile();
   for (let i = 1; i < ST.players.length; i++) capDrawSeat(i);
@@ -441,12 +454,17 @@ function drawCapsa(dtf) {
     for (let i = ST.hand.length - 1; i >= 0; i--) { const h = ST.hand[i]; if (Math.abs(px - h.x) <= h.w / 2 && Math.abs(py - (h.y + h.off)) <= h.h / 2) { hoverIdx = i; break; } }
   }
   const my = capMyTurn();
-  ST.hand.forEach((h, i) => { const target = (h.sel ? -28 : 0) + (i === hoverIdx && !h.sel ? -8 : 0); h.off += (target - h.off) * kSm; });
+  const ph = now() / 1000 * 4.5;
+  ST.hand.forEach((h, i) => {
+    let target = (h.sel ? -28 : 0) + (i === hoverIdx && !h.sel ? -8 : 0);
+    if (h.play) { if (S.bob && S.anim) target -= 3.5 * Math.sin(ph + i * 0.6); if (i === hoverIdx) target -= 6; }
+    h.off += (target - h.off) * kSm;
+  });
   ST.hand.forEach(h => {
     const w0 = ST.wiggle[cardKey(h.c)]; let wx = 0;
     if (w0) { const k = (now() - w0) / Math.max(1, dur(360)); if (k >= 1) delete ST.wiggle[cardKey(h.c)]; else wx = Math.sin(k * Math.PI * 6) * 7 * (1 - k); }
     const starter = CAP.first && CAP.starter && cardKey(h.c) === cardKey(CAP.starter);
-    drawCard(h.x + wx, h.y + h.off, h.w, h.h, h.c, { face: h.sel ? (my ? PLAY_C : YEL) : starter ? ACE_C : FACE, dim: !ST.active });
+    drawCard(h.x + wx, h.y + h.off, h.w, h.h, h.c, { face: h.sel || h.play ? (my ? PLAY_C : YEL) : starter ? ACE_C : FACE, dim: !ST.active });
   });
   cv.style.cursor = (hoverIdx >= 0 || hv >= 0 || (ST.dialog && dialogHit(...ST.pointer) >= 0)) ? 'pointer' : '';
 

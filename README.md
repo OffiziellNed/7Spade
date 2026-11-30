@@ -23,10 +23,11 @@ Di menu: **Main Baru → pilih game (7 Spade / Capsa / War Zone) → pilih jumla
 
 ## Cara main War Zone
 
-- Tiap pemain pegang **13 kartu**, main **13 ronde**.
-- Tiap ronde semua pemain mengeluarkan **1 kartu tertutup**, lalu dibuka bersamaan - **WAR!**
-- Kartu **terbesar** menang ronde dan dapat ⭐. Urutan sama seperti Capsa: 3 < 4 < … < K < A < **2**, kalau angkanya sama: ♠ > ♥ > ♣ > ♦ (tidak pernah seri).
-- Setelah 13 ronde, **bintang terbanyak menang**. Strateginya: kapan kartu besar dipakai, kapan kartu kecil dikorbankan.
+- Seperti Capsa, tapi **cuma boleh 1 kartu** setiap giliran. Semua kartu terbuka, tiap pemain 13 kartu.
+- Siapa saja bisa mulai (diacak). Pemain berikutnya harus mengeluarkan kartu yang **lebih besar**, atau **PASS**.
+- Urutan sama seperti Capsa: 3 < 4 < … < K < A < **2**, dan kalau angkanya sama: ♠ > ♥ > ♣ > ♦.
+- Kalau semua pass, yang terakhir mengeluarkan kartu dapat giliran **bebas**.
+- Yang kartunya **habis duluan menang**. Kartu hijau = bisa dikeluarkan, sentuh langsung untuk main.
 
 Kontrol: mouse/sentuh, atau keyboard (↑ ↓ Enter Esc di menu; Esc saat main = kembali ke menu).
 
@@ -42,8 +43,8 @@ Kontrol: mouse/sentuh, atau keyboard (↑ ↓ Enter Esc di menu; Esc saat main =
 | Folder / file | Isi |
 |---|---|
 | `index.html`, `style.css`, `game.js` | Versi web (yang dipasang di Vercel) |
-| `capsa.js` | Mode Capsa Banting untuk versi web |
-| `warzone.js` | Mode War Zone untuk versi web |
+| `capsa.js` | Mode Capsa Banting & War Zone untuk versi web |
+
 | `assets/img`, `assets/snd` | Gambar dan suara versi web |
 | `desktop/` | Versi desktop Python/tkinter + gambar & suaranya |
 | `vercel.json` | Pengaturan Vercel (situs statis, tanpa build) |

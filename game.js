@@ -477,8 +477,7 @@ function endGame() {
 
 // ======================= TANGAN PEMAIN =======================
 function layoutHand() {
-  if (ST.mode === 'capsa') { capLayout(); return; }
-  if (ST.mode === 'warzone') { wzLayout(); return; }
+  if (ST.mode === 'capsa' || ST.mode === 'warzone') { capLayout(); return; }
   const old = {}; for (const h of ST.hand) old[cardKey(h.c)] = h.off;
   ST.hand = [];
   if (!ST.players.length) return;
@@ -962,7 +961,7 @@ function dealFinish() {
   ST.scene = 'game';
   topbar.classList.remove('hidden'); logEl.classList.remove('hidden');
   if (ST.mode === 'capsa') capStart(ST.dealN);
-  else if (ST.mode === 'warzone') wzStart(ST.dealN);
+  else if (ST.mode === 'warzone') capStart(ST.dealN, true);
   else startGame(ST.dealN);
 }
 function drawDeal() {
@@ -1066,8 +1065,7 @@ cv.addEventListener('pointerdown', e => {
     else { const [x1, y1, x2, y2] = dlgBox(); if (!(x1 <= x && x <= x2 && y1 <= y && y <= y2)) closeDialog(ST.dialog.cancel); }
     return;
   }
-  if (ST.mode === 'capsa') { capPointer(x, y, e); return; }
-  if (ST.mode === 'warzone') { wzPointer(x, y, e); return; }
+  if (ST.mode === 'capsa' || ST.mode === 'warzone') { capPointer(x, y, e); return; }
   for (let i = ST.hand.length - 1; i >= 0; i--) {
     const h = ST.hand[i];
     if (Math.abs(x - h.x) <= h.w / 2 && Math.abs(y - (h.y + h.off)) <= h.h / 2) { humanClick(h.c); return; }
@@ -1104,7 +1102,7 @@ window.addEventListener('keydown', e => {
     e.preventDefault(); return;
   }
   if (ST.overlay && (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ')) { closeOverlay(); return; }
-  if (ST.mode === 'capsa' && !ST.overlay) {
+  if ((ST.mode === 'capsa' || ST.mode === 'warzone') && !ST.overlay) {
     if (e.key === 'Enter') { capHumanPlay(); return; }
     if (e.key === 'p' || e.key === 'P') { capHumanPass(); return; }
   }
@@ -1118,8 +1116,7 @@ function frame() {
   runTweens();
   if (ST.scene === 'menu') drawMenu(dtf);
   else if (ST.scene === 'deal') drawDeal();
-  else if (ST.mode === 'capsa') drawCapsa(dtf);
-  else if (ST.mode === 'warzone') drawWarZone(dtf);
+  else if (ST.mode === 'capsa' || ST.mode === 'warzone') drawCapsa(dtf);
   else drawGame(dtf);
   requestAnimationFrame(frame);
 }
