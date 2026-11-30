@@ -35,7 +35,7 @@ const TXT = {
     cant: 'Pick a green card', rule: "You can't discard a 6/8 yet!",
     ace_t: 'ACE', ace: 'Where does this Ace go?', ace_top: 'TOP  K → A', ace_bottom: 'BOTTOM  2 → A',
     win: 'YOU WIN!', lose: 'AWW, YOU LOST...', res_win: 'WINNER', res_lose: 'LOSER',
-    click_close: 'click anywhere to close', dealing: 'DEALING CARDS', dealing_dom: 'SHUFFLING TILES',
+    click_close: 'click anywhere to close', dealing: 'DEALING CARDS', dealing_dom: 'SHUFFLING TILES', loading: 'Loading',
     cheer_lose: "DON'T GIVE UP,\nYOU PLAYED GREAT!", cheer_win: 'EXCELLENT!',
     quit_t: 'MAIN MENU', quit: 'Back to the main menu?\nThis game will end.', yes: 'YES', no: 'NO',
     set_title: '⚙ TOON SETTINGS', set_anim: 'Animations on', set_fx: 'Stars & comic text',
@@ -61,7 +61,7 @@ const TXT = {
     cant: 'Pilih hijau', rule: 'Gak boleh buang 6/8 dulu!',
     ace_t: 'AS', ace: 'As ini mau ditaruh di mana?', ace_top: 'ATAS  K → As', ace_bottom: 'BAWAH  2 → As',
     win: 'KAMU MENANG!', lose: 'YAAH, KALAH...', res_win: 'MENANG', res_lose: 'KALAH',
-    click_close: 'klik di mana saja untuk tutup', dealing: 'KARTU DIBAGIKAN', dealing_dom: 'BATU DIKOCOK',
+    click_close: 'klik di mana saja untuk tutup', dealing: 'KARTU DIBAGIKAN', dealing_dom: 'BATU DIKOCOK', loading: 'Memuat',
     cheer_lose: 'JANGAN PATAH SEMANGAT,\nKAMU SUDAH BERMAIN BAGUS!', cheer_win: 'ISTIMEWA!',
     quit_t: 'MENU UTAMA', quit: 'Balik ke menu utama?\nGame ini akan berakhir.', yes: 'YA', no: 'TIDAK',
     set_title: '⚙ SETELAN TOON', set_anim: 'Animasi aktif', set_fx: 'Efek bintang & teks komik',
@@ -581,9 +581,9 @@ function closeDialog(i) {
   if (d.onChoose) d.onChoose(i);
 }
 function askMenu() {
-  if (ST.overlay || !ST.active) { showMenu(); return; }
+  if (ST.overlay || !ST.active) { fadeSwap(showMenu); return; }
   if (ST.dialog) return;
-  openDialog({ title: t('quit_t'), msg: t('quit'), labels: [t('yes'), t('no')], sel: 1, cancel: 1, onChoose: i => { if (i === 0) showMenu(); } });
+  openDialog({ title: t('quit_t'), msg: t('quit'), labels: [t('yes'), t('no')], sel: 1, cancel: 1, onChoose: i => { if (i === 0) fadeSwap(showMenu); } });
 }
 function dlgBox() { const d = ST.dialog, W = 540, H = 300; return [CW / 2 - W / 2, CH / 2 - H / 2 + d.oy, CW / 2 + W / 2, CH / 2 + H / 2 + d.oy]; }
 function dlgButtons() { const [x1, , x2, y2] = dlgBox(), cx = (x1 + x2) / 2, gap = ST.dialog.bw / 2 + 40; return [[cx - gap, y2 - 58], [cx + gap, y2 - 58]]; }
@@ -856,7 +856,7 @@ function menuNew(sel = 0) {
   ], sel);
 }
 function menuPlayers(mode) {
-  const go = n => { ST.mode = mode; showDeal(n); };
+  const go = n => fadeSwap(() => { ST.mode = mode; showDeal(n); });
   setMenu('h_' + mode, [
     { lab: () => t('p2'), act: () => go(2), style: 'main' },
     { lab: () => t('p3'), act: () => go(3), style: 'main' },
@@ -968,53 +968,58 @@ function showDeal(n) {
   setTimeout(() => { if (tok === ST.dealTok && ST.scene === 'deal') dealFinish(); }, DEAL_MS);
 }
 function dealFinish() {
-  if (ST.scene !== 'deal') return;
-  ST.dealTok++; stopSound();
-  ST.scene = 'game';
-  topbar.classList.remove('hidden'); logEl.classList.remove('hidden');
-  if (ST.mode === 'capsa') capStart(ST.dealN);
-  else if (ST.mode === 'warzone') capStart(ST.dealN, true);
-  else if (ST.mode === 'domino') domStart(ST.dealN);
-  else startGame(ST.dealN);
+  if (ST.scene !== 'deal' || FADING) return;
+  ST.dealTok++;
+  fadeSwap(() => {
+    stopSound();
+    ST.scene = 'game';
+    topbar.classList.remove('hidden'); logEl.classList.remove('hidden');
+    if (ST.mode === 'capsa') capStart(ST.dealN);
+    else if (ST.mode === 'warzone') capStart(ST.dealN, true);
+    else if (ST.mode === 'domino') domStart(ST.dealN);
+    else startGame(ST.dealN);
+  });
 }
+// layar loading: cukup gambar latar + "Memuat • • •" kecil yang berkedip pelan di kanan bawah
 function drawDeal() {
   const domino = ST.mode === 'domino';
   drawCoverImage(domino && imgReady(IMG.dealDomino) ? IMG.dealDomino : IMG.deal, domino ? 0.45 : 1 / 3);
-  fitView(MW, MH, { x: 0, y: 0, w: VW, h: VH }, 0.5);
-  const el = (now() - ST.dealT0) / 1000, anim = S.anim, rx = MW / 2, ry = MH / 2 - 30;
-  const k = anim ? clamp((el - 0.15) / 0.55, 0, 1) : 1;
-  if (k > 0) drawRibbon(rx, ry, Math.max(0.05, easeOutBack(k, 1.7)), -2 - 12 * (1 - k) * Math.cos(k * Math.PI * 2.5),
-    { text: domino ? t('dealing_dom') : t('dealing'), px: 42, fill: YEL, tail: RED, tcol: RED, stroke: 2 });
-  if (domino) { drawDominoLoading(rx, ry + 118, anim ? el : 0); cv.style.cursor = 'pointer'; return; }
-  // kartu kecil loncat bergantian seperti loading
-  SUITS.forEach((s, i) => {
-    const x = rx + (i - 1.5) * 58; let y = ry + 112;
-    if (anim) { const p = ((el * 1.6 - i * 0.18) % 1 + 1) % 1; if (p < 0.5) y -= Math.sin(p * 2 * Math.PI) * 22; }
-    const cw = 40, ch = 56;
-    rrPath(x - cw / 2 + 4, y - ch / 2 + 5, x + cw / 2 + 4, y + ch / 2 + 5, 8); ctx.fillStyle = INK; ctx.fill();
-    rrPath(x - cw / 2, y - ch / 2, x + cw / 2, y + ch / 2, 8); ctx.fillStyle = FACE; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
-    text(s, x, y + 2, 30, isRed(s) ? RED : INK);
-  });
+  screenTransform();
+  const el = (now() - ST.dealT0) / 1000, sz = COMPACT ? 14 : 16;
+  const label = t('loading'), lw = measure(label, sz), dotsW = 3 * sz * 0.8;
+  const x2 = VW - 18 - SAFE.r, y = VH - 20 - SAFE.b, x1 = x2 - lw - dotsW - 34;
+  const fadeIn = clamp(el / 0.6, 0, 1);
+  ctx.save(); ctx.globalAlpha = fadeIn;
+  rrPath(x1, y - sz, x2, y + sz, sz); ctx.fillStyle = 'rgba(20,14,36,0.55)'; ctx.fill();
+  ctx.globalAlpha = fadeIn * (S.anim ? 0.75 + 0.25 * Math.sin(el * 2.4) : 1);
+  text(label, x1 + 16, y + 1, sz, '#fff', { align: 'left' });
+  for (let i = 0; i < 3; i++) {
+    const a = S.anim ? 0.2 + 0.8 * Math.max(0, Math.sin(el * 3.2 - i * 0.7)) : 1;
+    ctx.globalAlpha = fadeIn * a;
+    ctx.beginPath(); ctx.arc(x1 + 16 + lw + 10 + i * sz * 0.8 + 3, y + 1, sz * 0.17, 0, Math.PI * 2); ctx.fillStyle = YEL; ctx.fill();
+  }
+  ctx.restore();
   cv.style.cursor = 'pointer';
 }
-// loading Domino: deretan batu berdiri lalu jatuh berurutan (efek domino), lalu berdiri lagi
-const LOAD_TILES = [[6, 6], [5, 4], [3, 1], [2, 5], [4, 4], [1, 0]];
-function drawDominoLoading(cx, cy, el) {
-  const n = LOAD_TILES.length, len = 74, w = len / 2, gap = 56, T = 2.4, tt = el % T;
-  const x0 = cx - (n - 1) * gap / 2;
-  // lantai
-  ctx.lineCap = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(29,29,44,0.55)';
-  ctx.beginPath(); ctx.moveTo(x0 - 40, cy + len / 2 + 6); ctx.lineTo(x0 + (n - 1) * gap + 70, cy + len / 2 + 6); ctx.stroke();
-  for (let i = n - 1; i >= 0; i--) {
-    const start = 0.3 + i * 0.16, last = i === n - 1;
-    const lean = last ? 1.5 : Math.asin(Math.min(1, (gap - w) / len)) + 0.05;
-    let a = el ? lean * easeInOut(clamp((tt - start) / 0.2, 0, 1)) : 0;
-    if (tt > 1.85) a *= 1 - easeInOut(clamp((tt - 1.85) / 0.35, 0, 1));          // berdiri lagi
-    const px = x0 + i * gap + w / 2, py = cy + len / 2;                             // titik tumpu: pojok kanan bawah
-    ctx.save(); ctx.translate(px, py); ctx.rotate(a);
-    drawDomino(-w / 2, -len / 2, len, LOAD_TILES[i][0], LOAD_TILES[i][1], 0);
-    ctx.restore();
-  }
+
+// ======================= TRANSISI FADE =======================
+const fader = document.getElementById('fader');
+let FADING = false;
+function fadeSwap(fn, outMs = 340, inMs = 460) {
+  if (!S.anim || !fader) { fn(); return; }
+  if (FADING) return;
+  FADING = true;
+  fader.style.pointerEvents = 'auto';
+  fader.style.transition = `opacity ${outMs}ms ease`;
+  fader.style.opacity = '1';
+  setTimeout(() => {
+    try { fn(); } catch (e) { console.error(e); }
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      fader.style.transition = `opacity ${inMs}ms ease`;
+      fader.style.opacity = '0';
+      setTimeout(() => { fader.style.pointerEvents = 'none'; FADING = false; }, inMs);
+    }));
+  }, outMs);
 }
 
 // ======================= PINDAH LAYAR =======================
@@ -1067,7 +1072,7 @@ document.getElementById('btns').addEventListener('click', e => {
   const b = e.target.closest('.tb'); if (!b) return;
   const a = b.dataset.act;
   if (a === 'back') askMenu();
-  else if (a === 'restart') showDeal(ST.players.length || 4);
+  else if (a === 'restart') fadeSwap(() => showDeal(ST.players.length || 4));
   else if (a === 'sortSuit') { ST.sort = 'warna'; layoutHand(); }
   else if (a === 'sortRank') { ST.sort = 'angka'; layoutHand(); }
   else if (a === 'settings') openSettings();
@@ -1087,6 +1092,7 @@ function tryFullscreen() {
   } catch (e) { }
 }
 cv.addEventListener('pointerdown', e => {
+  if (FADING) return;
   unlockAudio(); tryFullscreen();
   ST.pointer = toBase(e.clientX, e.clientY);
   const [x, y] = ST.pointer;
@@ -1118,6 +1124,7 @@ cv.addEventListener('pointerdown', e => {
 
 document.getElementById('btns').addEventListener('pointerdown', () => unlockAudio());
 window.addEventListener('keydown', e => {
+  if (FADING) { e.preventDefault(); return; }
   unlockAudio();
   if (!setEl.classList.contains('hidden')) { if (e.key === 'Escape' || e.key === 'Enter') closeSettings(); return; }
   if (ST.scene === 'deal') { if (['Enter', ' ', 'Escape'].includes(e.key)) dealFinish(); return; }

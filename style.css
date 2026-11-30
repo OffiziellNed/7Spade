@@ -84,3 +84,6 @@ body.portrait #rotate{display:flex}
   box-shadow:5px 6px 0 var(--ink);display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--ink);
   animation:putar 2.2s ease-in-out infinite}
 @keyframes putar{0%,15%{transform:rotate(0)}45%,75%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+
+/* ---------- transisi fade antar layar ---------- */
+#fader{position:fixed;inset:0;background:#0d0a18;opacity:0;pointer-events:none;z-index:9999;transition:opacity .34s ease}
