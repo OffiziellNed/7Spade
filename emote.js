@@ -54,10 +54,11 @@ function emoShow(l, k) {
 
 // ======================= POSISI =======================
 // emoticon kecil di KIRI nama pemiliknya, ekor gelembung menunjuk ke nama. [x, y, skala]
-function emoBeside(name, cx, cy, size) { return [cx - measure(name, size) / 2 - 30, cy, 0.52]; }
+const EMO_SC = 1.05;                                                   // ukuran emoticon (besar, boleh menimpa yang lain)
+function emoBeside(name, cx, cy, size) { return [cx - measure(name, size) / 2 - 64 * EMO_SC, cy, EMO_SC]; }
 function emoPos(l) {
   const m = ST.mode;
-  if (l === 0) return [YOU_X - 40, 553, 0.52];                         // kiri tulisan "KARTU KAMU"
+  if (l === 0) return [YOU_X - 60 * EMO_SC, 553, EMO_SC];                         // kiri tulisan "KARTU KAMU"
   const nm = ST.players[l].name + (ST.active && ST.current === l ? '▶ ' : '');
   if (m === 'seven') { const [sx, y, h] = sevenSeat(l), c = h < 130; return emoBeside(nm, sx, y - h / 2 + 4 + (c ? 16 : 20), c ? 14 : 16); }
   if (m === 'domino') { const b = domOppBox(l); return emoBeside(nm, (b[0] + b[2]) / 2, b[1] + 42, 17); }
