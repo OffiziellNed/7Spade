@@ -266,6 +266,40 @@ function drawBack(cx, cy, w, h) {
   }
 }
 
+// ikon jenis kartu sebagai bentuk vektor (rapi di semua HP, tidak tergantung font)
+function suitPath(s, cx, cy, S) {
+  const r = S / 2;
+  ctx.beginPath();
+  if (s === '♥') {
+    ctx.moveTo(cx, cy + r * 0.92);
+    ctx.bezierCurveTo(cx - r * 1.25, cy + r * 0.05, cx - r * 0.95, cy - r * 1.05, cx, cy - r * 0.42);
+    ctx.bezierCurveTo(cx + r * 0.95, cy - r * 1.05, cx + r * 1.25, cy + r * 0.05, cx, cy + r * 0.92);
+  } else if (s === '♦') {
+    ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r * 0.72, cy); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r * 0.72, cy);
+  } else if (s === '♠') {
+    ctx.moveTo(cx, cy - r);
+    ctx.bezierCurveTo(cx + r * 0.35, cy - r * 0.55, cx + r * 1.15, cy - r * 0.15, cx + r * 0.85, cy + r * 0.38);
+    ctx.bezierCurveTo(cx + r * 0.62, cy + r * 0.72, cx + r * 0.18, cy + r * 0.62, cx + r * 0.08, cy + r * 0.42);
+    ctx.lineTo(cx + r * 0.32, cy + r); ctx.lineTo(cx - r * 0.32, cy + r); ctx.lineTo(cx - r * 0.08, cy + r * 0.42);
+    ctx.bezierCurveTo(cx - r * 0.18, cy + r * 0.62, cx - r * 0.62, cy + r * 0.72, cx - r * 0.85, cy + r * 0.38);
+    ctx.bezierCurveTo(cx - r * 1.15, cy - r * 0.15, cx - r * 0.35, cy - r * 0.55, cx, cy - r);
+  } else {                       // ♣
+    const cr = r * 0.4;
+    ctx.arc(cx, cy - r * 0.48, cr, 0, Math.PI * 2);
+    ctx.moveTo(cx - r * 0.42 + cr, cy + r * 0.08); ctx.arc(cx - r * 0.42, cy + r * 0.08, cr, 0, Math.PI * 2);
+    ctx.moveTo(cx + r * 0.42 + cr, cy + r * 0.08); ctx.arc(cx + r * 0.42, cy + r * 0.08, cr, 0, Math.PI * 2);
+    ctx.moveTo(cx - r * 0.1, cy); ctx.lineTo(cx + r * 0.1, cy); ctx.lineTo(cx + r * 0.32, cy + r); ctx.lineTo(cx - r * 0.32, cy + r); ctx.closePath();
+  }
+  ctx.closePath();
+}
+function drawSuit(s, cx, cy, size, fill) {
+  ctx.save(); ctx.lineJoin = 'round';
+  suitPath(s, cx + 3, cy + 4, size); ctx.fillStyle = 'rgba(29,29,44,0.55)'; ctx.fill('nonzero');      // bayangan
+  suitPath(s, cx, cy, size); ctx.lineWidth = 6; ctx.strokeStyle = fill === INK ? '#f4ecd8' : INK; ctx.stroke();  // garis tepi
+  ctx.fillStyle = fill; ctx.fill('nonzero');
+  ctx.restore();
+}
+
 // pita miring ala toon
 function ribbonSize(str, px) { return [measure(str, px) + 60, str.split('\n').length * px * 1.3 + 34]; }
 function drawRibbon(cx, cy, scale, angle, r) {
@@ -306,7 +340,7 @@ function later(ms, fn) { const g = GEN; setTimeout(() => { if (g === GEN) fn(); 
 
 // ======================= STATE =======================
 const ST = {
-  scene: 'menu', mode: 'seven',   // mode: 'seven' (7 Spade) atau 'capsa' (Capsa Banting)
+  scene: 'intro', introT0: 0, introDone: false, mode: 'seven',   // mode: 'seven' (7 Spade) atau 'capsa' (Capsa Banting)
   // game
   players: [], board: {}, current: 0, isFirst: true, active: false, busy: false, sort: 'warna',
   last: null, lastAnim: null, hidden: null, pop: null, fly: null, fx: [], comics: [],
@@ -707,8 +741,8 @@ function drawGame(dtf) {
   [[0, SKY_TOP], [0.45, SKY_MID], [0.66, SKY_LOW], [0.70, FLOOR], [1, '#2a1c3e']].forEach(([a, c]) => gr.addColorStop(a, c));
   ctx.fillStyle = gr; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
   toonPanel(...BOARD_BOX, PANEL); toonPanel(...RIGHT_BOX, PANEL); toonPanel(...HAND_BOX, PANEL_H);
-  // ikon jenis kartu besar di kiri tiap baris (tanpa tulisan)
-  SUITS.forEach((s, i) => text(s, 100, ROW_Y[i] + 2, 62, isRed(s) ? RED : FACE, { stroke: 3 }));
+  // ikon jenis kartu besar di kiri tiap baris (tanpa tulisan): hati merah, keriting putih, sekop & wajik hitam
+  SUITS.forEach((s, i) => drawSuit(s, 100, ROW_Y[i], 56, { '♥': RED, '♣': FACE }[s] || INK));
   text(t('last_card'), (RIGHT_BOX[0] + RIGHT_BOX[2]) / 2, 110, 20, YEL, { stroke: 2 });
   text(t('your_cards'), 40, 556, 18, YEL, { stroke: 2, align: 'left' });
 
@@ -1000,6 +1034,27 @@ function drawDeal() {
   cv.style.cursor = 'pointer';
 }
 
+// ======================= INTRO: LOGO SAAT APLIKASI DIBUKA =======================
+// layar gelap -> logo muncul pelan (fade + sedikit membesar) -> diam sebentar -> fade ke menu utama
+const INTRO_IN = 0.9, INTRO_HOLD = 1.6;
+function drawIntro() {
+  screenTransform();
+  ctx.fillStyle = BAR; ctx.fillRect(0, 0, VW, VH);
+  if (!imgReady(IMG.logo)) return;                 // tunggu logo termuat (tanpa tulisan apa pun)
+  if (!ST.introT0) ST.introT0 = now();
+  const el = (now() - ST.introT0) / 1000, k = S.anim ? clamp(el / INTRO_IN, 0, 1) : 1;
+  const h = Math.min(VH * 0.55, VW * 0.42) * (0.92 + 0.08 * easeInOut(k)), w = IMG.logo.naturalWidth * h / IMG.logo.naturalHeight;
+  ctx.save(); ctx.globalAlpha = easeInOut(k);
+  ctx.drawImage(IMG.logo, (VW - w) / 2, (VH - h) / 2, w, h);
+  ctx.restore();
+  if (el > INTRO_IN + INTRO_HOLD) introFinish();
+}
+function introFinish() {
+  if (ST.scene !== 'intro' || ST.introDone) return;
+  ST.introDone = true;
+  fadeSwap(() => { ST.scene = 'menu'; ST.menuT0 = now(); }, 420, 520);
+}
+
 // ======================= TRANSISI FADE =======================
 const fader = document.getElementById('fader');
 let FADING = false;
@@ -1094,6 +1149,7 @@ cv.addEventListener('pointerdown', e => {
   unlockAudio(); tryFullscreen();
   ST.pointer = toBase(e.clientX, e.clientY);
   const [x, y] = ST.pointer;
+  if (ST.scene === 'intro') { introFinish(); return; }
   if (ST.scene === 'menu') { const i = menuHit(x, y); if (i >= 0) { ST.menuSel = i; menuActivate(); } return; }
   if (ST.scene === 'deal') { dealFinish(); return; }
   if (ST.overlay) { closeOverlay(); return; }
@@ -1125,6 +1181,7 @@ window.addEventListener('keydown', e => {
   if (FADING) { e.preventDefault(); return; }
   unlockAudio();
   if (!setEl.classList.contains('hidden')) { if (e.key === 'Escape' || e.key === 'Enter') closeSettings(); return; }
+  if (ST.scene === 'intro') { introFinish(); return; }
   if (ST.scene === 'deal') { if (['Enter', ' ', 'Escape'].includes(e.key)) dealFinish(); return; }
   if (ST.scene === 'menu') {
     const n = ST.menuItems.length; if (!n) return;
@@ -1163,7 +1220,8 @@ let lastT = now();
 function frame() {
   const tn = now(), dtf = Math.min(4, (tn - lastT) / 15); lastT = tn;   // dtf = 1 pada ~66 fps (sama seperti versi desktop)
   runTweens();
-  if (ST.scene === 'menu') drawMenu(dtf);
+  if (ST.scene === 'intro') drawIntro();
+  else if (ST.scene === 'menu') drawMenu(dtf);
   else if (ST.scene === 'deal') drawDeal();
   else if (ST.mode === 'capsa' || ST.mode === 'warzone') drawCapsa(dtf);
   else if (ST.mode === 'domino') drawDominoGame(dtf);
