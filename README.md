@@ -1,8 +1,8 @@
 # ♠ Seven Scop
 
-Game kartu bergaya toon: **7 Spade** (Seven/Sevens), **Capsa Banting**, dan **War Zone**. Kamu lawan PC, 2 sampai 4 pemain, bisa dimainkan langsung di browser.
+Game kartu bergaya toon: **7 Spade** (Seven/Sevens), **Capsa Banting**, **War Zone**, dan **Domino (Gaple)**. Kamu lawan PC, 2 sampai 4 pemain, bisa dimainkan langsung di browser.
 
-Di menu: **Main Baru → pilih game (7 Spade / Capsa / War Zone) → pilih jumlah pemain**.
+Di menu: **Main Baru → pilih game (7 Spade / Capsa / War Zone / Domino) → pilih jumlah pemain**.
 
 ## Cara main 7 Spade
 
@@ -29,6 +29,14 @@ Di menu: **Main Baru → pilih game (7 Spade / Capsa / War Zone) → pilih jumla
 - Kalau semua pass, yang terakhir mengeluarkan kartu dapat giliran **bebas**.
 - Yang kartunya **habis duluan menang**. Kartu hijau = bisa dikeluarkan, sentuh langsung untuk main.
 
+## Cara main Domino (Gaple)
+
+- 28 batu domino (0|0 sampai 6|6), tiap pemain **7 batu**. Main 2-3 orang: sisa batu "tidur" (tidak dipakai).
+- Pemegang **balak 6 (6|6)** jalan duluan pakai batu itu (kalau balak 6 tidur: balak tertinggi).
+- Batu harus **nyambung** dengan angka di ujung kiri atau kanan rantai. Tidak ada yang nyambung = otomatis **LEWAT**.
+- Batu bisa ditaruh di dua ujung? Game akan tanya: kiri atau kanan.
+- Batu **habis duluan menang**. Kalau **macet** (semua lewat), total titik paling sedikit yang menang.
+
 Kontrol: mouse/sentuh, atau keyboard (↑ ↓ Enter Esc di menu; Esc saat main = kembali ke menu).
 
 ## Main di HP
@@ -44,6 +52,7 @@ Kontrol: mouse/sentuh, atau keyboard (↑ ↓ Enter Esc di menu; Esc saat main =
 |---|---|
 | `index.html`, `style.css`, `game.js` | Versi web (yang dipasang di Vercel) |
 | `capsa.js` | Mode Capsa Banting & War Zone untuk versi web |
+| `domino.js` | Mode Domino (Gaple) untuk versi web |
 
 | `assets/img`, `assets/snd` | Gambar dan suara versi web |
 | `desktop/` | Versi desktop Python/tkinter + gambar & suaranya |

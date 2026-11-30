@@ -97,6 +97,9 @@ const LOGO_H = 280, LOGO_Y = 180;
 const DEAL_MS = 5000;
 const OV_CHAR_H = 450, CHAR_TRIM_R = { win: 0, lose: 22 }, OV_RADIUS = 22;
 
+// menu dengan 5 tombol: sedikit dirapatkan & dinaikkan supaya muat di HP
+const menuY = i => ST.menuItems.length > 4 ? MENU_Y0 - 52 + i * 70 : MENU_Y0 + i * MENU_STEP;
+
 const slotPos = (s, v) => [ROW_X0 + (v - 1) * ROW_STEP, ROW_Y[SUIT_ORDER[s]]];
 
 // ======================= ALAT BANTU =======================
@@ -478,6 +481,7 @@ function endGame() {
 // ======================= TANGAN PEMAIN =======================
 function layoutHand() {
   if (ST.mode === 'capsa' || ST.mode === 'warzone') { capLayout(); return; }
+  if (ST.mode === 'domino') { domLayout(); return; }
   const old = {}; for (const h of ST.hand) old[cardKey(h.c)] = h.off;
   ST.hand = [];
   if (!ST.players.length) return;
@@ -841,6 +845,7 @@ function menuNew(sel = 0) {
     { lab: () => t('g_seven'), act: () => menuPlayers('seven'), style: 'main' },
     { lab: () => t('g_capsa'), act: () => menuPlayers('capsa'), style: 'main' },
     { lab: () => t('g_warzone'), act: () => menuPlayers('warzone'), style: 'main' },
+    { lab: () => t('g_domino'), act: () => menuPlayers('domino'), style: 'main' },
     { lab: () => t('back'), act: () => menuMain(0), style: 'back' },
   ], sel);
 }
@@ -850,7 +855,7 @@ function menuPlayers(mode) {
     { lab: () => t('p2'), act: () => go(2), style: 'main' },
     { lab: () => t('p3'), act: () => go(3), style: 'main' },
     { lab: () => t('p4'), act: () => go(4), style: 'main' },
-    { lab: () => t('back'), act: () => menuNew({ seven: 0, capsa: 1, warzone: 2 }[mode]), style: 'back' },
+    { lab: () => t('back'), act: () => menuNew({ seven: 0, capsa: 1, warzone: 2, domino: 3 }[mode]), style: 'back' },
   ], 2);
 }
 function menuOptions(sel = 0) {
@@ -874,6 +879,7 @@ function menuBack() {
   else if (ST.menuHeader === 'h_seven') menuNew(0);
   else if (ST.menuHeader === 'h_capsa') menuNew(1);
   else if (ST.menuHeader === 'h_warzone') menuNew(2);
+  else if (ST.menuHeader === 'h_domino') menuNew(3);
 }
 function doExit() {
   try { window.close(); } catch (e) { }
@@ -886,7 +892,7 @@ function menuActivate() {
   setTimeout(() => { ST.menuPending = false; act(); }, S.anim ? 120 : 1);
 }
 function menuHit(x, y) {
-  for (let i = 0; i < ST.menuItems.length; i++) { const cy = MENU_Y0 + i * MENU_STEP; if (Math.abs(x - MENU_X) <= MENU_BW / 2 + 10 && Math.abs(y - cy) <= MENU_BH / 2 + 4) return i; }
+  for (let i = 0; i < ST.menuItems.length; i++) { const cy = menuY(i); if (Math.abs(x - MENU_X) <= MENU_BW / 2 + 10 && Math.abs(y - cy) <= MENU_BH / 2 + 4) return i; }
   return -1;
 }
 function drawCoverImage(im, anchorY = 0) {
@@ -920,7 +926,7 @@ function drawMenu(dtf) {
     const st = ST.menuState[i];
     const ap = anim ? clamp((el - i * 0.08) / 0.4, 0, 1) : 1, e = ap < 1 ? easeOutBack(ap) : 1;
     const tgt = i === ST.menuSel ? 1 : 0; st.h += (tgt - st.h) * (anim ? kSm : 1); st.press *= Math.pow(0.75, dtf * 15 / 30);
-    const h = st.h, x = MENU_X + (1 - e) * -560 + h * 16, y = MENU_Y0 + i * MENU_STEP, sc = 1 + 0.06 * h - 0.1 * st.press;
+    const h = st.h, x = MENU_X + (1 - e) * -560 + h * 16, y = menuY(i), sc = 1 + 0.06 * h - 0.1 * st.press;
     const w = MENU_BW * sc, hh = MENU_BH * sc;
     let fill, tcol;
     if (h > 0.5) { fill = it.style === 'exit' ? PINK : YEL; tcol = INK; }
@@ -962,6 +968,7 @@ function dealFinish() {
   topbar.classList.remove('hidden'); logEl.classList.remove('hidden');
   if (ST.mode === 'capsa') capStart(ST.dealN);
   else if (ST.mode === 'warzone') capStart(ST.dealN, true);
+  else if (ST.mode === 'domino') domStart(ST.dealN);
   else startGame(ST.dealN);
 }
 function drawDeal() {
@@ -1066,6 +1073,7 @@ cv.addEventListener('pointerdown', e => {
     return;
   }
   if (ST.mode === 'capsa' || ST.mode === 'warzone') { capPointer(x, y, e); return; }
+  if (ST.mode === 'domino') { domPointer(x, y, e); return; }
   for (let i = ST.hand.length - 1; i >= 0; i--) {
     const h = ST.hand[i];
     if (Math.abs(x - h.x) <= h.w / 2 && Math.abs(y - (h.y + h.off)) <= h.h / 2) { humanClick(h.c); return; }
@@ -1117,6 +1125,7 @@ function frame() {
   if (ST.scene === 'menu') drawMenu(dtf);
   else if (ST.scene === 'deal') drawDeal();
   else if (ST.mode === 'capsa' || ST.mode === 'warzone') drawCapsa(dtf);
+  else if (ST.mode === 'domino') drawDominoGame(dtf);
   else drawGame(dtf);
   requestAnimationFrame(frame);
 }
