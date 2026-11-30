@@ -129,8 +129,7 @@ function capStart(n, war = false) {
   ST.active = true; ST.busy = false; ST.last = null; ST.sort = 'angka';
   ST.current = who;
   logLine(war ? t('wz_log_start', { n, name: ST.players[who].name }) : t('cap_log_start', { n, name: ST.players[who].name, card: cardStr(starter) }));
-  refresh();
-  capTurnStart();
+  dealAnim(CAP_C, i => i === 0 ? [CAP_HAND_CX, CAP_HAND_Y, HAND_W, HAND_H] : [...capSeat(i), 34, 48], 'card', () => { ST.busy = false; refresh(); capTurnStart(); });
 }
 
 function capTurnStart() {
@@ -396,7 +395,7 @@ function capDrawPile() {
     text(`${by.name} → ${capName(CAP.table.combo)}`, CAP_C[0], CAP_C[1] + PILE_H / 2 + 26, 17, '#fff', { stroke: 2 });
   }
   ctx.restore();
-  if (!CAP.table && !CAP.fly.length) {
+  if (!CAP.table && !CAP.fly.length && !DEALFX.on) {
     text(CAP.first ? `${t('cap_free')}\n${cardStr(CAP.starter)}` : t('cap_free'), CAP_C[0], CAP_C[1], 30, PANEL_LINE, { stroke: 2 });
   }
 }

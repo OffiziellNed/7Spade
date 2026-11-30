@@ -141,8 +141,7 @@ function domStart(n) {
   Object.assign(DOM, { left: [], right: [], first: null, startTile: start, passes: 0, sleep: 28 - n * 7, fly: null, popT: 0, last: null });
   ST.active = true; ST.busy = false; ST.last = null; ST.sort = 'angka'; ST.current = who;
   logLine(t('dom_log_start', { n, name: ST.players[who].name, tile: domStr(start) }));
-  refresh();
-  domTurn();
+  dealAnim(DOM_C, i => i === 0 ? [CAP_HAND_CX, CAP_HAND_Y, 52, 104] : [...capSeat(i), 22, 44], 'domino', () => { ST.busy = false; domTurn(); });
 }
 
 function domTurn() {

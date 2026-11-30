@@ -295,7 +295,7 @@ function suitPath(s, cx, cy, S) {
 function drawSuit(s, cx, cy, size, fill) {
   ctx.save(); ctx.lineJoin = 'round';
   suitPath(s, cx + 3, cy + 4, size); ctx.fillStyle = 'rgba(29,29,44,0.55)'; ctx.fill('nonzero');      // bayangan
-  suitPath(s, cx, cy, size); ctx.lineWidth = 6; ctx.strokeStyle = fill === INK ? '#f4ecd8' : INK; ctx.stroke();  // garis tepi
+  suitPath(s, cx, cy, size); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();  // garis tepi hitam
   ctx.fillStyle = fill; ctx.fill('nonzero');
   ctx.restore();
 }
@@ -389,8 +389,10 @@ function startGame(n) {
   let starter = ST.players.findIndex(p => p.hand.some(c => c.s === '♠' && c.r === '7'));
   ST.current = Math.max(0, starter);
   logLine(t('log_start', { n, name: ST.players[ST.current].name }));
-  refresh();
-  if (ST.current !== 0) scheduleBot(); else comic(HAND_CX, 512, t('your_turn'), SKY, 24);
+  dealAnim([565, 257], i => i === 0 ? [HAND_CX, 650, HAND_W, HAND_H] : [180 + i * 230, -70, 46, 64], 'card', () => {
+    ST.busy = false; refresh();
+    if (ST.current !== 0) scheduleBot(); else comic(HAND_CX, 512, t('your_turn'), SKY, 24);
+  });
 }
 
 function scheduleBot() { later(S.anim ? 650 / mult() : 300, botTurn); }
@@ -741,8 +743,8 @@ function drawGame(dtf) {
   [[0, SKY_TOP], [0.45, SKY_MID], [0.66, SKY_LOW], [0.70, FLOOR], [1, '#2a1c3e']].forEach(([a, c]) => gr.addColorStop(a, c));
   ctx.fillStyle = gr; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
   toonPanel(...BOARD_BOX, PANEL); toonPanel(...RIGHT_BOX, PANEL); toonPanel(...HAND_BOX, PANEL_H);
-  // ikon jenis kartu besar di kiri tiap baris (tanpa tulisan): hati merah, keriting putih, sekop & wajik hitam
-  SUITS.forEach((s, i) => drawSuit(s, 100, ROW_Y[i], 56, { '♥': RED, '♣': FACE }[s] || INK));
+  // ikon jenis kartu besar di kiri tiap baris (tanpa tulisan): hati & wajik merah, sekop & keriting hitam
+  SUITS.forEach((s, i) => drawSuit(s, 100, ROW_Y[i], 56, isRed(s) ? RED : INK));
   text(t('last_card'), (RIGHT_BOX[0] + RIGHT_BOX[2]) / 2, 110, 20, YEL, { stroke: 2 });
   text(t('your_cards'), 40, 556, 18, YEL, { stroke: 2, align: 'left' });
 
@@ -994,7 +996,7 @@ function drawMenu(dtf) {
 
 // ======================= LAYAR "KARTU DIBAGIKAN" =======================
 function showDeal(n) {
-  GEN++; tweens = [];
+  GEN++; tweens = []; stopSound();
   ST.active = false; ST.busy = false; ST.dialog = null; ST.overlay = null; ST.fly = null; ST.fx = []; ST.comics = [];
   ST.dealN = n; ST.scene = 'deal'; ST.dealT0 = now(); ST.dealTok++;
   topbar.classList.add('hidden'); logEl.classList.add('hidden');
@@ -1034,6 +1036,53 @@ function drawDeal() {
   cv.style.cursor = 'pointer';
 }
 
+// ======================= ANIMASI BAGI KARTU (semua game) =======================
+// Kartu/batu terbang satu per satu dari tumpukan di tengah meja ke tiap pemain (bergiliran),
+// tangan pemain terisi saat kartunya mendarat. Setelah selesai baru giliran pertama dimulai.
+const DEALFX = { on: false, fly: [], left: 0, queued: 0, kind: 'card', deck: [0, 0], g: 0, done: null };
+function dealAnim(deck, target, kind, done) {
+  const full = ST.players.map(p => p.hand);
+  if (!S.anim) { refresh(); done(); return; }
+  ST.players.forEach(p => p.hand = []);
+  ST.busy = true; refresh();
+  const order = [], max = Math.max(...full.map(h => h.length));
+  for (let k = 0; k < max; k++) full.forEach((h, i) => { if (k < h.length) order.push([i, h[k]]); });
+  const g = GEN, stagger = Math.min(80, 2400 / order.length) / mult();
+  Object.assign(DEALFX, { on: true, fly: [], left: order.length, queued: order.length, kind, deck, g, done });
+  playSound('deal');
+  order.forEach(([i, c], j) => setTimeout(() => {
+    if (g !== GEN) return;
+    const [x1, y1, w1, h1] = target(i);
+    DEALFX.queued--;
+    DEALFX.fly.push({ i, c, x1, y1, w1, h1, t0: now(), d: 380 / mult(), spin: rnd(-0.6, 0.6) });
+  }, j * stagger));
+}
+function drawDealBack(x, y, w, h) {
+  if (DEALFX.kind === 'domino') drawDomino(x, y, h, 0, 0, 0, { back: true });
+  else drawBack(x, y, w, h);
+}
+function drawDealFx() {
+  if (!DEALFX.on) return;
+  if (DEALFX.g !== GEN) { DEALFX.on = false; return; }
+  const [dx, dy] = DEALFX.deck, dom = DEALFX.kind === 'domino', bw = dom ? 30 : 52, bh = dom ? 60 : 74;
+  // tumpukan yang belum dibagikan
+  const layers = Math.min(6, Math.ceil(DEALFX.queued / 6));
+  for (let i = 0; i < layers; i++) drawDealBack(dx - i * 1.5, dy - i * 1.5, bw, bh);
+  const tn = now();
+  let landed = false;
+  DEALFX.fly = DEALFX.fly.filter(f => {
+    const k = Math.min(1, (tn - f.t0) / f.d);
+    if (k >= 1) { ST.players[f.i].hand.push(f.c); DEALFX.left--; landed = true; return false; }
+    const e = easeInOut(k), x = lerp(dx, f.x1, e), y = lerp(dy, f.y1, e) - Math.sin(Math.PI * e) * 46;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(f.spin * (1 - e) * Math.PI);
+    drawDealBack(0, 0, lerp(bw, f.w1, e), lerp(bh, f.h1, e));
+    ctx.restore();
+    return true;
+  });
+  if (landed) refresh();
+  if (DEALFX.left <= 0 && !DEALFX.fly.length) { DEALFX.on = false; stopSound(); const fn = DEALFX.done; DEALFX.done = null; if (fn) fn(); }
+}
+
 // ======================= INTRO: LOGO SAAT APLIKASI DIBUKA =======================
 // layar gelap -> logo muncul pelan (fade + sedikit membesar) -> diam sebentar -> fade ke menu utama
 const INTRO_IN = 0.9, INTRO_HOLD = 1.6;
@@ -1043,7 +1092,7 @@ function drawIntro() {
   if (!imgReady(IMG.logo)) return;                 // tunggu logo termuat (tanpa tulisan apa pun)
   if (!ST.introT0) ST.introT0 = now();
   const el = (now() - ST.introT0) / 1000, k = S.anim ? clamp(el / INTRO_IN, 0, 1) : 1;
-  const h = Math.min(VH * 0.55, VW * 0.42) * (0.92 + 0.08 * easeInOut(k)), w = IMG.logo.naturalWidth * h / IMG.logo.naturalHeight;
+  const h = Math.min(VH * 0.36, VW * 0.28) * (0.92 + 0.08 * easeInOut(k)), w = IMG.logo.naturalWidth * h / IMG.logo.naturalHeight;
   ctx.save(); ctx.globalAlpha = easeInOut(k);
   ctx.drawImage(IMG.logo, (VW - w) / 2, (VH - h) / 2, w, h);
   ctx.restore();
@@ -1226,6 +1275,7 @@ function frame() {
   else if (ST.mode === 'capsa' || ST.mode === 'warzone') drawCapsa(dtf);
   else if (ST.mode === 'domino') drawDominoGame(dtf);
   else drawGame(dtf);
+  if (ST.scene === 'game') drawDealFx();
   requestAnimationFrame(frame);
 }
 
