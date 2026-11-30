@@ -142,10 +142,11 @@ function domStart(n) {
   GEN++; tweens = []; stopSound();
   ST.mode = 'domino';
   ST.dialog = null; ST.overlay = null; ST.fly = null; ST.pop = null; ST.hidden = null; ST.fx = []; ST.comics = []; ST.wiggle = {};
-  const set = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) set.push({ a: b, b: a });   // a >= b
-  for (let i = set.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [set[i], set[j]] = [set[j], set[i]]; }
+  let set = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) set.push({ a: b, b: a });   // a >= b
+  set = netShuffled(set);
   ST.players = [];
   for (let i = 0; i < n; i++) ST.players.push({ name: `P${i + 1}-` + (i === 0 ? t('you') : 'PC'), hand: set.slice(i * 7, i * 7 + 7), dead: [], human: i === 0 });
+  netSeatPlayers();
   // siapa mulai: balak 6, atau balak tertinggi, atau batu terbesar
   let who = 0, start = null, best = -1;
   ST.players.forEach((p, i) => p.hand.forEach(d => { const sc = (domDbl(d) ? 100 : 0) + domPips(d) * 2 + d.a * 0.1; if (sc > best) { best = sc; who = i; start = d; } }));
@@ -172,8 +173,7 @@ function domTurn() {
     });
     return;
   }
-  if (pi !== 0) later(S.anim ? 750 / mult() : 250, domBot);
-  else comic(DOM_HAND_CX, 548, t('your_turn'), SKY, 24);
+  netTurn(() => later(S.anim ? 750 / mult() : 250, domBot), () => comic(DOM_HAND_CX, 548, t('your_turn'), SKY, 24));
 }
 
 function domOrigin(pi, d) {
@@ -182,6 +182,7 @@ function domOrigin(pi, d) {
 }
 
 function domPlay(pi, d, side) {
+  netOut(pi, 'play', { d: domKey(d), side });
   const p = ST.players[pi], g = GEN;
   ST.busy = true;
   const from = domOrigin(pi, d);

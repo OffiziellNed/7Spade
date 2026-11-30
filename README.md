@@ -38,6 +38,15 @@ Di menu: **Main Baru → pilih game (7 Spade / Capsa / War Zone / Domino) → pi
 - Batu di meja disambung ujung ke ujung; kalau mentok di pinggir, rantai belok (bentuk ular).
 - Batu **habis duluan menang**. Kalau **macet** (semua lewat), total titik paling sedikit yang menang.
 
+## Main Online (bareng teman)
+
+- Di menu **Main Baru → 🌐 Online**: pilih **Create Room** atau **Join Room**, lalu isi **username** (tampil di meja).
+- **Create Room**: pilih game, jumlah pemain (2-4) dan buat **kode 5 karakter** (huruf + angka, atau tekan Acak). Bagikan kodenya ke teman.
+- **Join Room**: isi username dan kode dari temanmu.
+- Di lobby, pembuat room (host) menekan **MULAI**. Kursi kosong dimainkan PC.
+- Pemain yang keluar di tengah game otomatis digantikan PC. Kalau host keluar, room ditutup.
+- Teknis: Supabase Realtime (channel + presence), tanpa tabel database. Host mengocok dek dan menjalankan PC; langkah tiap pemain dikirim ke semua HP (`net.js`).
+
 Kontrol: mouse/sentuh, atau keyboard (↑ ↓ Enter Esc di menu; Esc saat main = kembali ke menu).
 
 ## Main di HP
@@ -54,6 +63,7 @@ Kontrol: mouse/sentuh, atau keyboard (↑ ↓ Enter Esc di menu; Esc saat main =
 | `index.html`, `style.css`, `game.js` | Versi web (yang dipasang di Vercel) |
 | `capsa.js` | Mode Capsa Banting & War Zone untuk versi web |
 | `domino.js` | Mode Domino (Gaple) untuk versi web |
+| `net.js` | Mode Online: room, lobby, sinkron langkah lewat Supabase Realtime |
 
 | `assets/img`, `assets/snd` | Gambar dan suara versi web |
 | `desktop/` | Versi desktop Python/tkinter + gambar & suaranya |

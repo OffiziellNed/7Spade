@@ -117,14 +117,15 @@ function capStart(n, war = false) {
   GEN++; tweens = []; stopSound();
   ST.mode = war ? 'warzone' : 'capsa'; CAP.war = war;
   ST.dialog = null; ST.overlay = null; ST.fly = null; ST.pop = null; ST.hidden = null; ST.fx = []; ST.comics = []; ST.wiggle = {};
-  const deck = []; for (const s of SUITS) for (const r of RANKS) deck.push({ s, r });
-  for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  let deck = []; for (const s of SUITS) for (const r of RANKS) deck.push({ s, r });
+  deck = netShuffled(deck);
   ST.players = [];
   for (let i = 0; i < n; i++) ST.players.push({ name: `P${i + 1}-` + (i === 0 ? t('you') : 'PC'), hand: deck.slice(i * 13, i * 13 + 13), dead: [], human: i === 0 });
+  netSeatPlayers();
   // kartu terkecil yang dibagikan (3♦ kalau 4 pemain) -> pemegangnya jalan duluan
   let starter = null, who = 0;
   ST.players.forEach((p, i) => p.hand.forEach(c => { if (!starter || capVal(c) < capVal(starter)) { starter = c; who = i; } }));
-  if (war) { who = Math.floor(Math.random() * n); starter = null; }      // War Zone: siapa saja bisa mulai
+  if (war) { who = netStarter(n); starter = null; }      // War Zone: siapa saja bisa mulai
   Object.assign(CAP, { table: null, under: null, passed: new Set(), first: !war, starter, sel: new Set(), fly: [], clearK: 0, landK: 1, msg: null });
   ST.active = true; ST.busy = false; ST.last = null; ST.sort = 'angka';
   ST.current = who;
@@ -134,8 +135,7 @@ function capStart(n, war = false) {
 
 function capTurnStart() {
   if (!ST.active) return;
-  if (ST.current !== 0) later(S.anim ? 800 / mult() : 300, capBot);
-  else comic(CAP_HAND_CX, 548, t('your_turn'), SKY, 24);
+  netTurn(() => later(S.anim ? 800 / mult() : 300, capBot), () => comic(CAP_HAND_CX, 548, t('your_turn'), SKY, 24));
 }
 
 function capOrigin(pi, card) {
@@ -144,6 +144,7 @@ function capOrigin(pi, card) {
 }
 
 function capPlay(pi, combo) {
+  netOut(pi, 'play', { cs: combo.cards.map(cardKey) });
   const p = ST.players[pi], g = GEN;
   ST.busy = true;
   const sorted = combo.cards.slice().sort((a, b) => capVal(a) - capVal(b));
@@ -178,6 +179,7 @@ function capPlay(pi, combo) {
 }
 
 function capPass(pi) {
+  netOut(pi, 'pass', {});
   const p = ST.players[pi];
   ST.busy = true;
   CAP.passed.add(pi);
@@ -214,8 +216,7 @@ function capNewTrick(j) {
     const [x, y] = capSeatOrHand(j);
     comic(x, y - (j === 0 ? 30 : 0), t('cap_new'), PURP, 22);
     refresh();
-    if (j === 0) later(dur(500), () => comic(CAP_HAND_CX, 548, t('your_turn'), SKY, 24));
-    else later(S.anim ? 900 / mult() : 300, capBot);
+    netTurn(() => later(S.anim ? 900 / mult() : 300, capBot), () => later(dur(500), () => comic(CAP_HAND_CX, 548, t('your_turn'), SKY, 24)));
   });
 }
 
@@ -232,7 +233,7 @@ function capEnd(wi) {
 
 // ======================= OTAK PC =======================
 function capBot() {
-  if ((ST.mode !== 'capsa' && ST.mode !== 'warzone') || !ST.active || ST.busy) return;
+  if ((ST.mode !== 'capsa' && ST.mode !== 'warzone') || !ST.active || ST.busy || ST.current === 0) return;
   if (ST.dialog) { later(200, capBot); return; }
   const pi = ST.current; if (pi === 0) return;
   const p = ST.players[pi], all = capCombos(p.hand);

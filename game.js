@@ -101,8 +101,13 @@ const OV_CHAR_H = 450, CHAR_TRIM_R = { win: 0, lose: 22 }, OV_RADIUS = 22;
 function menuPos(i) {
   const it = ST.menuItems[i], row = it.row !== undefined ? it.row : i, w = it.w || MENU_BW;
   const x = it.col ? MENU_X + MENU_BW / 2 + 60 + w / 2 : MENU_X;      // kolom kanan (Domino) di samping tombol utama
-  return [x, MENU_Y0 + row * MENU_STEP, w];
+  return [x, menuY0() + row * menuStep(), w];
 }
+// menu 5 baris (ada Online): tombol sedikit lebih rapat & pendek supaya tetap muat di HP
+const menuRows = () => ST.menuItems.reduce((m, it, i) => Math.max(m, (it.row !== undefined ? it.row : i) + 1), 0);
+const menuStep = () => menuRows() > 4 ? 70 : MENU_STEP;
+const menuY0 = () => menuRows() > 4 ? MENU_Y0 - 18 : MENU_Y0;
+const menuBH = () => menuRows() > 4 ? 56 : MENU_BH;
 const menuRow = i => { const it = ST.menuItems[i]; return it.row !== undefined ? it.row : i; };
 const menuCol = i => ST.menuItems[i].col || 0;
 
@@ -379,11 +384,12 @@ function startGame(n) {
   GEN++; tweens = []; stopSound();
   ST.mode = 'seven';
   ST.dialog = null; ST.overlay = null; ST.fly = null; ST.pop = null; ST.hidden = null; ST.fx = []; ST.comics = []; ST.wiggle = {};
-  const deck = []; for (const s of SUITS) for (const r of RANKS) deck.push({ s, r });
-  for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  let deck = []; for (const s of SUITS) for (const r of RANKS) deck.push({ s, r });
+  deck = netShuffled(deck);
   ST.players = [];
   for (let i = 0; i < n; i++) ST.players.push({ name: `P${i + 1}-` + (i === 0 ? t('you') : 'PC'), hand: [], dead: [], human: i === 0 });
   deck.forEach((c, i) => ST.players[i % n].hand.push(c));
+  netSeatPlayers();
   ST.board = {}; for (const s of SUITS) ST.board[s] = { has7: false, low: 7, high: 7, lowClosed: false, highClosed: false, placed: new Set() };
   ST.isFirst = true; ST.active = true; ST.busy = false; ST.last = null; ST.lastAnim = null;
   let starter = ST.players.findIndex(p => p.hand.some(c => c.s === '♠' && c.r === '7'));
@@ -391,7 +397,7 @@ function startGame(n) {
   logLine(t('log_start', { n, name: ST.players[ST.current].name }));
   dealAnim([565, 257], i => i === 0 ? [HAND_CX, 650, HAND_W, HAND_H] : [180 + i * 230, -70, 46, 64], 'card', () => {
     ST.busy = false; refresh();
-    if (ST.current !== 0) scheduleBot(); else comic(HAND_CX, 512, t('your_turn'), SKY, 24);
+    netTurn(scheduleBot, () => comic(HAND_CX, 512, t('your_turn'), SKY, 24));
   });
 }
 
@@ -405,6 +411,7 @@ function cardOrigin(pi, card) {
 }
 
 function playCard(pi, card, target) {
+  netOut(pi, 'play', { c: cardKey(card), t: target });
   const p = ST.players[pi], b = ST.board[card.s], g = GEN;
   ST.busy = true;
   const start = cardOrigin(pi, card);
@@ -430,6 +437,7 @@ function playCard(pi, card, target) {
 }
 
 function discardCard(pi, card) {
+  netOut(pi, 'disc', { c: cardKey(card) });
   const p = ST.players[pi], g = GEN;
   ST.busy = true;
   const start = cardOrigin(pi, card);
@@ -454,7 +462,7 @@ function nextTurn() {
   const n = ST.players.length;
   for (let i = 0; i < n; i++) { ST.current = (ST.current + 1) % n; if (ST.players[ST.current].hand.length) break; }
   refresh();
-  if (ST.current !== 0) scheduleBot(); else comic(HAND_CX, 512, t('your_turn'), SKY, 24);
+  netTurn(scheduleBot, () => comic(HAND_CX, 512, t('your_turn'), SKY, 24));
 }
 
 function botTurn() {
@@ -677,7 +685,7 @@ function showOverlay(title, summary, detail, win) {
   } else { o.oy = 0; o.alpha = 1; o.rib = 1; }
   void g;
 }
-function closeOverlay() { ST.overlay = null; stopSound(); }
+function closeOverlay() { ST.overlay = null; stopSound(); if (NET.on && NET.inGame) netBackToLobby(); }
 
 function drawOverlay(dtf) {
   const o = ST.overlay; if (!o) return;
@@ -889,7 +897,15 @@ function menuNew(sel = 0) {
     { lab: () => t('g_domino'), act: () => menuPlayers('domino'), style: 'main', row: 0, col: 1, w: 240 },
     { lab: () => t('g_capsa'), act: () => menuPlayers('capsa'), style: 'main', row: 1 },
     { lab: () => t('g_warzone'), act: () => menuPlayers('warzone'), style: 'main', row: 2 },
-    { lab: () => t('back'), act: () => menuMain(0), style: 'back', row: 3 },
+    { lab: () => t('g_online'), act: () => menuOnline(0), style: 'online', row: 3 },
+    { lab: () => t('back'), act: () => menuMain(0), style: 'back', row: 4 },
+  ], sel);
+}
+function menuOnline(sel = 0) {
+  setMenu('h_online', [
+    { lab: () => t('on_create'), act: () => netShow('create'), style: 'main' },
+    { lab: () => t('on_join'), act: () => netShow('join'), style: 'main' },
+    { lab: () => t('back'), act: () => menuNew(4), style: 'back' },
   ], sel);
 }
 function menuPlayers(mode) {
@@ -923,6 +939,7 @@ function menuBack() {
   else if (ST.menuHeader === 'h_capsa') menuNew(2);
   else if (ST.menuHeader === 'h_warzone') menuNew(3);
   else if (ST.menuHeader === 'h_domino') menuNew(1);
+  else if (ST.menuHeader === 'h_online') menuNew(4);
 }
 function doExit() {
   try { window.close(); } catch (e) { }
@@ -935,7 +952,7 @@ function menuActivate() {
   setTimeout(() => { ST.menuPending = false; act(); }, S.anim ? 120 : 1);
 }
 function menuHit(x, y) {
-  for (let i = 0; i < ST.menuItems.length; i++) { const [cx, cy, w] = menuPos(i); if (Math.abs(x - cx) <= w / 2 + 10 && Math.abs(y - cy) <= MENU_BH / 2 + 4) return i; }
+  for (let i = 0; i < ST.menuItems.length; i++) { const [cx, cy, w] = menuPos(i); if (Math.abs(x - cx) <= w / 2 + 10 && Math.abs(y - cy) <= menuBH() / 2 + 4) return i; }
   return -1;
 }
 function drawCoverImage(im, anchorY = 0) {
@@ -976,10 +993,10 @@ function drawMenu(dtf) {
     const ap = anim ? clamp((el - i * 0.08) / 0.4, 0, 1) : 1, e = ap < 1 ? easeOutBack(ap) : 1;
     const tgt = i === ST.menuSel ? 1 : 0; st.h += (tgt - st.h) * (anim ? kSm : 1); st.press *= Math.pow(0.75, dtf * 15 / 30);
     const [mx, y, bw] = menuPos(i), h = st.h, x = mx + (1 - e) * -560 + h * (menuCol(i) ? 6 : 16), sc = 1 + 0.06 * h - 0.1 * st.press;
-    const w = bw * sc, hh = MENU_BH * sc;
+    const w = bw * sc, hh = menuBH() * sc;
     let fill, tcol;
     if (h > 0.5) { fill = it.style === 'exit' ? PINK : YEL; tcol = INK; }
-    else { fill = { back: '#4a4e69', exit: '#7b2d3b' }[it.style] || BAR2; tcol = '#fff'; }
+    else { fill = { back: '#4a4e69', exit: '#7b2d3b', online: '#1d6f8f' }[it.style] || BAR2; tcol = '#fff'; }
     rrPath(x - w / 2 + 6, y - hh / 2 + 7, x + w / 2 + 6, y + hh / 2 + 7, 18); ctx.fillStyle = INK; ctx.fill();
     rrPath(x - w / 2, y - hh / 2, x + w / 2, y + hh / 2, 18); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
     text(it.lab(), x, y, 26 * sc, tcol);
@@ -1129,7 +1146,8 @@ function fadeSwap(fn, outMs = 340, inMs = 460) {
 }
 
 // ======================= PINDAH LAYAR =======================
-function showMenu() {
+function showMenu(keepNet = false) {
+  if (!keepNet && NET.on) netLeave();
   GEN++; tweens = []; stopSound();
   ST.active = false; ST.busy = false; ST.dialog = null; ST.overlay = null; ST.fly = null; ST.fx = []; ST.comics = [];
   ST.scene = 'menu'; ST.dealTok++;
@@ -1234,6 +1252,7 @@ window.addEventListener('keydown', e => {
   if (FADING) { e.preventDefault(); return; }
   unlockAudio();
   if (!setEl.classList.contains('hidden')) { if (e.key === 'Escape' || e.key === 'Enter') closeSettings(); return; }
+  if (typeof netModalOpen === 'function' && netModalOpen()) return;          // sedang mengetik di form online
   if (ST.scene === 'intro') { introFinish(); return; }
   if (ST.scene === 'deal') { if (['Enter', ' ', 'Escape'].includes(e.key)) dealFinish(); return; }
   if (ST.scene === 'menu') {

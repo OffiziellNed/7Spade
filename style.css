@@ -87,3 +87,42 @@ body.portrait #rotate{display:flex}
 
 /* ---------- transisi fade antar layar ---------- */
 #fader{position:fixed;inset:0;background:#0d0a18;opacity:0;pointer-events:none;z-index:9999;transition:opacity .34s ease}
+
+/* ---------- online: form & lobby ---------- */
+.onbox{width:min(94vw,520px);max-height:94vh;overflow-y:auto}
+.onrow{margin:10px 0}
+.onrow>span{display:block;color:var(--sky);font-size:14px;margin-bottom:5px}
+#online input{font-family:var(--font);font-weight:700;font-size:18px;width:100%;padding:8px 12px;border:3px solid var(--ink);
+  border-radius:10px;background:#fffaf0;color:var(--ink);box-shadow:3px 4px 0 var(--ink);transform:none;margin:0;outline:none}
+#online #onCode{letter-spacing:6px;text-transform:uppercase}
+.oncode{display:flex;gap:10px;align-items:center}.oncode input{flex:1}
+.onpick{display:flex;flex-wrap:wrap;gap:8px}
+.tb.off{background:#5b5f78;color:#e8e8f3}
+.onerr{min-height:20px;color:var(--pink);font-size:14px;margin-top:8px;text-align:center}
+.onbtns{display:flex;gap:14px;justify-content:center;margin-top:14px}.onbtns .tb{font-size:18px;padding:8px 20px}
+.oncodebig{display:inline-block;margin-left:6px;padding:2px 12px;background:var(--yel);color:var(--ink);border:3px solid var(--ink);
+  border-radius:10px;letter-spacing:5px;user-select:text;-webkit-user-select:text}
+.ongame{text-align:center;color:var(--lamp)!important;margin:4px 0 10px!important}
+.onlist{list-style:none;padding:0;margin:0;display:grid;gap:8px;counter-reset:s}
+.onlist li{background:var(--bar2);border:3px solid var(--ink);border-radius:10px;padding:8px 12px;box-shadow:3px 4px 0 var(--ink);font-size:17px}
+.onlist li.me{background:#2f6f9e}.onlist li.empty{opacity:.55;font-style:italic}
+.onlist li b{float:right;color:var(--yel);font-size:13px}.onlist li em{color:var(--sky);font-style:normal;font-size:14px}
+.onmsg{text-align:center;color:#e0d8ff!important}
+body.compact .onbox{padding:10px 16px 14px}body.compact .onrow{margin:6px 0}body.compact #online input{font-size:16px;padding:6px 10px}
+#online .tb{padding:7px 16px;font-size:17px;line-height:1.2;min-width:52px;text-align:center;border-width:3px;box-shadow:3px 4px 0 var(--ink)}
+#online .onbtns .tb{min-width:130px;font-size:19px;padding:9px 22px}
+/* HP miring: form online lebih ringkas supaya muat tanpa scroll */
+body.compact #online .box{width:min(94vw,600px);padding:8px 16px 10px}
+body.compact #online h2{font-size:18px;margin:0 0 4px}
+body.compact #online .onrow{margin:4px 0;display:flex;align-items:center;gap:10px}
+body.compact #online .onrow>span{flex:0 0 120px;margin:0;font-size:12px}
+body.compact #online .onrow>input,body.compact #online .onrow>div{flex:1}
+body.compact #online input{font-size:15px;padding:4px 10px}
+body.compact #online .tb{font-size:13px;padding:4px 9px;min-width:38px;box-shadow:2px 3px 0 var(--ink);border-width:2px}
+body.compact #online .onpick{gap:5px;flex-wrap:nowrap}
+body.compact #online .onbtns{margin-top:6px}
+body.compact #online .onbtns .tb{font-size:15px;padding:6px 16px;min-width:100px}
+body.compact #online .onerr{min-height:16px;margin-top:2px;font-size:12px}
+body.compact .onlist{gap:4px}body.compact .onlist li{padding:4px 10px;font-size:14px}
+body.compact .ongame{margin:0 0 6px!important}body.compact #online .onmsg{margin:6px 0 0}
+#online #onCode::placeholder{letter-spacing:1px}
