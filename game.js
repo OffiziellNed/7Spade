@@ -35,7 +35,7 @@ const TXT = {
     cant: 'Pick a green card', rule: "You can't discard a 6/8 yet!",
     ace_t: 'ACE', ace: 'Where does this Ace go?', ace_top: 'TOP  K → A', ace_bottom: 'BOTTOM  2 → A',
     win: 'YOU WIN!', lose: 'AWW, YOU LOST...', res_win: 'WINNER', res_lose: 'LOSER',
-    click_close: 'click anywhere to close', dealing: 'DEALING CARDS',
+    click_close: 'click anywhere to close', dealing: 'DEALING CARDS', dealing_dom: 'SHUFFLING TILES',
     cheer_lose: "DON'T GIVE UP,\nYOU PLAYED GREAT!", cheer_win: 'EXCELLENT!',
     quit_t: 'MAIN MENU', quit: 'Back to the main menu?\nThis game will end.', yes: 'YES', no: 'NO',
     set_title: '⚙ TOON SETTINGS', set_anim: 'Animations on', set_fx: 'Stars & comic text',
@@ -61,7 +61,7 @@ const TXT = {
     cant: 'Pilih hijau', rule: 'Gak boleh buang 6/8 dulu!',
     ace_t: 'AS', ace: 'As ini mau ditaruh di mana?', ace_top: 'ATAS  K → As', ace_bottom: 'BAWAH  2 → As',
     win: 'KAMU MENANG!', lose: 'YAAH, KALAH...', res_win: 'MENANG', res_lose: 'KALAH',
-    click_close: 'klik di mana saja untuk tutup', dealing: 'KARTU DIBAGIKAN',
+    click_close: 'klik di mana saja untuk tutup', dealing: 'KARTU DIBAGIKAN', dealing_dom: 'BATU DIKOCOK',
     cheer_lose: 'JANGAN PATAH SEMANGAT,\nKAMU SUDAH BERMAIN BAGUS!', cheer_win: 'ISTIMEWA!',
     quit_t: 'MENU UTAMA', quit: 'Balik ke menu utama?\nGame ini akan berakhir.', yes: 'YA', no: 'TIDAK',
     set_title: '⚙ SETELAN TOON', set_anim: 'Animasi aktif', set_fx: 'Efek bintang & teks komik',
@@ -132,7 +132,7 @@ const dur = ms => S.anim ? ms / mult() : 0;
 
 // ======================= ASET =======================
 const IMG = {};
-for (const [k, f] of Object.entries({ menu: 'menu.jpg', deal: 'deal.jpg', logo: 'logo.png', win: 'win.png', lose: 'lose.png' })) {
+for (const [k, f] of Object.entries({ menu: 'menu.jpg', deal: 'deal.jpg', dealDomino: 'deal_domino.jpg', logo: 'logo.png', win: 'win.png', lose: 'lose.png' })) {
   const im = new Image(); im.src = 'assets/img/' + f; IMG[k] = im;
 }
 const SND = {};
@@ -978,12 +978,14 @@ function dealFinish() {
   else startGame(ST.dealN);
 }
 function drawDeal() {
-  drawCoverImage(IMG.deal, 1 / 3);
+  const domino = ST.mode === 'domino';
+  drawCoverImage(domino && imgReady(IMG.dealDomino) ? IMG.dealDomino : IMG.deal, domino ? 0.45 : 1 / 3);
   fitView(MW, MH, { x: 0, y: 0, w: VW, h: VH }, 0.5);
   const el = (now() - ST.dealT0) / 1000, anim = S.anim, rx = MW / 2, ry = MH / 2 - 30;
   const k = anim ? clamp((el - 0.15) / 0.55, 0, 1) : 1;
   if (k > 0) drawRibbon(rx, ry, Math.max(0.05, easeOutBack(k, 1.7)), -2 - 12 * (1 - k) * Math.cos(k * Math.PI * 2.5),
-    { text: t('dealing'), px: 42, fill: YEL, tail: RED, tcol: RED, stroke: 2 });
+    { text: domino ? t('dealing_dom') : t('dealing'), px: 42, fill: YEL, tail: RED, tcol: RED, stroke: 2 });
+  if (domino) { drawDominoLoading(rx, ry + 118, anim ? el : 0); cv.style.cursor = 'pointer'; return; }
   // kartu kecil loncat bergantian seperti loading
   SUITS.forEach((s, i) => {
     const x = rx + (i - 1.5) * 58; let y = ry + 112;
@@ -994,6 +996,25 @@ function drawDeal() {
     text(s, x, y + 2, 30, isRed(s) ? RED : INK);
   });
   cv.style.cursor = 'pointer';
+}
+// loading Domino: deretan batu berdiri lalu jatuh berurutan (efek domino), lalu berdiri lagi
+const LOAD_TILES = [[6, 6], [5, 4], [3, 1], [2, 5], [4, 4], [1, 0]];
+function drawDominoLoading(cx, cy, el) {
+  const n = LOAD_TILES.length, len = 74, w = len / 2, gap = 56, T = 2.4, tt = el % T;
+  const x0 = cx - (n - 1) * gap / 2;
+  // lantai
+  ctx.lineCap = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(29,29,44,0.55)';
+  ctx.beginPath(); ctx.moveTo(x0 - 40, cy + len / 2 + 6); ctx.lineTo(x0 + (n - 1) * gap + 70, cy + len / 2 + 6); ctx.stroke();
+  for (let i = n - 1; i >= 0; i--) {
+    const start = 0.3 + i * 0.16, last = i === n - 1;
+    const lean = last ? 1.5 : Math.asin(Math.min(1, (gap - w) / len)) + 0.05;
+    let a = el ? lean * easeInOut(clamp((tt - start) / 0.2, 0, 1)) : 0;
+    if (tt > 1.85) a *= 1 - easeInOut(clamp((tt - 1.85) / 0.35, 0, 1));          // berdiri lagi
+    const px = x0 + i * gap + w / 2, py = cy + len / 2;                             // titik tumpu: pojok kanan bawah
+    ctx.save(); ctx.translate(px, py); ctx.rotate(a);
+    drawDomino(-w / 2, -len / 2, len, LOAD_TILES[i][0], LOAD_TILES[i][1], 0);
+    ctx.restore();
+  }
 }
 
 // ======================= PINDAH LAYAR =======================
