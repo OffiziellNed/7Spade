@@ -1,0 +1,112 @@
+/* Emoticon chat — tombol 😊 di sudut kanan atas saat main. Pilih emoticon, lalu muncul beranimasi
+ * di dekat posisi pemain. Saat online, emoticon dikirim ke semua pemain di room.
+ * (butuh game.js, capsa.js, domino.js, net.js dimuat lebih dulu)
+ */
+'use strict';
+
+const EMOS = [
+  { k: 'ejek', ch: '😜' },     // ngejek: lidah melet, goyang kiri-kanan
+  { k: 'tawa', ch: '😂' },     // ketawa: lompat-lompat + HAHA
+  { k: 'senyum', ch: '😊' },   // senyum: naik turun pelan + hati
+  { k: 'keren', ch: '😎' },    // kacamata: jatuh dari atas + kilau
+  { k: 'marah', ch: '😡' },    // marah: gemetar + asap
+];
+const EMO_MS = 2400, EMO_COOLDOWN = 1200;
+const EMO_FONT = px => `${px}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+ST.emos = [];
+let emoLast = 0;
+
+// ======================= TOMBOL & PILIHAN =======================
+const emoBtn = document.createElement('button');
+emoBtn.id = 'emoBtn'; emoBtn.className = 'tb yel hidden'; emoBtn.textContent = '😊'; emoBtn.setAttribute('aria-label', 'Emoticon');
+const emoBar = document.createElement('div');
+emoBar.id = 'emoBar'; emoBar.className = 'hidden';
+emoBar.innerHTML = EMOS.map(e => `<button class="emo" data-k="${e.k}">${e.ch}</button>`).join('');
+document.body.appendChild(emoBtn); document.body.appendChild(emoBar);
+emoBtn.addEventListener('click', e => { e.stopPropagation(); unlockAudio(); emoBar.classList.toggle('hidden'); });
+emoBar.addEventListener('click', e => {
+  const b = e.target.closest('.emo'); if (!b) return;
+  emoBar.classList.add('hidden');
+  emoSend(b.dataset.k);
+});
+document.addEventListener('pointerdown', e => { if (!emoBar.contains(e.target) && e.target !== emoBtn) emoBar.classList.add('hidden'); }, true);
+// tombol hanya tampil saat sedang main
+setInterval(() => {
+  const show = ST.scene === 'game' && ST.players.length > 0;
+  emoBtn.classList.toggle('hidden', !show);
+  if (!show) emoBar.classList.add('hidden');
+}, 200);
+
+function emoSend(k) {
+  if (now() - emoLast < EMO_COOLDOWN) return;
+  emoLast = now();
+  emoShow(0, k);
+  if (NET.on && NET.inGame) netSend('emo', { round: NET.round, seat: netG(0), k });
+}
+function emoRecv(p) {
+  if (!NET.on || !NET.inGame || p.round !== NET.round || !NET.seats.length) return;
+  emoShow(netL(p.seat), p.k);
+}
+function emoShow(l, k) {
+  ST.emos = ST.emos.filter(e => e.l !== l);          // 1 emoticon per pemain di layar
+  ST.emos.push({ l, k, t0: now() });
+}
+
+// ======================= POSISI =======================
+function emoPos(l) {
+  const m = ST.mode;
+  if (m === 'seven') return l === 0 ? [HAND_CX - 240, 590] : [sevenSeat(l)[0] - 78, sevenSeat(l)[1]];
+  if (m === 'domino') return l === 0 ? [DOM_HAND_CX - 230, 640] : [domSeatPos(l)[0], 700];
+  const s = capSeat(l);                                // capsa & war zone
+  return l === 0 ? [CAP_HAND_CX - 250, 640] : [s[0] + (s[0] > 900 ? -100 : 100), s[1]];
+}
+
+// ======================= GAMBAR & ANIMASI =======================
+function drawEmotes() {
+  if (!ST.emos.length) return;
+  const tn = now();
+  ST.emos = ST.emos.filter(e => tn - e.t0 < EMO_MS && e.l < ST.players.length);
+  for (const e of ST.emos) {
+    const el = (tn - e.t0) / 1000, k = el * 1000 / EMO_MS, emo = EMOS.find(x => x.k === e.k);
+    if (!emo) continue;
+    let [x, y] = emoPos(e.l);
+    let sc = easeOutBack(clamp(el / 0.28, 0, 1), 2.2), rot = 0, dx = 0, dy = -26 * k, alpha = k > 0.82 ? (1 - k) / 0.18 : 1;
+    if (e.k === 'ejek') { dx = Math.sin(el * 14) * 10; rot = Math.sin(el * 14) * 0.25; }
+    else if (e.k === 'tawa') { dy += -Math.abs(Math.sin(el * 13)) * 16; sc *= 1 + 0.08 * Math.sin(el * 26); rot = Math.sin(el * 13) * 0.12; }
+    else if (e.k === 'senyum') { dy += Math.sin(el * 4) * 5; sc *= 1 + 0.05 * Math.sin(el * 4); }
+    else if (e.k === 'keren') { const d = clamp(el / 0.45, 0, 1); dy += -90 * (1 - easeOutBack(d, 1.6)); rot = (1 - d) * -0.8; }
+    else if (e.k === 'marah') { dx = (Math.random() - 0.5) * 7 * (k < 0.8 ? 1 : 0); sc *= 1 + 0.07 * Math.sin(el * 18); }
+    x += dx; y += dy;
+    ctx.save(); ctx.globalAlpha = clamp(alpha, 0, 1);
+    // gelembung toon
+    const R = 40 * sc;
+    if (R > 2) {
+      ctx.beginPath(); ctx.arc(x + 4, y + 5, R, 0, Math.PI * 2); ctx.fillStyle = INK; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2);
+      ctx.fillStyle = e.k === 'marah' ? `rgb(255,${Math.round(150 + 60 * Math.sin(el * 12))},${Math.round(150 + 60 * Math.sin(el * 12))})` : '#fffaf0';
+      ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke();
+      polyPath([x - R * 0.35, y + R * 0.82, x - R * 0.05, y + R * 0.95, x - R * 0.55, y + R * 1.3]); ctx.fillStyle = ctx.fillStyle; ctx.fill();
+    }
+    // efek tambahan
+    if (e.k === 'tawa' && el > 0.2) text(Math.floor(el * 6) % 2 ? 'HA!' : 'HAHA', x + R + 26, y - R * 0.5, 16, RED, { stroke: 2 });
+    if (e.k === 'senyum') for (let i = 0; i < 3; i++) {
+      const p = ((el * 0.9 + i / 3) % 1), hx = x + (i - 1) * 26 + Math.sin(el * 3 + i) * 6, hy = y - R - p * 50;
+      ctx.save(); ctx.globalAlpha *= 1 - p; drawSuit('♥', hx, hy, 18, PINK); ctx.restore();
+    }
+    if (e.k === 'keren' && el > 0.45) {
+      const p = clamp((el - 0.45) / 0.5, 0, 1), sx = x + R * 0.5, sy = y - R * 0.25;
+      if (p < 1) { polyPath(starPts(sx, sy, 14 * Math.sin(p * Math.PI), 5 * Math.sin(p * Math.PI), 4, p * 2)); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = INK; ctx.stroke(); }
+    }
+    if (e.k === 'marah') for (let i = 0; i < 2; i++) {
+      const p = ((el * 1.4 + i * 0.5) % 1), px = x + (i ? 1 : -1) * (R * 0.8 + p * 18), py = y - R * 0.7 - p * 26, r = 6 + p * 9;
+      ctx.save(); ctx.globalAlpha *= 1 - p; ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fillStyle = '#e8e8e8'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore();
+    }
+    // emoticon
+    ctx.translate(x, y); ctx.rotate(rot);
+    ctx.font = EMO_FONT(Math.max(4, 50 * sc)); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(emo.ch, 0, 3 * sc);
+    ctx.restore();
+  }
+}
+
+window.__EMO = { emoShow, emoSend, emoPos };

@@ -131,6 +131,7 @@ async function netConnect(code) {
   ch.on('broadcast', { event: 'start' }, ({ payload }) => netOnStart(payload));
   ch.on('broadcast', { event: 'act' }, ({ payload }) => { if (payload.round === NET.round) NET.queue.push(payload); });
   ch.on('broadcast', { event: 'seat' }, ({ payload }) => { if (NET.seats[payload.g]) NET.seats[payload.g].bot = true; });
+  ch.on('broadcast', { event: 'emo' }, ({ payload }) => { if (typeof emoRecv === 'function') emoRecv(payload); });
   ch.on('broadcast', { event: 'lobby' }, () => { if (NET.on && !NET.isHost && NET.inGame) netBackToLobby(); });
   const ok = await new Promise(res => {
     const tm = setTimeout(() => res(false), 9000);

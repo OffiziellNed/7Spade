@@ -47,6 +47,11 @@ Di menu: **Main Baru → pilih game (7 Spade / Capsa / War Zone / Domino) → pi
 - Pemain yang keluar di tengah game otomatis digantikan PC. Kalau host keluar, room ditutup.
 - Teknis: Supabase Realtime (channel + presence), tanpa tabel database. Host mengocok dek dan menjalankan PC; langkah tiap pemain dikirim ke semua HP (`net.js`).
 
+## Emoticon
+
+- Saat main, tekan tombol **😊** di sudut kanan atas, lalu pilih: 😜 ngejek, 😂 ketawa, 😊 senyum, 😎 kacamata, 😡 marah.
+- Emoticon muncul beranimasi di dekat posisimu di meja; saat online, semua pemain di room ikut melihatnya.
+
 Kontrol: mouse/sentuh, atau keyboard (↑ ↓ Enter Esc di menu; Esc saat main = kembali ke menu).
 
 ## Main di HP
@@ -63,6 +68,7 @@ Kontrol: mouse/sentuh, atau keyboard (↑ ↓ Enter Esc di menu; Esc saat main =
 | `index.html`, `style.css`, `game.js` | Versi web (yang dipasang di Vercel) |
 | `capsa.js` | Mode Capsa Banting & War Zone untuk versi web |
 | `domino.js` | Mode Domino (Gaple) untuk versi web |
+| `emote.js` | Tombol & animasi emoticon (ikut terkirim saat online) |
 | `net.js` | Mode Online: room, lobby, sinkron langkah lewat Supabase Realtime |
 
 | `assets/img`, `assets/snd` | Gambar dan suara versi web |

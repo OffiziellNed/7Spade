@@ -90,6 +90,12 @@ const BCARD_W = 58, BCARD_H = 82, ROW_Y = [89, 201, 313, 425], ROW_X0 = 190, ROW
 const HAND_W = 62, HAND_H = 88, HAND_STEP = 70, SUIT_GAP = 16;
 const HAND_CX = (HAND_BOX[0] + HAND_BOX[2]) / 2;
 const LAST_C = [1235, 262], LAST_W = 112, LAST_H = 156;
+// 7 Spade: panel kanan berisi lawan (P2, P3, P4) bertumpuk dari atas ke bawah
+function sevenSeat(i) {
+  const k = ST.players.length - 1, top = RIGHT_BOX[1] + 12, h = (RIGHT_BOX[3] - RIGHT_BOX[1] - 24) / Math.max(1, k);
+  return [(RIGHT_BOX[0] + RIGHT_BOX[2]) / 2, top + h * (i - 1) + h / 2, h];
+}
+const SEVEN_DEAD = () => [HAND_BOX[2] - 18 - 262 + 122, HAND_BOX[3] - 32];   // kotak 💀 kartu buangan kamu
 // halaman depan & layar bagi kartu (ukuran dasar)
 const MW = 1380, MH = 890;
 const MENU_X = 300, MENU_Y0 = 430, MENU_STEP = 86, MENU_BW = 340, MENU_BH = 64;
@@ -395,7 +401,7 @@ function startGame(n) {
   let starter = ST.players.findIndex(p => p.hand.some(c => c.s === '♠' && c.r === '7'));
   ST.current = Math.max(0, starter);
   logLine(t('log_start', { n, name: ST.players[ST.current].name }));
-  dealAnim([565, 257], i => i === 0 ? [HAND_CX, 650, HAND_W, HAND_H] : [180 + i * 230, -70, 46, 64], 'card', () => {
+  dealAnim([565, 257], i => i === 0 ? [HAND_CX, 650, HAND_W, HAND_H] : [sevenSeat(i)[0], sevenSeat(i)[1], 34, 48], 'card', () => {
     ST.busy = false; refresh();
     netTurn(scheduleBot, () => comic(HAND_CX, 512, t('your_turn'), SKY, 24));
   });
@@ -407,7 +413,7 @@ function refresh() { layoutHand(); updateScores(); }
 
 function cardOrigin(pi, card) {
   if (pi === 0) { const h = ST.hand.find(h => cardKey(h.c) === cardKey(card)); if (h) return [h.x, h.y + h.off, h.w, h.h]; }
-  return [180 + pi * 230, -60, HAND_W, HAND_H];
+  const [x, y] = sevenSeat(pi); return [x, y, 34, 48];
 }
 
 function playCard(pi, card, target) {
@@ -443,13 +449,15 @@ function discardCard(pi, card) {
   const start = cardOrigin(pi, card);
   p.hand = p.hand.filter(c => cardKey(c) !== cardKey(card));
   refresh();
-  fly(start, [LAST_C[0], LAST_C[1], LAST_W, LAST_H], card, !p.human, 'big', DISC_FACE, () => {
+  // kartu buangan terbang ke tumpukan buangan pemiliknya (kursi lawan / kotak 💀 kamu)
+  const [tx, ty] = pi === 0 ? SEVEN_DEAD() : sevenSeat(pi);
+  fly(start, [tx, ty, 40, 56], card, !p.human, 'big', DISC_FACE, () => {
     if (g !== GEN) return;
     p.dead.push(card);
     ST.last = { card, kind: 'disc', name: p.name };
-    tween(440, k => ST.lastAnim = { scale: 1, dx: Math.sin(k * Math.PI * 8) * 10 * (1 - k) }, () => ST.lastAnim = null);
-    burst(LAST_C[0], LAST_C[1] + 40, 9, 'smoke');
-    comic(LAST_C[0], LAST_C[1] - 95, t('discard'), DISC_C, 22);
+    ST.discPop = { pi, t0: now() };
+    burst(tx, ty, 9, 'smoke');
+    comic(pi === 0 ? tx : tx, ty - (pi === 0 ? 58 : 70), t('discard'), DISC_C, 20);
     logLine(t('log_disc', { name: p.name, card: cardStr(card) }));
     updateScores();
     later(dur(260), nextTurn);
@@ -753,7 +761,6 @@ function drawGame(dtf) {
   toonPanel(...BOARD_BOX, PANEL); toonPanel(...RIGHT_BOX, PANEL); toonPanel(...HAND_BOX, PANEL_H);
   // ikon jenis kartu besar di kiri tiap baris (tanpa tulisan): hati & wajik merah, sekop & keriting hitam
   SUITS.forEach((s, i) => drawSuit(s, 100, ROW_Y[i], 56, isRed(s) ? RED : INK));
-  text(t('last_card'), (RIGHT_BOX[0] + RIGHT_BOX[2]) / 2, 110, 20, YEL, { stroke: 2 });
   text(t('your_cards'), 40, 556, 18, YEL, { stroke: 2, align: 'left' });
 
   // papan
@@ -774,18 +781,8 @@ function drawGame(dtf) {
     drawCard(x, y, BCARD_W * (1 + 0.25 * q), BCARD_H * (1 - 0.2 * q), { s, r: VAL_LABEL[v] }, { mode: 'big', face: v === 1 || v === 14 ? ACE_C : FACE });
   }
 
-  // kartu terakhir
-  const [lx, ly] = LAST_C;
-  if (!ST.last) {
-    ctx.setLineDash([6, 5]); rrPath(lx - LAST_W / 2, ly - LAST_H / 2, lx + LAST_W / 2, ly + LAST_H / 2, 20);
-    ctx.lineWidth = 3; ctx.strokeStyle = SLOT; ctx.stroke(); ctx.setLineDash([]);
-    text('?', lx, ly, 54, PANEL_LINE, { stroke: 2 });
-  } else {
-    const a = ST.lastAnim || { scale: 1, dx: 0 }, L = ST.last;
-    drawCard(lx + a.dx, ly, LAST_W * a.scale, LAST_H * a.scale, L.card, { mode: 'big', face: L.kind === 'play' ? FACE : DISC_FACE });
-    if (L.kind === 'play') text(`${L.name}\n→ ${cardStr(L.card)}`, lx, ly + 118, 16, '#fff', { stroke: 2 });
-    else text(t('disc_info', { name: L.name, card: cardStr(L.card) }), lx, ly + 124, 16, DISC_C, { stroke: 2 });
-  }
+  // lawan di panel kanan
+  for (let i = 1; i < ST.players.length; i++) drawSevenSeat(i);
 
   // tangan pemain (goyang + naik saat disorot)
   const ph = now() / 1000 * 4.5, kSm = 1 - Math.pow(0.55, dtf * 15 / 40);
@@ -847,6 +844,19 @@ function drawGame(dtf) {
   drawFx(dtf);
   drawOverlay(dtf);
   drawDialog();
+}
+
+function drawSevenSeat(i) {
+  const p = ST.players[i], [x, y, h] = sevenSeat(i), k = p.hand.length, turn = ST.active && ST.current === i;
+  const x1 = RIGHT_BOX[0] + 14, x2 = RIGHT_BOX[2] - 14, y1 = y - h / 2 + 4, y2 = y + h / 2 - 4;
+  rrPath(x1, y1, x2, y2, 14); ctx.fillStyle = turn ? 'rgba(255,217,61,0.16)' : 'rgba(29,29,44,0.16)'; ctx.fill();
+  if (turn) { ctx.lineWidth = 4; ctx.strokeStyle = YEL; ctx.stroke(); }
+  const compact = h < 130, cw = compact ? 26 : 32, ch = compact ? 36 : 44;
+  text((turn ? '▶ ' : '') + p.name, x, y1 + (compact ? 16 : 20), compact ? 14 : 16, turn ? YEL : '#fff', { stroke: 2 });
+  const step = k > 1 ? Math.min(9, (x2 - x1 - 30 - cw) / (k - 1)) : 0, tw = (k ? (k - 1) * step : 0) + cw;
+  const pop = ST.discPop && ST.discPop.pi === i ? Math.max(0, 1 - (now() - ST.discPop.t0) / 400) : 0;
+  for (let j = 0; j < k; j++) drawBack(x - tw / 2 + cw / 2 + j * step + Math.sin(pop * 20) * 4 * pop, y + (compact ? 0 : 2), cw, ch);
+  text(`🃏 ${k}   💀 ${p.dead.length}`, x, y2 - (compact ? 12 : 16), compact ? 13 : 15, '#fff', { stroke: 2 });
 }
 
 function drawFx(dtf) {
@@ -1062,6 +1072,7 @@ function drawDeal() {
 // tangan pemain terisi saat kartunya mendarat. Setelah selesai baru giliran pertama dimulai.
 const DEALFX = { on: false, fly: [], left: 0, queued: 0, kind: 'card', deck: [0, 0], g: 0, done: null };
 function dealAnim(deck, target, kind, done) {
+  ST.emos = [];
   const full = ST.players.map(p => p.hand);
   if (!S.anim) { refresh(); done(); return; }
   ST.players.forEach(p => p.hand = []);
@@ -1298,7 +1309,7 @@ function frame() {
   else if (ST.mode === 'capsa' || ST.mode === 'warzone') drawCapsa(dtf);
   else if (ST.mode === 'domino') drawDominoGame(dtf);
   else drawGame(dtf);
-  if (ST.scene === 'game') drawDealFx();
+  if (ST.scene === 'game') { drawDealFx(); if (typeof drawEmotes === 'function') drawEmotes(); }
   requestAnimationFrame(frame);
 }
 
