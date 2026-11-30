@@ -980,24 +980,24 @@ function dealFinish() {
     else startGame(ST.dealN);
   });
 }
-// layar loading: cukup gambar latar + "Memuat • • •" kecil yang berkedip pelan di kanan bawah
+// layar loading: cukup gambar latar + "Memuat" dengan lingkaran muter di kanan bawah
 function drawDeal() {
   const domino = ST.mode === 'domino';
   drawCoverImage(domino && imgReady(IMG.dealDomino) ? IMG.dealDomino : IMG.deal, domino ? 0.45 : 1 / 3);
   screenTransform();
-  const el = (now() - ST.dealT0) / 1000, sz = COMPACT ? 14 : 16;
-  const label = t('loading'), lw = measure(label, sz), dotsW = 3 * sz * 0.8;
-  const x2 = VW - 18 - SAFE.r, y = VH - 20 - SAFE.b, x1 = x2 - lw - dotsW - 34;
+  const el = (now() - ST.dealT0) / 1000, sz = COMPACT ? 14 : 16, r = sz * 0.62;
+  const label = t('loading'), lw = measure(label, sz);
+  const x2 = VW - 18 - SAFE.r, y = VH - 20 - SAFE.b, x1 = x2 - lw - r * 2 - 40;
   const fadeIn = clamp(el / 0.6, 0, 1);
   ctx.save(); ctx.globalAlpha = fadeIn;
   rrPath(x1, y - sz, x2, y + sz, sz); ctx.fillStyle = 'rgba(20,14,36,0.55)'; ctx.fill();
-  ctx.globalAlpha = fadeIn * (S.anim ? 0.75 + 0.25 * Math.sin(el * 2.4) : 1);
-  text(label, x1 + 16, y + 1, sz, '#fff', { align: 'left' });
-  for (let i = 0; i < 3; i++) {
-    const a = S.anim ? 0.2 + 0.8 * Math.max(0, Math.sin(el * 3.2 - i * 0.7)) : 1;
-    ctx.globalAlpha = fadeIn * a;
-    ctx.beginPath(); ctx.arc(x1 + 16 + lw + 10 + i * sz * 0.8 + 3, y + 1, sz * 0.17, 0, Math.PI * 2); ctx.fillStyle = YEL; ctx.fill();
-  }
+  // lingkaran muter
+  const cx = x1 + 14 + r, cy = y + 1, rot = S.anim ? el * Math.PI * 2.2 : 0;
+  ctx.lineCap = 'round'; ctx.lineWidth = Math.max(2.5, sz * 0.2);
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.stroke();
+  const sweep = S.anim ? 1.1 + 0.9 * Math.sin(el * 3) : 1.6;              // ekor memanjang-memendek
+  ctx.beginPath(); ctx.arc(cx, cy, r, rot, rot + sweep); ctx.strokeStyle = YEL; ctx.stroke();
+  text(label, cx + r + 10, y + 1, sz, '#fff', { align: 'left' });
   ctx.restore();
   cv.style.cursor = 'pointer';
 }
