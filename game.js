@@ -553,9 +553,11 @@ function layoutHand() {
   const playSet = new Set(pl.map(x => cardKey(x.c)));
   const discSet = myTurn && !pl.length ? new Set(getDiscardable(human.hand).map(cardKey)) : new Set();
   const rows = []; for (let i = 0; i < sorted.length; i += 13) rows.push(sorted.slice(i, i + 13));
-  const rowY = rows.length <= 1 ? [650] : [620, 712];
+  const multi = rows.length > 1;
+  // 2 baris (main berdua): kartu sedikit dikecilkan, di tengah tinggi panel, rata kiri dengan "KARTU KAMU"
+  const rowY = multi ? [618, 706] : [650];
   // HP: kalau cuma satu baris, kartu diperbesar supaya gampang disentuh
-  const hs = COMPACT && rows.length <= 1 ? 1.22 : 1, CWd = HAND_W * hs, CHt = HAND_H * hs;
+  const hs = COMPACT && !multi ? 1.22 : multi ? 0.92 : 1, CWd = HAND_W * hs, CHt = HAND_H * hs;
   const layout = rows.map(row => {
     const xs = []; let x = 0, prev = null;
     for (const c of row) { if (ST.sort === 'warna' && prev && prev !== c.s) x += SUIT_GAP * hs; xs.push(x); x += HAND_STEP * hs; prev = c.s; }
@@ -565,7 +567,7 @@ function layoutHand() {
   const statsLeft = HAND_BOX[2] - 18 - 262 - 14;
   let shift = 0;
   layout.forEach((L, ri) => {
-    if (!L.xs.length) return;
+    if (!L.xs.length || multi) return;
     const y = rowY[Math.min(ri, rowY.length - 1)], right = HAND_CX + (L.xs[L.xs.length - 1] + CWd) / 2;
     if (y + CHt / 2 > HAND_BOX[3] - 50 && right > statsLeft) shift = Math.max(shift, right - statsLeft);
   });
@@ -577,7 +579,7 @@ function layoutHand() {
     }
   }
   layout.forEach((L, ri) => {
-    const total = L.xs.length ? L.xs[L.xs.length - 1] + CWd : 0, off = cx - total / 2 + CWd / 2;
+    const total = L.xs.length ? L.xs[L.xs.length - 1] + CWd : 0, off = multi ? YOU_X + CWd / 2 : cx - total / 2 + CWd / 2;
     L.row.forEach((c, i) => {
       const k = cardKey(c), play = playSet.has(k), disc = discSet.has(k);
       ST.hand.push({ c, x: off + L.xs[i], y: rowY[Math.min(ri, rowY.length - 1)], w: CWd, h: CHt, play, disc, dim: !myTurn, off: old[k] || 0 });
@@ -858,11 +860,11 @@ function drawSevenSeat(i) {
   // kartu tertutup memenuhi kotak: cari susunan baris dengan kartu sebesar mungkin
   const W = x2 - x1 - 16, top = y1 + (compact ? 30 : 38), H = y2 - (compact ? 26 : 32) - top;
   let best = null;
-  for (let r = 1; r <= 6 && k; r++) {
-    const per = Math.ceil(k / r), chh = Math.min(96, H / r - (r > 1 ? 6 : 0)), cww = chh * 0.72;
+  for (let r = 1; r <= 5 && k; r++) {
+    const per = Math.ceil(k / r), chh = Math.min(56, H / r - (r > 1 ? 10 : 0)), cww = chh * 0.72;
     const step = per > 1 ? Math.min(cww + 4, (W - cww) / (per - 1)) : 0;
     if (cww > W || (per > 1 && step < cww * 0.2)) continue;
-    if (!best || chh > best.ch) best = { r, per, ch: chh, cw: cww, step };
+    if (!best || chh > best.ch + 0.5 || (Math.abs(chh - best.ch) <= 0.5 && step > best.step)) best = { r, per, ch: chh, cw: cww, step };
   }
   if (!best) return;
   const pop = ST.discPop && ST.discPop.pi === i ? Math.max(0, 1 - (now() - ST.discPop.t0) / 400) : 0;

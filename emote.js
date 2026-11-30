@@ -55,15 +55,16 @@ function emoShow(l, k) {
 // ======================= POSISI =======================
 // emoticon kecil di KIRI nama pemiliknya, ekor gelembung menunjuk ke nama. [x, y, skala]
 const EMO_SC = 1.05;                                                   // ukuran emoticon (besar, boleh menimpa yang lain)
-function emoBeside(name, cx, cy, size) { return [cx - measure(name, size) / 2 - 84 * EMO_SC, cy, EMO_SC]; }
+function emoBeside(name, cx, cy, size) { return [cx - measure(name, size) / 2 - 70 * EMO_SC, cy, EMO_SC, 'r']; }
 function emoPos(l) {
   const m = ST.mode;
-  if (l === 0) return [YOU_X - 80 * EMO_SC, 553, EMO_SC];                         // kiri tulisan "KARTU KAMU"
+  if (l === 0) return [YOU_X - 68 * EMO_SC, 553, EMO_SC, 'r'];                         // kiri tulisan "KARTU KAMU"
   const nm = ST.players[l].name + (ST.active && ST.current === l ? '▶ ' : '');
   if (m === 'seven') { const [sx, y, h] = sevenSeat(l), c = h < 130; return emoBeside(nm, sx, y - h / 2 + 4 + (c ? 16 : 20), c ? 14 : 16); }
   if (m === 'domino') { const b = domOppBox(l); return emoBeside(nm, (b[0] + b[2]) / 2, b[1] + 42, 17); }
   const s = capSeat(l);                                                  // capsa & war zone
-  return emoBeside(nm, s[0], s[1] - 50, 16);
+  if (s[1] > 150) return [s[0], s[1] - 50 - 72 * EMO_SC, EMO_SC, 'd'];    // kursi kiri/kanan: di atas nama
+  return emoBeside(nm, s[0], s[1] - 50, 16);                             // kursi seberang: di samping nama
 }
 
 // ======================= GAMBAR & ANIMASI =======================
@@ -74,7 +75,7 @@ function drawEmotes() {
   for (const e of ST.emos) {
     const el = (tn - e.t0) / 1000, k = el * 1000 / EMO_MS, emo = EMOS.find(x => x.k === e.k);
     if (!emo) continue;
-    let [x, y, base] = emoPos(e.l);
+    let [x, y, base, dir] = emoPos(e.l);
     let sc = base * easeOutBack(clamp(el / 0.28, 0, 1), 2.2), rot = 0, dx = 0, dy = -8 * k, alpha = k > 0.82 ? (1 - k) / 0.18 : 1;
     if (e.k === 'ejek') { dx = Math.sin(el * 14) * 10 * base; rot = Math.sin(el * 14) * 0.25; }
     else if (e.k === 'tawa') { dy += -Math.abs(Math.sin(el * 13)) * 16 * base; sc *= 1 + 0.08 * Math.sin(el * 26); rot = Math.sin(el * 13) * 0.12; }
@@ -90,9 +91,11 @@ function drawEmotes() {
       ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2);
       ctx.fillStyle = '#fffaf0';
       ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke();
-      // ekor gelembung menunjuk ke kanan (ke arah nama)
-      polyPath([x + R * 0.78, y - R * 0.32, x + R * 1.42, y + R * 0.12, x + R * 0.74, y + R * 0.42]); ctx.fillStyle = '#fffaf0'; ctx.fill();
-      ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(x + R * 0.8, y - R * 0.32); ctx.lineTo(x + R * 1.42, y + R * 0.12); ctx.lineTo(x + R * 0.76, y + R * 0.42); ctx.stroke();
+      // ekor gelembung menunjuk ke nama: ke kanan ('r') atau ke bawah ('d')
+      const tail = dir === 'd' ? [x - R * 0.34, y + R * 0.78, x + R * 0.1, y + R * 1.42, x + R * 0.36, y + R * 0.76]
+                               : [x + R * 0.78, y - R * 0.32, x + R * 1.42, y + R * 0.12, x + R * 0.74, y + R * 0.42];
+      polyPath(tail); ctx.fillStyle = '#fffaf0'; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(tail[0], tail[1]); ctx.lineTo(tail[2], tail[3]); ctx.lineTo(tail[4], tail[5]); ctx.stroke();
     }
     // efek tambahan
     if (e.k === 'tawa' && el > 0.2) text(Math.floor(el * 6) % 2 ? 'HA!' : 'HAHA', x, y - R - 12, 14, RED, { stroke: 2 });
