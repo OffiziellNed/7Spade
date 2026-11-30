@@ -96,7 +96,8 @@ function sevenSeat(i) {
   return [(RIGHT_BOX[0] + RIGHT_BOX[2]) / 2, top + h * (i - 1) + h / 2, h];
 }
 const YOU_X = 140;          // judul "KARTU KAMU" (di kirinya ada tempat emoticon)
-const SEVEN_DEAD = () => [HAND_BOX[2] - 18 - 262 + 122, HAND_BOX[3] - 32];   // kotak 💀 kartu buangan kamu
+const SEVEN_STATS = [1090, 534, HAND_BOX[2] - 18, HAND_BOX[3] - 18];          // panel skor besar di kanan bawah
+const SEVEN_DEAD = () => [(SEVEN_STATS[0] + SEVEN_STATS[2]) / 2 + 52, SEVEN_STATS[3] - 30];   // 💀 kartu buangan kamu
 // halaman depan & layar bagi kartu (ukuran dasar)
 const MW = 1380, MH = 890;
 const MENU_X = 300, MENU_Y0 = 430, MENU_STEP = 86, MENU_BW = 340, MENU_BH = 64;
@@ -107,7 +108,7 @@ const OV_CHAR_H = 450, CHAR_TRIM_R = { win: 0, lose: 22 }, OV_RADIUS = 22;
 // posisi tombol menu: tiap tombol boleh punya baris (row) & kolom (col) sendiri
 function menuPos(i) {
   const it = ST.menuItems[i], row = it.row !== undefined ? it.row : i, w = it.w || MENU_BW;
-  const x = it.col ? MENU_X + MENU_BW / 2 + 60 + w / 2 : MENU_X;      // kolom kanan (Domino) di samping tombol utama
+  const x = it.col ? MENU_X + MENU_BW / 2 + 40 + w / 2 : MENU_X;      // kolom kanan (Domino) di samping tombol utama
   return [x, menuY0() + row * menuStep(), w];
 }
 // menu 5 baris (ada Online): tombol sedikit lebih rapat & pendek supaya tetap muat di HP
@@ -554,36 +555,20 @@ function layoutHand() {
   const discSet = myTurn && !pl.length ? new Set(getDiscardable(human.hand).map(cardKey)) : new Set();
   const rows = []; for (let i = 0; i < sorted.length; i += 13) rows.push(sorted.slice(i, i + 13));
   const multi = rows.length > 1;
-  // 2 baris (main berdua): kartu sedikit dikecilkan, di tengah tinggi panel, rata kiri dengan "KARTU KAMU"
+  // kartu selalu rata kiri dengan "KARTU KAMU"; panel skor besar di kanan
   const rowY = multi ? [602, 690] : [650];
   ST.youY = multi ? 540 : 556;              // judul "KARTU KAMU" ikut naik supaya isi panel pas di tengah
-  // HP: kalau cuma satu baris, kartu diperbesar supaya gampang disentuh
-  const hs = COMPACT && !multi ? 1.22 : multi ? 0.92 : 1, CWd = HAND_W * hs, CHt = HAND_H * hs;
-  const layout = rows.map(row => {
-    const xs = []; let x = 0, prev = null;
-    for (const c of row) { if (ST.sort === 'warna' && prev && prev !== c.s) x += SUIT_GAP * hs; xs.push(x); x += HAND_STEP * hs; prev = c.s; }
-    return { row, xs };
-  });
-  // kotak info di kanan bawah: kalau baris bawah nabrak, geser & rapatkan
-  const statsLeft = HAND_BOX[2] - 18 - 262 - 14;
-  let shift = 0;
-  layout.forEach((L, ri) => {
-    if (!L.xs.length || multi) return;
-    const y = rowY[Math.min(ri, rowY.length - 1)], right = HAND_CX + (L.xs[L.xs.length - 1] + CWd) / 2;
-    if (y + CHt / 2 > HAND_BOX[3] - 50 && right > statsLeft) shift = Math.max(shift, right - statsLeft);
-  });
-  let cx = HAND_CX;
-  if (shift > 0) {
-    const Lx = HAND_BOX[0] + 165, Rx = statsLeft - 6; cx = (Lx + Rx) / 2;
-    for (const L of layout) if (L.xs.length && L.xs[L.xs.length - 1] + CWd > Rx - Lx) {
-      const f = (Rx - Lx - CWd) / L.xs[L.xs.length - 1]; L.xs = L.xs.map(x => x * f);
-    }
-  }
-  layout.forEach((L, ri) => {
-    const total = L.xs.length ? L.xs[L.xs.length - 1] + CWd : 0, off = multi ? YOU_X + CWd / 2 : cx - total / 2 + CWd / 2;
-    L.row.forEach((c, i) => {
+  const maxW = SEVEN_STATS[0] - 24 - YOU_X;
+  const natural = r => { let x = 0, prev = null; for (const c of r) { if (ST.sort === 'warna' && prev && prev !== c.s) x += SUIT_GAP; x += HAND_STEP; prev = c.s; } return x - HAND_STEP + HAND_W; };
+  const widest = Math.max(...rows.map(natural), 1);
+  const hs = Math.min(COMPACT && !multi ? 1.22 : multi ? 0.92 : 1, maxW / widest), CWd = HAND_W * hs, CHt = HAND_H * hs;
+  rows.forEach((row, ri) => {
+    let x = YOU_X + CWd / 2, prev = null;
+    row.forEach(c => {
+      if (ST.sort === 'warna' && prev && prev !== c.s) x += SUIT_GAP * hs;
       const k = cardKey(c), play = playSet.has(k), disc = discSet.has(k);
-      ST.hand.push({ c, x: off + L.xs[i], y: rowY[Math.min(ri, rowY.length - 1)], w: CWd, h: CHt, play, disc, dim: !myTurn, off: old[k] || 0 });
+      ST.hand.push({ c, x, y: rowY[Math.min(ri, rowY.length - 1)], w: CWd, h: CHt, play, disc, dim: !myTurn, off: old[k] || 0 });
+      x += HAND_STEP * hs; prev = c.s;
     });
   });
 }
@@ -816,13 +801,17 @@ function drawGame(dtf) {
   }
   cv.style.cursor = (hoverIdx >= 0 || (ST.dialog && dialogHit(...ST.pointer) >= 0)) ? 'pointer' : '';
 
-  // kotak info kartu kamu (kanan bawah)
+  // panel skor besar (kanan bawah)
   if (ST.players.length) {
-    const p = ST.players[0], x2 = HAND_BOX[2] - 18, x1 = x2 - 262, y1 = HAND_BOX[3] - 50, y2 = HAND_BOX[3] - 14, cy = (y1 + y2) / 2;
-    rrPath(x1 + 4, y1 + 5, x2 + 4, y2 + 5, 14); ctx.fillStyle = INK; ctx.fill();
-    rrPath(x1, y1, x2, y2, 14); ctx.fillStyle = BAR2; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
-    text(`🃏 ${p.hand.length}`, x1 + 48, cy, 17, '#fff'); text(`💀 ${p.dead.length}`, x1 + 122, cy, 17, '#fff');
-    text(`${-points(p)} pts`, x2 - 58, cy, 17, YEL);
+    const p = ST.players[0], [x1, y1, x2, y2] = SEVEN_STATS, cx = (x1 + x2) / 2;
+    rrPath(x1 + 5, y1 + 6, x2 + 5, y2 + 6, 18); ctx.fillStyle = INK; ctx.fill();
+    rrPath(x1, y1, x2, y2, 18); ctx.fillStyle = BAR2; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+    text(S.lang === 'id' ? 'NILAI' : 'SCORE', cx, y1 + 26, 17, SKY, { stroke: 2 });
+    const pts = -points(p);
+    text(String(pts), cx, y1 + 92, pts <= -100 ? 64 : 76, pts === 0 ? PLAY_C : YEL, { stroke: 3 });
+    text('pts', cx, y1 + 142, 16, '#e0d8ff');
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x1 + 20, y2 - 54); ctx.lineTo(x2 - 20, y2 - 54); ctx.stroke();
+    text(`🃏 ${p.hand.length}`, cx - 52, y2 - 30, 20, '#fff'); text(`💀 ${p.dead.length}`, cx + 52, y2 - 30, 20, '#fff');
   }
 
   // kartu terbang
@@ -923,7 +912,7 @@ function menuMain(sel = 0) {
 function menuNew(sel = 0) {
   setMenu('new_game', [
     { lab: () => t('g_seven'), act: () => menuPlayers('seven'), style: 'main', row: 0 },
-    { lab: () => t('g_domino'), act: () => menuPlayers('domino'), style: 'main', row: 0, col: 1, w: 240 },
+    { lab: () => t('g_domino'), act: () => menuPlayers('domino'), style: 'main', row: 0, col: 1 },
     { lab: () => t('g_capsa'), act: () => menuPlayers('capsa'), style: 'main', row: 1 },
     { lab: () => t('g_warzone'), act: () => menuPlayers('warzone'), style: 'main', row: 2 },
     { lab: () => t('back'), act: () => menuMain(0), style: 'back', row: 3 },
