@@ -336,7 +336,7 @@ function drawDominoGame(dtf) {
   ctx.fillStyle = gr; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
   toonPanel(...BOARD_BOX, PANEL); toonPanel(...RIGHT_BOX, PANEL); toonPanel(...DOM_YOU, PANEL_H);
   text(t('your_cards'), 40, 556, 18, YEL, { stroke: 2, align: 'left' });
-  text(t('dom_hint'), 60 + measure(t('your_cards'), 18), 557, 14, '#e0ffe9', { stroke: 1.5, align: 'left' });
+  text(t('dom_hint'), DOM_YOU[0] + 22, DOM_YOU[3] - 24, 14, '#e0ffe9', { stroke: 1.5, align: 'left' });   // petunjuk di sudut kiri bawah
 
   // rantai domino
   const chain = domLayoutChain();
@@ -372,7 +372,7 @@ function drawDominoGame(dtf) {
 
   // kotak info kanan bawah
   if (ST.players.length) {
-    const p = ST.players[0], x2 = DOM_YOU[2] - 18, x1 = x2 - 210, y1 = HAND_BOX[3] - 50, y2 = HAND_BOX[3] - 14, cy = (y1 + y2) / 2;
+    const p = ST.players[0], x2 = DOM_YOU[2] - 18, x1 = x2 - 210, y1 = DOM_YOU[1] + 22, y2 = y1 + 36, cy = (y1 + y2) / 2;   // skor di sudut kanan atas
     rrPath(x1 + 4, y1 + 5, x2 + 4, y2 + 5, 14); ctx.fillStyle = INK; ctx.fill();
     rrPath(x1, y1, x2, y2, 14); ctx.fillStyle = BAR2; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
     text(`🁢 ${p.hand.length}`, x1 + 50, cy, 17, '#fff');
