@@ -980,24 +980,22 @@ function dealFinish() {
     else startGame(ST.dealN);
   });
 }
-// layar loading: cukup gambar latar + "Memuat" dengan lingkaran muter di kanan bawah
+// layar loading: cukup gambar latar + lingkaran muter besar di kanan bawah
 function drawDeal() {
   const domino = ST.mode === 'domino';
   drawCoverImage(domino && imgReady(IMG.dealDomino) ? IMG.dealDomino : IMG.deal, domino ? 0.45 : 1 / 3);
   screenTransform();
-  const el = (now() - ST.dealT0) / 1000, sz = COMPACT ? 14 : 16, r = sz * 0.62;
-  const label = t('loading'), lw = measure(label, sz);
-  const x2 = VW - 18 - SAFE.r, y = VH - 20 - SAFE.b, x1 = x2 - lw - r * 2 - 40;
-  const fadeIn = clamp(el / 0.6, 0, 1);
-  ctx.save(); ctx.globalAlpha = fadeIn;
-  rrPath(x1, y - sz, x2, y + sz, sz); ctx.fillStyle = 'rgba(20,14,36,0.55)'; ctx.fill();
-  // lingkaran muter
-  const cx = x1 + 14 + r, cy = y + 1, rot = S.anim ? el * Math.PI * 2.2 : 0;
-  ctx.lineCap = 'round'; ctx.lineWidth = Math.max(2.5, sz * 0.2);
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.stroke();
-  const sweep = S.anim ? 1.1 + 0.9 * Math.sin(el * 3) : 1.6;              // ekor memanjang-memendek
-  ctx.beginPath(); ctx.arc(cx, cy, r, rot, rot + sweep); ctx.strokeStyle = YEL; ctx.stroke();
-  text(label, cx + r + 10, y + 1, sz, '#fff', { align: 'left' });
+  const el = (now() - ST.dealT0) / 1000, r = COMPACT ? 22 : 30, lw = COMPACT ? 6 : 8;
+  const cx = VW - 26 - r - SAFE.r, cy = VH - 26 - r - SAFE.b;
+  const rot = S.anim ? el * Math.PI * 2.2 : 0, sweep = S.anim ? 1.1 + 0.9 * Math.sin(el * 3) : 1.6;
+  ctx.save(); ctx.globalAlpha = clamp(el / 0.6, 0, 1); ctx.lineCap = 'round';
+  // bayangan gelap supaya tetap kelihatan di latar terang
+  ctx.lineWidth = lw + 5; ctx.strokeStyle = 'rgba(20,14,36,0.45)';
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = lw; ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = YEL;
+  ctx.beginPath(); ctx.arc(cx, cy, r, rot, rot + sweep); ctx.stroke();
   ctx.restore();
   cv.style.cursor = 'pointer';
 }
