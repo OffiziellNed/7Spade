@@ -100,7 +100,7 @@ const OV_CHAR_H = 450, CHAR_TRIM_R = { win: 0, lose: 22 }, OV_RADIUS = 22;
 // posisi tombol menu: tiap tombol boleh punya baris (row) & kolom (col) sendiri
 function menuPos(i) {
   const it = ST.menuItems[i], row = it.row !== undefined ? it.row : i, w = it.w || MENU_BW;
-  const x = MENU_X + (it.col ? 1 : it.pair ? -1 : 0) * (w / 2 + 22);   // baris berisi 2 tombol: kiri & kanan simetris
+  const x = it.col ? MENU_X + MENU_BW / 2 + 60 + w / 2 : MENU_X;      // kolom kanan (Domino) di samping tombol utama
   return [x, MENU_Y0 + row * MENU_STEP, w];
 }
 const menuRow = i => { const it = ST.menuItems[i]; return it.row !== undefined ? it.row : i; };
@@ -885,8 +885,8 @@ function menuMain(sel = 0) {
 }
 function menuNew(sel = 0) {
   setMenu('new_game', [
-    { lab: () => t('g_seven'), act: () => menuPlayers('seven'), style: 'main', row: 0, pair: true, w: 200 },
-    { lab: () => t('g_domino'), act: () => menuPlayers('domino'), style: 'main', row: 0, col: 1, w: 200 },
+    { lab: () => t('g_seven'), act: () => menuPlayers('seven'), style: 'main', row: 0 },
+    { lab: () => t('g_domino'), act: () => menuPlayers('domino'), style: 'main', row: 0, col: 1, w: 240 },
     { lab: () => t('g_capsa'), act: () => menuPlayers('capsa'), style: 'main', row: 1 },
     { lab: () => t('g_warzone'), act: () => menuPlayers('warzone'), style: 'main', row: 2 },
     { lab: () => t('back'), act: () => menuMain(0), style: 'back', row: 3 },
@@ -951,6 +951,8 @@ function drawMenu(dtf) {
   else fitView(MW, MH, { x: 0, y: 0, w: VW, h: VH }, 0);
   // logo & tombol diletakkan di tengah bagian kiri layar (kiri dari karakter)
   view.ox = SAFE.l + (VW - SAFE.l) * 0.25 - MENU_X * view.s;
+  // dan pas di tengah tinggi layar (logo atas = 40, tombol ke-4 bawah = 720 dalam ukuran dasar)
+  view.oy = VH / 2 - ((LOGO_Y - LOGO_H / 2) + (MENU_Y0 + 3 * MENU_STEP + MENU_BH / 2)) / 2 * view.s;
   ctx.setTransform(DPR * view.s, 0, 0, DPR * view.s, DPR * view.ox, DPR * view.oy);
   const tn = now() / 1000, anim = S.anim, ph = tn * 2;
   // simbol kartu melayang
@@ -984,7 +986,7 @@ function drawMenu(dtf) {
     text(it.lab(), x, y, 26 * sc, tcol);
     if (h > 0.5 && !menuCol(i)) text('▶', x - w / 2 - 30 + (anim ? Math.sin(ph * 4) * 4 : 0), y, 26, YEL, { stroke: 2 });
   });
-  if (!COMPACT) text(t('menu_hint'), 40, MH - 26, 14, '#e0d8ff', { align: 'left' });
+  if (!COMPACT) { screenTransform(); text(t('menu_hint'), 24 + SAFE.l, VH - 18, 13, '#e0d8ff', { align: 'left' }); ctx.setTransform(DPR * view.s, 0, 0, DPR * view.s, DPR * view.ox, DPR * view.oy); }
   // pesan keluar
   if (ST.bye) {
     const k = (now() - ST.bye) / 3200;
