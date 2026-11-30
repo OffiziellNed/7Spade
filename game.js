@@ -965,7 +965,12 @@ function drawMenu(dtf) {
   const bob = anim ? Math.sin(ph) * 6 : 0;
   if (imgReady(IMG.logo)) {
     const h = LOGO_H, w = IMG.logo.naturalWidth * h / IMG.logo.naturalHeight;
-    ctx.drawImage(IMG.logo, MENU_X - w / 2, LOGO_Y - h / 2 + bob, w, h);
+    // logo selalu di tengah deretan tombol di bawahnya (bergeser halus saat pindah menu)
+    let lo = Infinity, hi = -Infinity;
+    ST.menuItems.forEach((_, i) => { const [mx, , mw] = menuPos(i); lo = Math.min(lo, mx - mw / 2); hi = Math.max(hi, mx + mw / 2); });
+    const tx = isFinite(lo) ? (lo + hi) / 2 : MENU_X;
+    ST.logoX = ST.logoX === undefined || !anim ? tx : ST.logoX + (tx - ST.logoX) * (1 - Math.pow(0.8, dtf));
+    ctx.drawImage(IMG.logo, ST.logoX - w / 2, LOGO_Y - h / 2 + bob, w, h);
   }   // logo belum termuat: biarkan kosong (tanpa tulisan)
   // tombol
   const el = (now() - ST.menuT0) / 1000;
