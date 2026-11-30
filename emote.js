@@ -53,13 +53,16 @@ function emoShow(l, k) {
 }
 
 // ======================= POSISI =======================
-// emoticon selalu di KANAN pemiliknya, tidak menutupi kartu. [x, y, skala]
+// emoticon kecil di KIRI nama pemiliknya, ekor gelembung menunjuk ke nama. [x, y, skala]
+function emoBeside(name, cx, cy, size) { return [cx - measure(name, size) / 2 - 30, cy, 0.52]; }
 function emoPos(l) {
   const m = ST.mode;
-  if (m === 'seven') return l === 0 ? [HAND_BOX[2] - 70, 612, 1] : [sevenSeat(l)[0] + 62, sevenSeat(l)[1] + 2, 0.78];
-  if (m === 'domino') return l === 0 ? [DOM_YOU[2] - 60, 650, 0.95] : [domSeatPos(l)[0] + 50, domSeatPos(l)[1], 0.66];
-  const s = capSeat(l);                                // capsa & war zone
-  return l === 0 ? [HAND_BOX[2] - 70, 612, 1] : [s[0] + 112, s[1], 0.75];
+  if (l === 0) return [YOU_X - 40, 553, 0.52];                         // kiri tulisan "KARTU KAMU"
+  const nm = ST.players[l].name + (ST.active && ST.current === l ? '▶ ' : '');
+  if (m === 'seven') { const [sx, y, h] = sevenSeat(l), c = h < 130; return emoBeside(nm, sx, y - h / 2 + 4 + (c ? 16 : 20), c ? 14 : 16); }
+  if (m === 'domino') { const b = domOppBox(l); return emoBeside(nm, (b[0] + b[2]) / 2, b[1] + 42, 17); }
+  const s = capSeat(l);                                                  // capsa & war zone
+  return emoBeside(nm, s[0], s[1] - 50, 16);
 }
 
 // ======================= GAMBAR & ANIMASI =======================
@@ -71,12 +74,12 @@ function drawEmotes() {
     const el = (tn - e.t0) / 1000, k = el * 1000 / EMO_MS, emo = EMOS.find(x => x.k === e.k);
     if (!emo) continue;
     let [x, y, base] = emoPos(e.l);
-    let sc = base * easeOutBack(clamp(el / 0.28, 0, 1), 2.2), rot = 0, dx = 0, dy = -26 * k, alpha = k > 0.82 ? (1 - k) / 0.18 : 1;
-    if (e.k === 'ejek') { dx = Math.sin(el * 14) * 10; rot = Math.sin(el * 14) * 0.25; }
-    else if (e.k === 'tawa') { dy += -Math.abs(Math.sin(el * 13)) * 16; sc *= 1 + 0.08 * Math.sin(el * 26); rot = Math.sin(el * 13) * 0.12; }
+    let sc = base * easeOutBack(clamp(el / 0.28, 0, 1), 2.2), rot = 0, dx = 0, dy = -8 * k, alpha = k > 0.82 ? (1 - k) / 0.18 : 1;
+    if (e.k === 'ejek') { dx = Math.sin(el * 14) * 10 * base; rot = Math.sin(el * 14) * 0.25; }
+    else if (e.k === 'tawa') { dy += -Math.abs(Math.sin(el * 13)) * 16 * base; sc *= 1 + 0.08 * Math.sin(el * 26); rot = Math.sin(el * 13) * 0.12; }
     else if (e.k === 'senyum') { dy += Math.sin(el * 4) * 5; sc *= 1 + 0.05 * Math.sin(el * 4); }
-    else if (e.k === 'keren') { const d = clamp(el / 0.45, 0, 1); dy += -90 * (1 - easeOutBack(d, 1.6)); rot = (1 - d) * -0.8; }
-    else if (e.k === 'marah') { dx = (Math.random() - 0.5) * 7 * (k < 0.8 ? 1 : 0); sc *= 1 + 0.07 * Math.sin(el * 18); }
+    else if (e.k === 'keren') { const d = clamp(el / 0.45, 0, 1); dy += -90 * base * (1 - easeOutBack(d, 1.6)); rot = (1 - d) * -0.8; }
+    else if (e.k === 'marah') { dx = (Math.random() - 0.5) * 7 * base * (k < 0.8 ? 1 : 0); sc *= 1 + 0.07 * Math.sin(el * 18); }
     x += dx; y += dy;
     ctx.save(); ctx.globalAlpha = clamp(alpha, 0, 1);
     // gelembung toon
@@ -86,10 +89,12 @@ function drawEmotes() {
       ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2);
       ctx.fillStyle = '#fffaf0';
       ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke();
-      polyPath([x - R * 0.35, y + R * 0.82, x - R * 0.05, y + R * 0.95, x - R * 0.55, y + R * 1.3]); ctx.fillStyle = ctx.fillStyle; ctx.fill();
+      // ekor gelembung menunjuk ke kanan (ke arah nama)
+      polyPath([x + R * 0.78, y - R * 0.32, x + R * 1.42, y + R * 0.12, x + R * 0.74, y + R * 0.42]); ctx.fillStyle = '#fffaf0'; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(x + R * 0.8, y - R * 0.32); ctx.lineTo(x + R * 1.42, y + R * 0.12); ctx.lineTo(x + R * 0.76, y + R * 0.42); ctx.stroke();
     }
     // efek tambahan
-    if (e.k === 'tawa' && el > 0.2) text(Math.floor(el * 6) % 2 ? 'HA!' : 'HAHA', x - R - 22 * base, y - R * 0.6, 16 * Math.max(0.8, base), RED, { stroke: 2 });
+    if (e.k === 'tawa' && el > 0.2) text(Math.floor(el * 6) % 2 ? 'HA!' : 'HAHA', x, y - R - 12, 14, RED, { stroke: 2 });
     if (e.k === 'senyum') for (let i = 0; i < 3; i++) {
       const p = ((el * 0.9 + i / 3) % 1), hx = x + (i - 1) * 26 * base + Math.sin(el * 3 + i) * 6, hy = y - R - p * 50 * base;
       ctx.save(); ctx.globalAlpha *= 1 - p; drawSuit('♥', hx, hy, 18, PINK); ctx.restore();

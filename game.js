@@ -95,6 +95,7 @@ function sevenSeat(i) {
   const k = ST.players.length - 1, top = RIGHT_BOX[1] + 12, h = (RIGHT_BOX[3] - RIGHT_BOX[1] - 24) / Math.max(1, k);
   return [(RIGHT_BOX[0] + RIGHT_BOX[2]) / 2, top + h * (i - 1) + h / 2, h];
 }
+const YOU_X = 104;          // judul "KARTU KAMU" (di kirinya ada tempat emoticon)
 const SEVEN_DEAD = () => [HAND_BOX[2] - 18 - 262 + 122, HAND_BOX[3] - 32];   // kotak 💀 kartu buangan kamu
 // halaman depan & layar bagi kartu (ukuran dasar)
 const MW = 1380, MH = 890;
@@ -552,7 +553,7 @@ function layoutHand() {
   const playSet = new Set(pl.map(x => cardKey(x.c)));
   const discSet = myTurn && !pl.length ? new Set(getDiscardable(human.hand).map(cardKey)) : new Set();
   const rows = []; for (let i = 0; i < sorted.length; i += 13) rows.push(sorted.slice(i, i + 13));
-  const rowY = rows.length <= 1 ? [650] : [600, 700];
+  const rowY = rows.length <= 1 ? [650] : [620, 712];
   // HP: kalau cuma satu baris, kartu diperbesar supaya gampang disentuh
   const hs = COMPACT && rows.length <= 1 ? 1.22 : 1, CWd = HAND_W * hs, CHt = HAND_H * hs;
   const layout = rows.map(row => {
@@ -761,7 +762,7 @@ function drawGame(dtf) {
   toonPanel(...BOARD_BOX, PANEL); toonPanel(...RIGHT_BOX, PANEL); toonPanel(...HAND_BOX, PANEL_H);
   // ikon jenis kartu besar di kiri tiap baris (tanpa tulisan): hati & wajik merah, sekop & keriting hitam
   SUITS.forEach((s, i) => drawSuit(s, 100, ROW_Y[i], 56, isRed(s) ? RED : INK));
-  text(t('your_cards'), 40, 556, 18, YEL, { stroke: 2, align: 'left' });
+  text(t('your_cards'), YOU_X, 556, 18, YEL, { stroke: 2, align: 'left' });
 
   // papan
   for (const s of SUITS) {
@@ -848,17 +849,29 @@ function drawGame(dtf) {
 
 function drawSevenSeat(i) {
   const p = ST.players[i], [sx, y, h] = sevenSeat(i), k = p.hand.length, turn = ST.active && ST.current === i;
-  let x = sx;
   const x1 = RIGHT_BOX[0] + 14, x2 = RIGHT_BOX[2] - 14, y1 = y - h / 2 + 4, y2 = y + h / 2 - 4;
   rrPath(x1, y1, x2, y2, 14); ctx.fillStyle = turn ? 'rgba(255,217,61,0.16)' : 'rgba(29,29,44,0.16)'; ctx.fill();
   if (turn) { ctx.lineWidth = 4; ctx.strokeStyle = YEL; ctx.stroke(); }
-  const compact = h < 130, cw = compact ? 26 : 32, ch = compact ? 36 : 44;
+  const compact = h < 130;
   text((turn ? '▶ ' : '') + p.name, sx, y1 + (compact ? 16 : 20), compact ? 14 : 16, turn ? YEL : '#fff', { stroke: 2 });
-  const step = k > 1 ? Math.min(7, (x2 - x1 - 92 - cw) / (k - 1)) : 0, tw = (k ? (k - 1) * step : 0) + cw;
-  x -= 30;                                                   // ruang emoticon di kanan
-  const pop = ST.discPop && ST.discPop.pi === i ? Math.max(0, 1 - (now() - ST.discPop.t0) / 400) : 0;
-  for (let j = 0; j < k; j++) drawBack(x - tw / 2 + cw / 2 + j * step + Math.sin(pop * 20) * 4 * pop, y + (compact ? 0 : 2), cw, ch);
   text(`🃏 ${k}   💀 ${p.dead.length}`, sx, y2 - (compact ? 12 : 16), compact ? 13 : 15, '#fff', { stroke: 2 });
+  // kartu tertutup memenuhi kotak: cari susunan baris dengan kartu sebesar mungkin
+  const W = x2 - x1 - 16, top = y1 + (compact ? 30 : 38), H = y2 - (compact ? 26 : 32) - top;
+  let best = null;
+  for (let r = 1; r <= 6 && k; r++) {
+    const per = Math.ceil(k / r), chh = Math.min(96, H / r - (r > 1 ? 6 : 0)), cww = chh * 0.72;
+    const step = per > 1 ? Math.min(cww + 4, (W - cww) / (per - 1)) : 0;
+    if (cww > W || (per > 1 && step < cww * 0.2)) continue;
+    if (!best || chh > best.ch) best = { r, per, ch: chh, cw: cww, step };
+  }
+  if (!best) return;
+  const pop = ST.discPop && ST.discPop.pi === i ? Math.max(0, 1 - (now() - ST.discPop.t0) / 400) : 0;
+  const rowH = H / best.r;
+  for (let j = 0; j < k; j++) {
+    const row = Math.floor(j / best.per), inRow = Math.min(best.per, k - row * best.per), col = j - row * best.per;
+    const tw = (inRow - 1) * best.step + best.cw;
+    drawBack(sx - tw / 2 + best.cw / 2 + col * best.step + Math.sin(pop * 20) * 4 * pop, top + rowH * (row + 0.5), best.cw, best.ch);
+  }
 }
 
 function drawFx(dtf) {

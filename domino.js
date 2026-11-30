@@ -302,7 +302,7 @@ function domDrawSeat(i) {
     rrPath(x1 + 5 - pl, y1 + 5 - pl, x2 - 5 + pl, y2 - 5 + pl, 18); ctx.lineWidth = 5; ctx.strokeStyle = YEL; ctx.stroke();
   }
   text((turn ? '▶ ' : '') + p.name, x, y1 + 42, 17, turn ? YEL : '#fff', { stroke: 2 });
-  const w = 26, h = 52, step = k > 1 ? Math.min(11, (x2 - x1 - 96 - w) / (k - 1)) : 0, tw = (k ? (k - 1) * step : 0) + w, fx = x - 28;   // geser kiri: ruang emoticon
+  const w = 26, h = 52, step = k > 1 ? Math.min(16, (x2 - x1 - 40 - w) / (k - 1)) : 0, tw = (k ? (k - 1) * step : 0) + w, fx = x;
   for (let j = 0; j < k; j++) drawDomino(fx - tw / 2 + w / 2 + j * step, y, h, 0, 0, 0, { back: true });
   text(`🁢 ${k}`, x, y2 - 30, 17, '#fff', { stroke: 2 });
 }
@@ -336,7 +336,7 @@ function drawDominoGame(dtf) {
   [[0, SKY_TOP], [0.45, SKY_MID], [0.66, SKY_LOW], [0.70, FLOOR], [1, '#2a1c3e']].forEach(([a, c]) => gr.addColorStop(a, c));
   ctx.fillStyle = gr; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
   toonPanel(...BOARD_BOX, PANEL); toonPanel(...RIGHT_BOX, PANEL); toonPanel(...DOM_YOU, PANEL_H);
-  text(t('your_cards'), 40, 556, 18, YEL, { stroke: 2, align: 'left' });
+  text(t('your_cards'), YOU_X, 556, 18, YEL, { stroke: 2, align: 'left' });
   text(t('dom_hint'), DOM_YOU[0] + 22, DOM_YOU[3] - 24, 14, '#e0ffe9', { stroke: 1.5, align: 'left' });   // petunjuk di sudut kiri bawah
 
   // rantai domino
