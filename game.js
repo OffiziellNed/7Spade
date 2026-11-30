@@ -92,7 +92,7 @@ const HAND_CX = (HAND_BOX[0] + HAND_BOX[2]) / 2;
 const LAST_C = [1235, 262], LAST_W = 112, LAST_H = 156;
 // halaman depan & layar bagi kartu (ukuran dasar)
 const MW = 1380, MH = 890;
-const MENU_X = 300, MENU_Y0 = 430, MENU_STEP = 86, MENU_BW = 340, MENU_BH = 64;
+const MENU_X = 390, MENU_Y0 = 430, MENU_STEP = 86, MENU_BW = 340, MENU_BH = 64;
 const LOGO_H = 280, LOGO_Y = 180;
 const DEAL_MS = 5000;
 const OV_CHAR_H = 450, CHAR_TRIM_R = { win: 0, lose: 22 }, OV_RADIUS = 22;
@@ -947,13 +947,13 @@ function drawCoverImage(im, anchorY = 0) {
 }
 function drawMenu(dtf) {
   drawCoverImage(IMG.menu, 0);
-  if (COMPACT) fitView(MW, 700, { x: SAFE.l, y: 0, w: VW - SAFE.l, h: VH }, 0.06, 0, 28);   // HP: perbesar logo & tombol
-  else fitView(MW, MH, { x: 0, y: 0, w: VW, h: VH }, 0.15);
+  if (COMPACT) fitView(MW, 700, { x: SAFE.l, y: 0, w: VW - SAFE.l, h: VH }, 0.18, 0, 28);   // HP: perbesar logo & tombol
+  else fitView(MW, MH, { x: 0, y: 0, w: VW, h: VH }, 0.25);
   const tn = now() / 1000, anim = S.anim, ph = tn * 2;
   // simbol kartu melayang
-  if (!ST.floaters.length) ST.floaters = Array.from({ length: 10 }, () => ({ x: rnd(20, 620), y: rnd(0, MH), v: rnd(0.3, 0.9), ch: pick(SUITS), sz: rnd(18, 34), p: rnd(0, 6.28) }));
+  if (!ST.floaters.length) ST.floaters = Array.from({ length: 10 }, () => ({ x: rnd(80, 720), y: rnd(0, MH), v: rnd(0.3, 0.9), ch: pick(SUITS), sz: rnd(18, 34), p: rnd(0, 6.28) }));
   for (const f of ST.floaters) {
-    if (anim) { f.y -= f.v * dtf / 2; f.p += 0.01 * dtf; if (f.y < -30) { f.y = MH + 30; f.x = rnd(20, 620); } }
+    if (anim) { f.y -= f.v * dtf / 2; f.p += 0.01 * dtf; if (f.y < -30) { f.y = MH + 30; f.x = rnd(80, 720); } }
     text(f.ch, f.x + Math.sin(f.p) * 12, f.y, f.sz, isRed(f.ch) ? '#c07a9a' : '#8a78c0');
   }
   // logo
