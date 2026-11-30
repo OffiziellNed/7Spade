@@ -89,14 +89,20 @@ function drawDomino(cx, cy, len, a, b, angle = 0, { face = FACE, dim = false, sh
 // Batu disambung ujung ke ujung (balak juga sejajar). Kalau mentok di pinggir meja,
 // rantai belok lewat 2 batu tegak lalu lanjut ke arah sebaliknya (bentuk ular).
 const DOM_C = [565, 275], DOM_XMIN = 232, DOM_XMAX = 898, DOM_YMIN = 50, DOM_YMAX = 488;
-let DOM_LEN = 76;   // ukuran batu di meja (mengecil otomatis kalau rantai sudah terlalu panjang)
+let DOM_LEN = 100;   // ukuran batu di meja (mengecil otomatis kalau rantai sudah terlalu panjang)
 const DOM_HAND_LEN = 104;
 // semua batu di meja: {d, x, y, a, b, angle}
 function domLayoutChain() {
   // pakai batu sebesar mungkin yang masih muat di meja
-  for (let L = 76; L >= 50; L -= 4) {
+  const topSeat = ST.players.length === 2 || ST.players.length === 4;   // ada lawan duduk di atas meja
+  for (let L = 100; L >= 50; L -= 4) {
     const out = domLayoutAt(L);
-    if (L === 50 || out.every(c => { const h = c.angle ? L / 4 : L / 2; return c.y - h >= DOM_YMIN && c.y + h <= DOM_YMAX; })) { DOM_LEN = L; return out; }
+    const fits = c => {
+      const hh = c.angle ? L / 4 : L / 2, hw = c.angle ? L / 2 : L / 4;
+      const minY = topSeat && c.x + hw > 470 && c.x - hw < 660 ? 146 : DOM_YMIN;      // jangan menutupi lawan di atas
+      return c.y - hh >= minY && c.y + hh <= DOM_YMAX && c.x - hw >= 210 && c.x + hw <= 930;
+    };
+    if (L === 50 || out.every(fits)) { DOM_LEN = L; return out; }
   }
 }
 function domLayoutAt(L) {
