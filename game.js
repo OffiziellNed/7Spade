@@ -707,7 +707,8 @@ function drawGame(dtf) {
   [[0, SKY_TOP], [0.45, SKY_MID], [0.66, SKY_LOW], [0.70, FLOOR], [1, '#2a1c3e']].forEach(([a, c]) => gr.addColorStop(a, c));
   ctx.fillStyle = gr; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
   toonPanel(...BOARD_BOX, PANEL); toonPanel(...RIGHT_BOX, PANEL); toonPanel(...HAND_BOX, PANEL_H);
-  SUITS.forEach((s, i) => text(`${s} ${t('suits')[i]}`, 42, ROW_Y[i], 17, isRed(s) ? RED : FACE, { stroke: 2, align: 'left' }));
+  // ikon jenis kartu besar di kiri tiap baris (tanpa tulisan)
+  SUITS.forEach((s, i) => text(s, 100, ROW_Y[i] + 2, 62, isRed(s) ? RED : FACE, { stroke: 3 }));
   text(t('last_card'), (RIGHT_BOX[0] + RIGHT_BOX[2]) / 2, 110, 20, YEL, { stroke: 2 });
   text(t('your_cards'), 40, 556, 18, YEL, { stroke: 2, align: 'left' });
 
@@ -924,7 +925,7 @@ function drawMenu(dtf) {
   if (imgReady(IMG.logo)) {
     const h = LOGO_H, w = IMG.logo.naturalWidth * h / IMG.logo.naturalHeight;
     ctx.drawImage(IMG.logo, MENU_X - w / 2, LOGO_Y - h / 2 + bob, w, h);
-  } else text('SEVEN SCOP', MENU_X, 150 + bob, 76, YEL, { stroke: 4 });
+  }   // logo belum termuat: biarkan kosong (tanpa tulisan)
   // tombol
   const el = (now() - ST.menuT0) / 1000;
   const kSm = 1 - Math.pow(0.65, dtf * 15 / 30);
@@ -964,7 +965,6 @@ function showDeal(n) {
   ST.dealN = n; ST.scene = 'deal'; ST.dealT0 = now(); ST.dealTok++;
   topbar.classList.add('hidden'); logEl.classList.add('hidden');
   const tok = ST.dealTok;
-  playSound('deal');                       // bunyi kartu dibalik, berulang selama 5 detik
   setTimeout(() => { if (tok === ST.dealTok && ST.scene === 'deal') dealFinish(); }, DEAL_MS);
 }
 function dealFinish() {
