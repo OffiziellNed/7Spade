@@ -139,6 +139,7 @@ const domSay = i => i === 0 ? [DOM_HAND_CX, 548] : [domSeatPos(i)[0], 560];
 
 // ======================= ALUR GAME =======================
 function domStart(n) {
+  ST.youY = 556;
   GEN++; tweens = []; stopSound();
   ST.mode = 'domino';
   ST.dialog = null; ST.overlay = null; ST.fly = null; ST.pop = null; ST.hidden = null; ST.fx = []; ST.comics = []; ST.wiggle = {};

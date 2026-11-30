@@ -555,7 +555,8 @@ function layoutHand() {
   const rows = []; for (let i = 0; i < sorted.length; i += 13) rows.push(sorted.slice(i, i + 13));
   const multi = rows.length > 1;
   // 2 baris (main berdua): kartu sedikit dikecilkan, di tengah tinggi panel, rata kiri dengan "KARTU KAMU"
-  const rowY = multi ? [618, 706] : [650];
+  const rowY = multi ? [602, 690] : [650];
+  ST.youY = multi ? 540 : 556;              // judul "KARTU KAMU" ikut naik supaya isi panel pas di tengah
   // HP: kalau cuma satu baris, kartu diperbesar supaya gampang disentuh
   const hs = COMPACT && !multi ? 1.22 : multi ? 0.92 : 1, CWd = HAND_W * hs, CHt = HAND_H * hs;
   const layout = rows.map(row => {
@@ -764,7 +765,7 @@ function drawGame(dtf) {
   toonPanel(...BOARD_BOX, PANEL); toonPanel(...RIGHT_BOX, PANEL); toonPanel(...HAND_BOX, PANEL_H);
   // ikon jenis kartu besar di kiri tiap baris (tanpa tulisan): hati & wajik merah, sekop & keriting hitam
   SUITS.forEach((s, i) => drawSuit(s, 100, ROW_Y[i], 56, isRed(s) ? RED : INK));
-  text(t('your_cards'), YOU_X, 556, 18, YEL, { stroke: 2, align: 'left' });
+  text(t('your_cards'), YOU_X, ST.youY || 556, 18, YEL, { stroke: 2, align: 'left' });
 
   // papan
   for (const s of SUITS) {

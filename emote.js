@@ -58,7 +58,7 @@ const EMO_SC = 1.05;                                                   // ukuran
 function emoBeside(name, cx, cy, size) { return [cx - measure(name, size) / 2 - 70 * EMO_SC, cy, EMO_SC, 'r']; }
 function emoPos(l) {
   const m = ST.mode;
-  if (l === 0) return [YOU_X - 68 * EMO_SC, 553, EMO_SC, 'r'];                         // kiri tulisan "KARTU KAMU"
+  if (l === 0) return [YOU_X - 68 * EMO_SC, (ST.youY || 556) - 3, EMO_SC, 'r'];                         // kiri tulisan "KARTU KAMU"
   const nm = ST.players[l].name + (ST.active && ST.current === l ? '▶ ' : '');
   if (m === 'seven') { const [sx, y, h] = sevenSeat(l), c = h < 130; return emoBeside(nm, sx, y - h / 2 + 4 + (c ? 16 : 20), c ? 14 : 16); }
   if (m === 'domino') { const b = domOppBox(l); return emoBeside(nm, (b[0] + b[2]) / 2, b[1] + 42, 17); }

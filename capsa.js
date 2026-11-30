@@ -117,6 +117,7 @@ function capSeat(i) {
 const capSeatOrHand = i => i === 0 ? [CAP_HAND_CX, 560] : [capSeat(i)[0], capSeat(i)[1] - 70];
 
 function capStart(n, war = false) {
+  ST.youY = 556;
   GEN++; tweens = []; stopSound();
   ST.mode = war ? 'warzone' : 'capsa'; CAP.war = war;
   ST.dialog = null; ST.overlay = null; ST.fly = null; ST.pop = null; ST.hidden = null; ST.fx = []; ST.comics = []; ST.wiggle = {};
