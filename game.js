@@ -886,7 +886,8 @@ function setMenu(header, items, sel = 0) {
 }
 function menuMain(sel = 0) {
   setMenu(null, [
-    { lab: () => t('new_game'), act: menuNew, style: 'main' },
+    { lab: () => t('new_game'), act: () => menuNew(0), style: 'main' },
+    { lab: () => t('g_online'), act: () => menuOnline(0), style: 'online' },
     { lab: () => t('options'), act: () => menuOptions(0), style: 'main' },
     { lab: () => t('exit'), act: doExit, style: 'exit' },
   ], sel);
@@ -897,15 +898,14 @@ function menuNew(sel = 0) {
     { lab: () => t('g_domino'), act: () => menuPlayers('domino'), style: 'main', row: 0, col: 1, w: 240 },
     { lab: () => t('g_capsa'), act: () => menuPlayers('capsa'), style: 'main', row: 1 },
     { lab: () => t('g_warzone'), act: () => menuPlayers('warzone'), style: 'main', row: 2 },
-    { lab: () => t('g_online'), act: () => menuOnline(0), style: 'online', row: 3 },
-    { lab: () => t('back'), act: () => menuMain(0), style: 'back', row: 4 },
+    { lab: () => t('back'), act: () => menuMain(0), style: 'back', row: 3 },
   ], sel);
 }
 function menuOnline(sel = 0) {
   setMenu('h_online', [
     { lab: () => t('on_create'), act: () => netShow('create'), style: 'main' },
     { lab: () => t('on_join'), act: () => netShow('join'), style: 'main' },
-    { lab: () => t('back'), act: () => menuNew(4), style: 'back' },
+    { lab: () => t('back'), act: () => menuMain(1), style: 'back' },
   ], sel);
 }
 function menuPlayers(mode) {
@@ -920,7 +920,7 @@ function menuPlayers(mode) {
 function menuOptions(sel = 0) {
   setMenu('options', [
     { lab: () => t('lang_now', { lang: LANG_NAMES[S.lang] }), act: menuLanguage, style: 'main' },
-    { lab: () => t('back'), act: () => menuMain(1), style: 'back' },
+    { lab: () => t('back'), act: () => menuMain(2), style: 'back' },
   ], sel);
 }
 function menuLanguage() {
@@ -933,13 +933,13 @@ function menuLanguage() {
 }
 function menuBack() {
   if (ST.menuHeader === 'language') menuOptions(0);
-  else if (ST.menuHeader === 'options') menuMain(1);
+  else if (ST.menuHeader === 'options') menuMain(2);
   else if (ST.menuHeader === 'new_game') menuMain(0);
   else if (ST.menuHeader === 'h_seven') menuNew(0);
   else if (ST.menuHeader === 'h_capsa') menuNew(2);
   else if (ST.menuHeader === 'h_warzone') menuNew(3);
   else if (ST.menuHeader === 'h_domino') menuNew(1);
-  else if (ST.menuHeader === 'h_online') menuNew(4);
+  else if (ST.menuHeader === 'h_online') menuMain(1);
 }
 function doExit() {
   try { window.close(); } catch (e) { }
