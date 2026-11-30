@@ -88,11 +88,19 @@ function drawDomino(cx, cy, len, a, b, angle = 0, { face = FACE, dim = false, sh
 // ======================= POSISI RANTAI DI MEJA =======================
 // Batu disambung ujung ke ujung (balak juga sejajar). Kalau mentok di pinggir meja,
 // rantai belok lewat 2 batu tegak lalu lanjut ke arah sebaliknya (bentuk ular).
-const DOM_C = [565, 275], DOM_XMIN = 236, DOM_XMAX = 894, DOM_LEN = 60;
+const DOM_C = [565, 275], DOM_XMIN = 232, DOM_XMAX = 898, DOM_YMIN = 50, DOM_YMAX = 488;
+let DOM_LEN = 76;   // ukuran batu di meja (mengecil otomatis kalau rantai sudah terlalu panjang)
 const DOM_HAND_LEN = 104;
 // semua batu di meja: {d, x, y, a, b, angle}
 function domLayoutChain() {
-  const out = [], f = DOM.first, L = DOM_LEN; if (!f) return out;
+  // pakai batu sebesar mungkin yang masih muat di meja
+  for (let L = 76; L >= 50; L -= 4) {
+    const out = domLayoutAt(L);
+    if (L === 50 || out.every(c => { const h = c.angle ? L / 4 : L / 2; return c.y - h >= DOM_YMIN && c.y + h <= DOM_YMAX; })) { DOM_LEN = L; return out; }
+  }
+}
+function domLayoutAt(L) {
+  const out = [], f = DOM.first; if (!f) return out;
   out.push({ d: f, x: DOM_C[0], y: DOM_C[1], a: f.a, b: f.b, angle: -Math.PI / 2 });
   // lengan kanan belok ke bawah, lengan kiri belok ke atas
   for (const [arm, sgn] of [[DOM.right, 1], [DOM.left, -1]]) {

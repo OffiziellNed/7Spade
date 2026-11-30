@@ -100,7 +100,7 @@ const OV_CHAR_H = 450, CHAR_TRIM_R = { win: 0, lose: 22 }, OV_RADIUS = 22;
 // posisi tombol menu: tiap tombol boleh punya baris (row) & kolom (col) sendiri
 function menuPos(i) {
   const it = ST.menuItems[i], row = it.row !== undefined ? it.row : i, w = it.w || MENU_BW;
-  const x = it.col ? MENU_X + MENU_BW / 2 + 22 + w / 2 : MENU_X;
+  const x = it.col ? MENU_X + MENU_BW / 2 + 60 + w / 2 : MENU_X;
   return [x, MENU_Y0 + row * MENU_STEP, w];
 }
 const menuRow = i => { const it = ST.menuItems[i]; return it.row !== undefined ? it.row : i; };
