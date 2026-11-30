@@ -950,7 +950,7 @@ function drawMenu(dtf) {
   if (COMPACT) fitView(MW, 700, { x: SAFE.l, y: 0, w: VW - SAFE.l, h: VH }, 0, 0, 28);   // HP: perbesar logo & tombol
   else fitView(MW, MH, { x: 0, y: 0, w: VW, h: VH }, 0);
   // logo & tombol diletakkan di tengah bagian kiri layar (kiri dari karakter)
-  view.ox = SAFE.l + (VW - SAFE.l) * 0.25 - MENU_X * view.s;
+  view.ox = SAFE.l + (VW - SAFE.l) * 0.21 - MENU_X * view.s;
   // dan pas di tengah tinggi layar (logo atas = 40, tombol ke-4 bawah = 720 dalam ukuran dasar)
   view.oy = VH / 2 - ((LOGO_Y - LOGO_H / 2) + (MENU_Y0 + 3 * MENU_STEP + MENU_BH / 2)) / 2 * view.s;
   ctx.setTransform(DPR * view.s, 0, 0, DPR * view.s, DPR * view.ox, DPR * view.oy);
@@ -981,8 +981,6 @@ function drawMenu(dtf) {
     else { fill = { back: '#4a4e69', exit: '#7b2d3b' }[it.style] || BAR2; tcol = '#fff'; }
     rrPath(x - w / 2 + 6, y - hh / 2 + 7, x + w / 2 + 6, y + hh / 2 + 7, 18); ctx.fillStyle = INK; ctx.fill();
     rrPath(x - w / 2, y - hh / 2, x + w / 2, y + hh / 2, 18); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
-    ctx.lineCap = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = '#fff';
-    ctx.beginPath(); ctx.moveTo(x - w / 2 + 18, y - hh / 2 + 11); ctx.lineTo(x - w / 2 + 64, y - hh / 2 + 11); ctx.stroke();
     text(it.lab(), x, y, 26 * sc, tcol);
     if (h > 0.5 && !menuCol(i)) text('▶', x - w / 2 - 30 + (anim ? Math.sin(ph * 4) * 4 : 0), y, 26, YEL, { stroke: 2 });
   });
