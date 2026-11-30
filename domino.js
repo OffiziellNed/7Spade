@@ -88,19 +88,24 @@ function drawDomino(cx, cy, len, a, b, angle = 0, { face = FACE, dim = false, sh
 // ======================= POSISI RANTAI DI MEJA =======================
 // Batu disambung ujung ke ujung (balak juga sejajar). Kalau mentok di pinggir meja,
 // rantai belok lewat 2 batu tegak lalu lanjut ke arah sebaliknya (bentuk ular).
-const DOM_C = [565, 275], DOM_XMIN = 232, DOM_XMAX = 898, DOM_YMIN = 50, DOM_YMAX = 488;
+// meja hijau sekarang khusus rantai domino (lawan pindah ke panel bawah), jadi batu bisa tetap besar
+const DOM_C = [565, 262], DOM_XMIN = 46, DOM_XMAX = 1084, DOM_YMIN = 30, DOM_YMAX = 492;
+// panel bawah: "KARTU KAMU" di kiri + satu kotak per lawan di kanan
+const DOM_YOU = [20, 514, 790, 760], DOM_HAND_CX = (DOM_YOU[0] + DOM_YOU[2]) / 2;
+function domOppBox(i) {
+  const opps = ST.players.length - 1, gap = 12, x0 = DOM_YOU[2] + gap, w = (HAND_BOX[2] - x0 - gap * (opps - 1)) / opps;
+  const x1 = x0 + (i - 1) * (w + gap); return [x1, HAND_BOX[1], x1 + w, HAND_BOX[3]];
+}
 let DOM_LEN = 100;   // ukuran batu di meja (mengecil otomatis kalau rantai sudah terlalu panjang)
 const DOM_HAND_LEN = 104;
 // semua batu di meja: {d, x, y, a, b, angle}
 function domLayoutChain() {
   // pakai batu sebesar mungkin yang masih muat di meja
-  const topSeat = ST.players.length === 2 || ST.players.length === 4;   // ada lawan duduk di atas meja
   for (let L = 100; L >= 50; L -= 4) {
     const out = domLayoutAt(L);
     const fits = c => {
       const hh = c.angle ? L / 4 : L / 2, hw = c.angle ? L / 2 : L / 4;
-      const minY = topSeat && c.x + hw > 470 && c.x - hw < 660 ? 146 : DOM_YMIN;      // jangan menutupi lawan di atas
-      return c.y - hh >= minY && c.y + hh <= DOM_YMAX && c.x - hw >= 210 && c.x + hw <= 930;
+      return c.y - hh >= DOM_YMIN && c.y + hh <= DOM_YMAX && c.x - hw >= BOARD_BOX[0] + 14 && c.x + hw <= BOARD_BOX[2] - 14;
     };
     if (L === 50 || out.every(fits)) { DOM_LEN = L; return out; }
   }
@@ -129,8 +134,8 @@ function domLayoutAt(L) {
   }
   return out;
 }
-const domSeatPos = i => capSeat(i);
-const domSay = i => i === 0 ? [CAP_HAND_CX, 548] : [capSeat(i)[0], capSeat(i)[1] - 70];
+const domSeatPos = i => { const b = domOppBox(i); return [(b[0] + b[2]) / 2, 646]; };
+const domSay = i => i === 0 ? [DOM_HAND_CX, 548] : [domSeatPos(i)[0], 560];
 
 // ======================= ALUR GAME =======================
 function domStart(n) {
@@ -147,7 +152,7 @@ function domStart(n) {
   Object.assign(DOM, { left: [], right: [], first: null, startTile: start, passes: 0, sleep: 28 - n * 7, fly: null, popT: 0, last: null });
   ST.active = true; ST.busy = false; ST.last = null; ST.sort = 'angka'; ST.current = who;
   logLine(t('dom_log_start', { n, name: ST.players[who].name, tile: domStr(start) }));
-  dealAnim(DOM_C, i => i === 0 ? [CAP_HAND_CX, CAP_HAND_Y, 52, 104] : [...capSeat(i), 22, 44], 'domino', () => { ST.busy = false; domTurn(); });
+  dealAnim(DOM_C, i => i === 0 ? [DOM_HAND_CX, CAP_HAND_Y, 52, 104] : [...domSeatPos(i), 26, 52], 'domino', () => { ST.busy = false; domTurn(); });
 }
 
 function domTurn() {
@@ -168,11 +173,11 @@ function domTurn() {
     return;
   }
   if (pi !== 0) later(S.anim ? 750 / mult() : 250, domBot);
-  else comic(CAP_HAND_CX, 548, t('your_turn'), SKY, 24);
+  else comic(DOM_HAND_CX, 548, t('your_turn'), SKY, 24);
 }
 
 function domOrigin(pi, d) {
-  if (pi === 0) { const h = ST.hand.find(h => h.d === d); if (h) return [h.x, h.y + h.off, DOM_HAND_LEN, 0]; return [CAP_HAND_CX, CAP_HAND_Y, DOM_HAND_LEN, 0]; }
+  if (pi === 0) { const h = ST.hand.find(h => h.d === d); if (h) return [h.x, h.y + h.off, DOM_HAND_LEN, 0]; return [DOM_HAND_CX, CAP_HAND_Y, DOM_HAND_LEN, 0]; }
   const [x, y] = domSeatPos(pi); return [x, y, 48, 0];
 }
 
@@ -282,21 +287,23 @@ function domLayout() {
   const my = ST.active && !ST.busy && ST.current === 0;
   const ok = my ? new Set(domOptions(0).map(o => o.d)) : new Set();
   const hs = COMPACT ? 1.08 : 1, len = DOM_HAND_LEN * hs, w = len / 2, step = w + 22 * hs, n = sorted.length;
-  const total = (n - 1) * step + w, off = CAP_HAND_CX - total / 2 + w / 2;
+  const total = (n - 1) * step + w, off = DOM_HAND_CX - total / 2 + w / 2;
   sorted.forEach((d, i) => ST.hand.push({ d, c: { s: '', r: '' }, x: off + i * step, y: CAP_HAND_Y - 2, w, h: len, len, play: ok.has(d), off: old[domKey(d)] || 0 }));
 }
 
 // ======================= GAMBAR LAYAR =======================
 function domDrawSeat(i) {
-  const p = ST.players[i], [x, y] = domSeatPos(i), k = p.hand.length, turn = ST.active && ST.current === i;
-  const w = 22, h = 44, step = k > 1 ? Math.min(15, 110 / (k - 1)) : 0, tw = (k ? (k - 1) * step : 0) + w;
+  const p = ST.players[i], [x1, y1, x2, y2] = domOppBox(i), x = (x1 + x2) / 2, y = 646;
+  const k = p.hand.length, turn = ST.active && ST.current === i;
+  toonPanel(x1, y1, x2, y2, PANEL_H);
   if (turn) {
-    const pl = S.anim ? Math.sin(now() / 160) * 2 : 0;
-    rrPath(x - tw / 2 - 14 - pl, y - h / 2 - 12 - pl, x + tw / 2 + 14 + pl, y + h / 2 + 12 + pl, 16); ctx.lineWidth = 5; ctx.strokeStyle = YEL; ctx.stroke();
+    const pl = S.anim ? Math.sin(now() / 160) * 1.5 : 0;
+    rrPath(x1 + 5 - pl, y1 + 5 - pl, x2 - 5 + pl, y2 - 5 + pl, 18); ctx.lineWidth = 5; ctx.strokeStyle = YEL; ctx.stroke();
   }
+  text((turn ? '▶ ' : '') + p.name, x, y1 + 42, 17, turn ? YEL : '#fff', { stroke: 2 });
+  const w = 26, h = 52, step = k > 1 ? Math.min(16, (x2 - x1 - 50 - w) / (k - 1)) : 0, tw = (k ? (k - 1) * step : 0) + w;
   for (let j = 0; j < k; j++) drawDomino(x - tw / 2 + w / 2 + j * step, y, h, 0, 0, 0, { back: true });
-  text((turn ? '▶ ' : '') + p.name, x, y - h / 2 - 26, 16, turn ? YEL : '#fff', { stroke: 2 });
-  text(`🁢 ${k}`, x, y + h / 2 + 22, 16, '#fff', { stroke: 2 });
+  text(`🁢 ${k}`, x, y2 - 30, 17, '#fff', { stroke: 2 });
 }
 
 function domHalf(cx, cy, s, v, label) {
@@ -327,7 +334,7 @@ function drawDominoGame(dtf) {
   const gr = ctx.createLinearGradient(0, 0, 0, CH);
   [[0, SKY_TOP], [0.45, SKY_MID], [0.66, SKY_LOW], [0.70, FLOOR], [1, '#2a1c3e']].forEach(([a, c]) => gr.addColorStop(a, c));
   ctx.fillStyle = gr; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
-  toonPanel(...BOARD_BOX, PANEL); toonPanel(...RIGHT_BOX, PANEL); toonPanel(...HAND_BOX, PANEL_H);
+  toonPanel(...BOARD_BOX, PANEL); toonPanel(...RIGHT_BOX, PANEL); toonPanel(...DOM_YOU, PANEL_H);
   text(t('your_cards'), 40, 556, 18, YEL, { stroke: 2, align: 'left' });
   text(t('dom_hint'), 60 + measure(t('your_cards'), 18), 557, 14, '#e0ffe9', { stroke: 1.5, align: 'left' });
 
@@ -365,7 +372,7 @@ function drawDominoGame(dtf) {
 
   // kotak info kanan bawah
   if (ST.players.length) {
-    const p = ST.players[0], x2 = HAND_BOX[2] - 18, x1 = x2 - 230, y1 = HAND_BOX[3] - 50, y2 = HAND_BOX[3] - 14, cy = (y1 + y2) / 2;
+    const p = ST.players[0], x2 = DOM_YOU[2] - 18, x1 = x2 - 210, y1 = HAND_BOX[3] - 50, y2 = HAND_BOX[3] - 14, cy = (y1 + y2) / 2;
     rrPath(x1 + 4, y1 + 5, x2 + 4, y2 + 5, 14); ctx.fillStyle = INK; ctx.fill();
     rrPath(x1, y1, x2, y2, 14); ctx.fillStyle = BAR2; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
     text(`🁢 ${p.hand.length}`, x1 + 50, cy, 17, '#fff');
