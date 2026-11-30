@@ -53,12 +53,13 @@ function emoShow(l, k) {
 }
 
 // ======================= POSISI =======================
+// emoticon selalu di KANAN pemiliknya, tidak menutupi kartu. [x, y, skala]
 function emoPos(l) {
   const m = ST.mode;
-  if (m === 'seven') return l === 0 ? [HAND_CX - 240, 590] : [sevenSeat(l)[0] - 78, sevenSeat(l)[1]];
-  if (m === 'domino') return l === 0 ? [DOM_HAND_CX - 230, 640] : [domSeatPos(l)[0], 700];
+  if (m === 'seven') return l === 0 ? [HAND_BOX[2] - 70, 612, 1] : [sevenSeat(l)[0] + 62, sevenSeat(l)[1] + 2, 0.78];
+  if (m === 'domino') return l === 0 ? [DOM_YOU[2] - 60, 650, 0.95] : [domSeatPos(l)[0] + 50, domSeatPos(l)[1], 0.66];
   const s = capSeat(l);                                // capsa & war zone
-  return l === 0 ? [CAP_HAND_CX - 250, 640] : [s[0] + (s[0] > 900 ? -100 : 100), s[1]];
+  return l === 0 ? [HAND_BOX[2] - 70, 612, 1] : [s[0] + 112, s[1], 0.75];
 }
 
 // ======================= GAMBAR & ANIMASI =======================
@@ -69,8 +70,8 @@ function drawEmotes() {
   for (const e of ST.emos) {
     const el = (tn - e.t0) / 1000, k = el * 1000 / EMO_MS, emo = EMOS.find(x => x.k === e.k);
     if (!emo) continue;
-    let [x, y] = emoPos(e.l);
-    let sc = easeOutBack(clamp(el / 0.28, 0, 1), 2.2), rot = 0, dx = 0, dy = -26 * k, alpha = k > 0.82 ? (1 - k) / 0.18 : 1;
+    let [x, y, base] = emoPos(e.l);
+    let sc = base * easeOutBack(clamp(el / 0.28, 0, 1), 2.2), rot = 0, dx = 0, dy = -26 * k, alpha = k > 0.82 ? (1 - k) / 0.18 : 1;
     if (e.k === 'ejek') { dx = Math.sin(el * 14) * 10; rot = Math.sin(el * 14) * 0.25; }
     else if (e.k === 'tawa') { dy += -Math.abs(Math.sin(el * 13)) * 16; sc *= 1 + 0.08 * Math.sin(el * 26); rot = Math.sin(el * 13) * 0.12; }
     else if (e.k === 'senyum') { dy += Math.sin(el * 4) * 5; sc *= 1 + 0.05 * Math.sin(el * 4); }
@@ -83,14 +84,14 @@ function drawEmotes() {
     if (R > 2) {
       ctx.beginPath(); ctx.arc(x + 4, y + 5, R, 0, Math.PI * 2); ctx.fillStyle = INK; ctx.fill();
       ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2);
-      ctx.fillStyle = e.k === 'marah' ? `rgb(255,${Math.round(150 + 60 * Math.sin(el * 12))},${Math.round(150 + 60 * Math.sin(el * 12))})` : '#fffaf0';
+      ctx.fillStyle = '#fffaf0';
       ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke();
       polyPath([x - R * 0.35, y + R * 0.82, x - R * 0.05, y + R * 0.95, x - R * 0.55, y + R * 1.3]); ctx.fillStyle = ctx.fillStyle; ctx.fill();
     }
     // efek tambahan
-    if (e.k === 'tawa' && el > 0.2) text(Math.floor(el * 6) % 2 ? 'HA!' : 'HAHA', x + R + 26, y - R * 0.5, 16, RED, { stroke: 2 });
+    if (e.k === 'tawa' && el > 0.2) text(Math.floor(el * 6) % 2 ? 'HA!' : 'HAHA', x - R - 22 * base, y - R * 0.6, 16 * Math.max(0.8, base), RED, { stroke: 2 });
     if (e.k === 'senyum') for (let i = 0; i < 3; i++) {
-      const p = ((el * 0.9 + i / 3) % 1), hx = x + (i - 1) * 26 + Math.sin(el * 3 + i) * 6, hy = y - R - p * 50;
+      const p = ((el * 0.9 + i / 3) % 1), hx = x + (i - 1) * 26 * base + Math.sin(el * 3 + i) * 6, hy = y - R - p * 50 * base;
       ctx.save(); ctx.globalAlpha *= 1 - p; drawSuit('♥', hx, hy, 18, PINK); ctx.restore();
     }
     if (e.k === 'keren' && el > 0.45) {

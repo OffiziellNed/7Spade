@@ -847,16 +847,18 @@ function drawGame(dtf) {
 }
 
 function drawSevenSeat(i) {
-  const p = ST.players[i], [x, y, h] = sevenSeat(i), k = p.hand.length, turn = ST.active && ST.current === i;
+  const p = ST.players[i], [sx, y, h] = sevenSeat(i), k = p.hand.length, turn = ST.active && ST.current === i;
+  let x = sx;
   const x1 = RIGHT_BOX[0] + 14, x2 = RIGHT_BOX[2] - 14, y1 = y - h / 2 + 4, y2 = y + h / 2 - 4;
   rrPath(x1, y1, x2, y2, 14); ctx.fillStyle = turn ? 'rgba(255,217,61,0.16)' : 'rgba(29,29,44,0.16)'; ctx.fill();
   if (turn) { ctx.lineWidth = 4; ctx.strokeStyle = YEL; ctx.stroke(); }
   const compact = h < 130, cw = compact ? 26 : 32, ch = compact ? 36 : 44;
-  text((turn ? '▶ ' : '') + p.name, x, y1 + (compact ? 16 : 20), compact ? 14 : 16, turn ? YEL : '#fff', { stroke: 2 });
-  const step = k > 1 ? Math.min(9, (x2 - x1 - 30 - cw) / (k - 1)) : 0, tw = (k ? (k - 1) * step : 0) + cw;
+  text((turn ? '▶ ' : '') + p.name, sx, y1 + (compact ? 16 : 20), compact ? 14 : 16, turn ? YEL : '#fff', { stroke: 2 });
+  const step = k > 1 ? Math.min(7, (x2 - x1 - 92 - cw) / (k - 1)) : 0, tw = (k ? (k - 1) * step : 0) + cw;
+  x -= 30;                                                   // ruang emoticon di kanan
   const pop = ST.discPop && ST.discPop.pi === i ? Math.max(0, 1 - (now() - ST.discPop.t0) / 400) : 0;
   for (let j = 0; j < k; j++) drawBack(x - tw / 2 + cw / 2 + j * step + Math.sin(pop * 20) * 4 * pop, y + (compact ? 0 : 2), cw, ch);
-  text(`🃏 ${k}   💀 ${p.dead.length}`, x, y2 - (compact ? 12 : 16), compact ? 13 : 15, '#fff', { stroke: 2 });
+  text(`🃏 ${k}   💀 ${p.dead.length}`, sx, y2 - (compact ? 12 : 16), compact ? 13 : 15, '#fff', { stroke: 2 });
 }
 
 function drawFx(dtf) {

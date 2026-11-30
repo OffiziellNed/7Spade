@@ -302,8 +302,8 @@ function domDrawSeat(i) {
     rrPath(x1 + 5 - pl, y1 + 5 - pl, x2 - 5 + pl, y2 - 5 + pl, 18); ctx.lineWidth = 5; ctx.strokeStyle = YEL; ctx.stroke();
   }
   text((turn ? '▶ ' : '') + p.name, x, y1 + 42, 17, turn ? YEL : '#fff', { stroke: 2 });
-  const w = 26, h = 52, step = k > 1 ? Math.min(16, (x2 - x1 - 50 - w) / (k - 1)) : 0, tw = (k ? (k - 1) * step : 0) + w;
-  for (let j = 0; j < k; j++) drawDomino(x - tw / 2 + w / 2 + j * step, y, h, 0, 0, 0, { back: true });
+  const w = 26, h = 52, step = k > 1 ? Math.min(11, (x2 - x1 - 96 - w) / (k - 1)) : 0, tw = (k ? (k - 1) * step : 0) + w, fx = x - 28;   // geser kiri: ruang emoticon
+  for (let j = 0; j < k; j++) drawDomino(fx - tw / 2 + w / 2 + j * step, y, h, 0, 0, 0, { back: true });
   text(`🁢 ${k}`, x, y2 - 30, 17, '#fff', { stroke: 2 });
 }
 
