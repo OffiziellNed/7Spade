@@ -86,23 +86,31 @@ function drawDomino(cx, cy, len, a, b, angle = 0, { face = FACE, dim = false, sh
 }
 
 // ======================= POSISI RANTAI DI MEJA =======================
-const DOM_C = [565, 275], DOM_XMIN = 238, DOM_XMAX = 892, DOM_ROW = 86, DOM_LEN = 62, DOM_GAP = 3;
+// Batu disambung ujung ke ujung (balak juga sejajar). Kalau mentok di pinggir meja,
+// rantai belok lewat 2 batu tegak lalu lanjut ke arah sebaliknya (bentuk ular).
+const DOM_C = [565, 275], DOM_XMIN = 236, DOM_XMAX = 894, DOM_LEN = 60;
 const DOM_HAND_LEN = 104;
-// semua batu di meja: {d, x, y, len, a, b, angle}
+// semua batu di meja: {d, x, y, a, b, angle}
 function domLayoutChain() {
-  const out = [], f = DOM.first; if (!f) return out;
-  const fw = domDbl(f) ? DOM_LEN / 2 : DOM_LEN;
-  out.push({ d: f, x: DOM_C[0], y: DOM_C[1], a: f.a, b: f.b, angle: domDbl(f) ? 0 : -Math.PI / 2 });
+  const out = [], f = DOM.first, L = DOM_LEN; if (!f) return out;
+  out.push({ d: f, x: DOM_C[0], y: DOM_C[1], a: f.a, b: f.b, angle: -Math.PI / 2 });
+  // lengan kanan belok ke bawah, lengan kiri belok ke atas
   for (const [arm, sgn] of [[DOM.right, 1], [DOM.left, -1]]) {
-    let x = DOM_C[0] + sgn * (fw / 2 + DOM_GAP), dir = sgn, row = 0;
+    let dir = sgn, vs = sgn, y = DOM_C[1], xEnd = DOM_C[0] + sgn * L / 2, mode = 'h', vx = 0, vEdge = 0, vn = 0;
     for (const t of arm) {
-      const w = domDbl(t.d) ? DOM_LEN / 2 : DOM_LEN;
-      if (dir > 0 && x + w > DOM_XMAX) { row++; dir = -1; x = DOM_XMAX; }
-      else if (dir < 0 && x - w < DOM_XMIN) { row++; dir = 1; x = DOM_XMIN; }
-      const cx = x + dir * w / 2, cy = DOM_C[1] + sgn * row * DOM_ROW;
-      const [a, b] = dir > 0 ? [t.in, t.out] : [t.out, t.in];
-      out.push({ d: t.d, x: cx, y: cy, a, b, angle: domDbl(t.d) ? 0 : -Math.PI / 2 });
-      x += dir * (w + DOM_GAP);
+      if (mode === 'h' && (dir > 0 ? xEnd + L > DOM_XMAX : xEnd - L < DOM_XMIN)) {
+        mode = 'v'; vn = 0; vx = xEnd + dir * L / 4; vEdge = y - vs * L / 4;
+      }
+      if (mode === 'h') {
+        const [a, b] = dir > 0 ? [t.in, t.out] : [t.out, t.in];
+        out.push({ d: t.d, x: xEnd + dir * L / 2, y, a, b, angle: -Math.PI / 2 });
+        xEnd += dir * L;
+      } else {
+        const [a, b] = vs > 0 ? [t.in, t.out] : [t.out, t.in];
+        out.push({ d: t.d, x: vx, y: vEdge + vs * L / 2, a, b, angle: 0 });
+        vEdge += vs * L; vn++;
+        if (vn === 2) { mode = 'h'; dir = -dir; y = vEdge - vs * L / 4; xEnd = vx + dir * L / 4; }
+      }
     }
   }
   return out;

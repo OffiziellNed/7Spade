@@ -35,6 +35,7 @@ Di menu: **Main Baru → pilih game (7 Spade / Capsa / War Zone / Domino) → pi
 - Pemegang **balak 6 (6|6)** jalan duluan pakai batu itu (kalau balak 6 tidur: balak tertinggi).
 - Batu harus **nyambung** dengan angka di ujung kiri atau kanan rantai. Tidak ada yang nyambung = otomatis **LEWAT**.
 - Batu bisa ditaruh di dua ujung? Game akan tanya: kiri atau kanan.
+- Batu di meja disambung ujung ke ujung; kalau mentok di pinggir, rantai belok (bentuk ular).
 - Batu **habis duluan menang**. Kalau **macet** (semua lewat), total titik paling sedikit yang menang.
 
 Kontrol: mouse/sentuh, atau keyboard (↑ ↓ Enter Esc di menu; Esc saat main = kembali ke menu).
