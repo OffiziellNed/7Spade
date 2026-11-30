@@ -478,7 +478,7 @@ function endGame() {
 // ======================= TANGAN PEMAIN =======================
 function layoutHand() {
   if (ST.mode === 'capsa') { capLayout(); return; }
-  if (ST.mode === 'durak') { durLayout(); return; }
+  if (ST.mode === 'warzone') { wzLayout(); return; }
   const old = {}; for (const h of ST.hand) old[cardKey(h.c)] = h.off;
   ST.hand = [];
   if (!ST.players.length) return;
@@ -841,7 +841,7 @@ function menuNew(sel = 0) {
   setMenu('new_game', [
     { lab: () => t('g_seven'), act: () => menuPlayers('seven'), style: 'main' },
     { lab: () => t('g_capsa'), act: () => menuPlayers('capsa'), style: 'main' },
-    { lab: () => t('g_durak'), act: () => menuPlayers('durak'), style: 'main' },
+    { lab: () => t('g_warzone'), act: () => menuPlayers('warzone'), style: 'main' },
     { lab: () => t('back'), act: () => menuMain(0), style: 'back' },
   ], sel);
 }
@@ -851,7 +851,7 @@ function menuPlayers(mode) {
     { lab: () => t('p2'), act: () => go(2), style: 'main' },
     { lab: () => t('p3'), act: () => go(3), style: 'main' },
     { lab: () => t('p4'), act: () => go(4), style: 'main' },
-    { lab: () => t('back'), act: () => menuNew({ seven: 0, capsa: 1, durak: 2 }[mode]), style: 'back' },
+    { lab: () => t('back'), act: () => menuNew({ seven: 0, capsa: 1, warzone: 2 }[mode]), style: 'back' },
   ], 2);
 }
 function menuOptions(sel = 0) {
@@ -874,7 +874,7 @@ function menuBack() {
   else if (ST.menuHeader === 'new_game') menuMain(0);
   else if (ST.menuHeader === 'h_seven') menuNew(0);
   else if (ST.menuHeader === 'h_capsa') menuNew(1);
-  else if (ST.menuHeader === 'h_durak') menuNew(2);
+  else if (ST.menuHeader === 'h_warzone') menuNew(2);
 }
 function doExit() {
   try { window.close(); } catch (e) { }
@@ -962,7 +962,7 @@ function dealFinish() {
   ST.scene = 'game';
   topbar.classList.remove('hidden'); logEl.classList.remove('hidden');
   if (ST.mode === 'capsa') capStart(ST.dealN);
-  else if (ST.mode === 'durak') durStart(ST.dealN);
+  else if (ST.mode === 'warzone') wzStart(ST.dealN);
   else startGame(ST.dealN);
 }
 function drawDeal() {
@@ -1067,7 +1067,7 @@ cv.addEventListener('pointerdown', e => {
     return;
   }
   if (ST.mode === 'capsa') { capPointer(x, y, e); return; }
-  if (ST.mode === 'durak') { durPointer(x, y, e); return; }
+  if (ST.mode === 'warzone') { wzPointer(x, y, e); return; }
   for (let i = ST.hand.length - 1; i >= 0; i--) {
     const h = ST.hand[i];
     if (Math.abs(x - h.x) <= h.w / 2 && Math.abs(y - (h.y + h.off)) <= h.h / 2) { humanClick(h.c); return; }
@@ -1108,10 +1108,6 @@ window.addEventListener('keydown', e => {
     if (e.key === 'Enter') { capHumanPlay(); return; }
     if (e.key === 'p' || e.key === 'P') { capHumanPass(); return; }
   }
-  if (ST.mode === 'durak' && !ST.overlay) {
-    if (e.key === 'Enter' || e.key === 'b' || e.key === 'B') { durHumanDone(); return; }
-    if (e.key === 't' || e.key === 'T' || e.key === 'a' || e.key === 'A') { durHumanTake(); return; }
-  }
   if (e.key === 'Escape') askMenu();
 });
 
@@ -1123,7 +1119,7 @@ function frame() {
   if (ST.scene === 'menu') drawMenu(dtf);
   else if (ST.scene === 'deal') drawDeal();
   else if (ST.mode === 'capsa') drawCapsa(dtf);
-  else if (ST.mode === 'durak') drawDurak(dtf);
+  else if (ST.mode === 'warzone') drawWarZone(dtf);
   else drawGame(dtf);
   requestAnimationFrame(frame);
 }
