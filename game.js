@@ -92,7 +92,7 @@ const HAND_CX = (HAND_BOX[0] + HAND_BOX[2]) / 2;
 const LAST_C = [1235, 262], LAST_W = 112, LAST_H = 156;
 // halaman depan & layar bagi kartu (ukuran dasar)
 const MW = 1380, MH = 890;
-const MENU_X = 390, MENU_Y0 = 430, MENU_STEP = 86, MENU_BW = 340, MENU_BH = 64;
+const MENU_X = 300, MENU_Y0 = 430, MENU_STEP = 86, MENU_BW = 340, MENU_BH = 64;
 const LOGO_H = 280, LOGO_Y = 180;
 const DEAL_MS = 5000;
 const OV_CHAR_H = 450, CHAR_TRIM_R = { win: 0, lose: 22 }, OV_RADIUS = 22;
@@ -100,7 +100,7 @@ const OV_CHAR_H = 450, CHAR_TRIM_R = { win: 0, lose: 22 }, OV_RADIUS = 22;
 // posisi tombol menu: tiap tombol boleh punya baris (row) & kolom (col) sendiri
 function menuPos(i) {
   const it = ST.menuItems[i], row = it.row !== undefined ? it.row : i, w = it.w || MENU_BW;
-  const x = it.col ? MENU_X + MENU_BW / 2 + 60 + w / 2 : MENU_X;
+  const x = MENU_X + (it.col ? 1 : it.pair ? -1 : 0) * (w / 2 + 22);   // baris berisi 2 tombol: kiri & kanan simetris
   return [x, MENU_Y0 + row * MENU_STEP, w];
 }
 const menuRow = i => { const it = ST.menuItems[i]; return it.row !== undefined ? it.row : i; };
@@ -885,8 +885,8 @@ function menuMain(sel = 0) {
 }
 function menuNew(sel = 0) {
   setMenu('new_game', [
-    { lab: () => t('g_seven'), act: () => menuPlayers('seven'), style: 'main', row: 0 },
-    { lab: () => t('g_domino'), act: () => menuPlayers('domino'), style: 'main', row: 0, col: 1, w: 240 },
+    { lab: () => t('g_seven'), act: () => menuPlayers('seven'), style: 'main', row: 0, pair: true, w: 200 },
+    { lab: () => t('g_domino'), act: () => menuPlayers('domino'), style: 'main', row: 0, col: 1, w: 200 },
     { lab: () => t('g_capsa'), act: () => menuPlayers('capsa'), style: 'main', row: 1 },
     { lab: () => t('g_warzone'), act: () => menuPlayers('warzone'), style: 'main', row: 2 },
     { lab: () => t('back'), act: () => menuMain(0), style: 'back', row: 3 },
@@ -947,13 +947,16 @@ function drawCoverImage(im, anchorY = 0) {
 }
 function drawMenu(dtf) {
   drawCoverImage(IMG.menu, 0);
-  if (COMPACT) fitView(MW, 700, { x: SAFE.l, y: 0, w: VW - SAFE.l, h: VH }, 0.18, 0, 28);   // HP: perbesar logo & tombol
-  else fitView(MW, MH, { x: 0, y: 0, w: VW, h: VH }, 0.25);
+  if (COMPACT) fitView(MW, 700, { x: SAFE.l, y: 0, w: VW - SAFE.l, h: VH }, 0, 0, 28);   // HP: perbesar logo & tombol
+  else fitView(MW, MH, { x: 0, y: 0, w: VW, h: VH }, 0);
+  // logo & tombol diletakkan di tengah bagian kiri layar (kiri dari karakter)
+  view.ox = SAFE.l + (VW - SAFE.l) * 0.25 - MENU_X * view.s;
+  ctx.setTransform(DPR * view.s, 0, 0, DPR * view.s, DPR * view.ox, DPR * view.oy);
   const tn = now() / 1000, anim = S.anim, ph = tn * 2;
   // simbol kartu melayang
-  if (!ST.floaters.length) ST.floaters = Array.from({ length: 10 }, () => ({ x: rnd(80, 720), y: rnd(0, MH), v: rnd(0.3, 0.9), ch: pick(SUITS), sz: rnd(18, 34), p: rnd(0, 6.28) }));
+  if (!ST.floaters.length) ST.floaters = Array.from({ length: 10 }, () => ({ x: rnd(MENU_X - 280, MENU_X + 280), y: rnd(0, MH), v: rnd(0.3, 0.9), ch: pick(SUITS), sz: rnd(18, 34), p: rnd(0, 6.28) }));
   for (const f of ST.floaters) {
-    if (anim) { f.y -= f.v * dtf / 2; f.p += 0.01 * dtf; if (f.y < -30) { f.y = MH + 30; f.x = rnd(80, 720); } }
+    if (anim) { f.y -= f.v * dtf / 2; f.p += 0.01 * dtf; if (f.y < -30) { f.y = MH + 30; f.x = rnd(MENU_X - 280, MENU_X + 280); } }
     text(f.ch, f.x + Math.sin(f.p) * 12, f.y, f.sz, isRed(f.ch) ? '#c07a9a' : '#8a78c0');
   }
   // logo
