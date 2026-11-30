@@ -102,14 +102,17 @@ function capCombos(hand) {
 
 // ======================= STATE =======================
 const CAP = { war: false, table: null, under: null, passed: new Set(), first: true, starter: null, sel: new Set(), fly: [], clearK: 0, landK: 1, msg: null };
-const CAP_C = [565, 282], PILE_W = 74, PILE_H = 104, PILE_STEP = 60;
-const CAP_RX = (RIGHT_BOX[0] + RIGHT_BOX[2]) / 2, CAP_BTN = [[CAP_RX, 352], [CAP_RX, 432]], CAP_BW = 172, CAP_BH = 58;
-const CAP_HAND_CX = 545, CAP_HAND_Y = 655;
+// meja penuh selebar layar (tanpa panel kanan); di bawah: kartu kamu + panel aksi (BANTING / PASS / info)
+const CAP_BOARD = [BOARD_BOX[0], BOARD_BOX[1], RIGHT_BOX[2], BOARD_BOX[3]];
+const CAP_YOU = [HAND_BOX[0], HAND_BOX[1], 1108, HAND_BOX[3]], CAP_ACT = [1120, HAND_BOX[1], HAND_BOX[2], HAND_BOX[3]];
+const CAP_C = [680, 270], PILE_W = 74, PILE_H = 104, PILE_STEP = 60;
+const CAP_RX = (CAP_ACT[0] + CAP_ACT[2]) / 2, CAP_BTN = [[CAP_RX, 596], [CAP_RX, 662]], CAP_BW = 172, CAP_BH = 54;
+const CAP_HAND_CX = 575, CAP_HAND_Y = 660;
 const capPilePos = (i, n) => [CAP_C[0] + (i - (n - 1) / 2) * PILE_STEP, CAP_C[1]];
 function capSeat(i) {
   const n = ST.players.length;
   const where = n === 2 ? { 1: 'top' } : n === 3 ? { 1: 'left', 2: 'right' } : { 1: 'left', 2: 'top', 3: 'right' };
-  return { left: [125, 262], top: [565, 82], right: [1005, 262] }[where[i]];
+  return { left: [160, 262], top: [680, 82], right: [1200, 262] }[where[i]];
 }
 const capSeatOrHand = i => i === 0 ? [CAP_HAND_CX, 560] : [capSeat(i)[0], capSeat(i)[1] - 70];
 
@@ -277,7 +280,7 @@ function capCheck(cards) {
 function capNope(msg) {
   CAP.msg = { text: msg, t0: now() };
   for (const c of capSelCards()) ST.wiggle[cardKey(c)] = now();
-  if (S.fx && S.anim) comic(CAP_RX, CAP_BTN[0][1] - 70, t('cap_bad'), RED, 18);
+  if (S.fx && S.anim) comic(CAP_RX, CAP_BTN[0][1] - 56, t('cap_bad'), RED, 18);
   logLine(msg);
 }
 function capHumanPlay() {
@@ -304,7 +307,7 @@ function capToggle(card) {
   for (const h of ST.hand) h.sel = CAP.sel.has(cardKey(h.c));
 }
 function capBtnHit(x, y) {
-  for (let i = 0; i < 2; i++) { const [bx, by] = CAP_BTN[i]; if (Math.abs(x - bx) <= CAP_BW / 2 + 4 && Math.abs(y - by) <= CAP_BH / 2 + 4) return i; }
+  for (let i = 0; i < 2; i++) { const bx = CAP_BTN[i][0], by = CAP_BTN[i][1] - (CAP.war && i === 1 ? 33 : 0); if (Math.abs(x - bx) <= CAP_BW / 2 + 4 && Math.abs(y - by) <= CAP_BH / 2 + 4) return i; }
   return -1;
 }
 function capPointer(x, y, e) {
@@ -377,7 +380,7 @@ function capPill(x, y, str) {
 
 function capDrawPile() {
   // meja tengah
-  ctx.beginPath(); ctx.ellipse(CAP_C[0], CAP_C[1], 250, 112, 0, 0, Math.PI * 2);
+  ctx.beginPath(); ctx.ellipse(CAP_C[0], CAP_C[1], 300, 122, 0, 0, Math.PI * 2);
   ctx.fillStyle = PANEL_H; ctx.fill(); ctx.setLineDash([8, 6]); ctx.lineWidth = 3; ctx.strokeStyle = PANEL_LINE; ctx.stroke(); ctx.setLineDash([]);
   const fade = 1 - CAP.clearK;
   ctx.save(); ctx.globalAlpha = Math.max(0, fade);
@@ -401,32 +404,30 @@ function capDrawPile() {
   }
 }
 
+// panel aksi di kanan bawah: status pilihan, BANTING!, PASS, info sisa kartu
 function capDrawSide() {
-  const cx = CAP_RX;
-  text(t('cap_table'), cx, 50, 20, YEL, { stroke: 2 });
-  const tb = CAP.table;
-  text(tb ? capName(tb.combo) : t('cap_free'), cx, 92, tb && tb.combo.n >= 5 ? 16 : 19, tb ? '#fff' : SKY, { stroke: 2 });
-  if (tb) text(tb.combo.cards.map(cardStr).join(' '), cx, 120, 15, '#e8ffe0', { stroke: 2 });
-  ctx.strokeStyle = PANEL_LINE; ctx.lineWidth = 3; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(RIGHT_BOX[0] + 24, 148); ctx.lineTo(RIGHT_BOX[2] - 24, 148); ctx.stroke();
-  text(t('cap_turn'), cx, 176, 18, YEL, { stroke: 2 });
-  if (ST.players.length) text(ST.players[ST.current].name, cx, 204, 18, ST.current === 0 ? SKY : '#fff', { stroke: 2 });
-  // status pilihan kamu
-  const sel = capSelCards();
-  let msg = t('cap_sel_none'), col = '#cfe9d8';
+  const cx = CAP_RX, sel = capSelCards();
+  let msg = CAP.war ? t('wz_pick') : t('cap_sel_none'), col = '#cfe9d8';
   if (CAP.msg && now() - CAP.msg.t0 < 2600) { msg = CAP.msg.text; col = DISC_C; }
-  else if (sel.length) {
+  else if (sel.length && !CAP.war) {
     const cb = capClassify(sel);
     if (cb) { msg = capName(cb); col = capCheck(sel) ? DISC_C : PLAY_C; }
     else { msg = t('cap_sel_bad'); col = DISC_C; }
   }
-  const lines = msg.length > 16 ? msg.replace(/^(.{8,18}?)\s/, '$1\n') : msg;
-  text(lines, cx, 262, 16, col, { stroke: 2 });
+  text(msg.length > 20 ? msg.slice(0, 19) + '…' : msg, cx, CAP_ACT[1] + 30, 14, col, { stroke: 1.5 });
   const my = capMyTurn(), [px, py] = ST.pointer, hv = (!ST.dialog && !ST.overlay) ? capBtnHit(px, py) : -1;
   const canPlay = my && !capCheck(sel), canPass = my && !!CAP.table;
   const pulse = canPlay && S.anim ? Math.sin(now() / 140) * 0.5 + 0.5 : 0;
   if (!CAP.war) capButton(CAP_BTN[0][0], CAP_BTN[0][1] - pulse * 3, t('cap_play'), YEL, canPlay, hv === 0);
-  capButton(CAP_BTN[1][0], CAP_BTN[1][1], t('cap_pass'), PINK, canPass, hv === 1);
+  capButton(CAP_BTN[1][0], CAP_BTN[1][1] - (CAP.war ? 33 : 0), t('cap_pass'), PINK, canPass, hv === 1);
+  // info sisa kartu
+  if (ST.players.length) {
+    const p = ST.players[0], x1 = CAP_ACT[0] + 16, x2 = CAP_ACT[2] - 16, y1 = CAP_ACT[3] - 48, y2 = CAP_ACT[3] - 14, cy = (y1 + y2) / 2;
+    rrPath(x1 + 4, y1 + 5, x2 + 4, y2 + 5, 12); ctx.fillStyle = INK; ctx.fill();
+    rrPath(x1, y1, x2, y2, 12); ctx.fillStyle = BAR2; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    text(`🃏 ${p.hand.length}`, x1 + 40, cy, 16, '#fff');
+    text(CAP.passed.has(0) ? t('cap_pass') : my ? '▶' : '…', x2 - 40, cy, 15, CAP.passed.has(0) ? DISC_C : YEL);
+  }
   return hv;
 }
 
@@ -438,7 +439,7 @@ function drawCapsa(dtf) {
   const gr = ctx.createLinearGradient(0, 0, 0, CH);
   [[0, SKY_TOP], [0.45, SKY_MID], [0.66, SKY_LOW], [0.70, FLOOR], [1, '#2a1c3e']].forEach(([a, c]) => gr.addColorStop(a, c));
   ctx.fillStyle = gr; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
-  toonPanel(...BOARD_BOX, PANEL); toonPanel(...RIGHT_BOX, PANEL); toonPanel(...HAND_BOX, PANEL_H);
+  toonPanel(...CAP_BOARD, PANEL); toonPanel(...CAP_YOU, PANEL_H); toonPanel(...CAP_ACT, PANEL_H);
   text(t('your_cards'), YOU_X, 556, 18, YEL, { stroke: 2, align: 'left' });
   text(CAP.war ? t('wz_pick') : t('cap_pick'), YOU_X + 20 + measure(t('your_cards'), 18), 557, 14, '#e0ffe9', { stroke: 1.5, align: 'left' });
 
@@ -467,15 +468,6 @@ function drawCapsa(dtf) {
     drawCard(h.x + wx, h.y + h.off, h.w, h.h, h.c, { face: h.sel || h.play ? (my ? PLAY_C : YEL) : starter ? ACE_C : FACE, dim: !ST.active });
   });
   cv.style.cursor = (hoverIdx >= 0 || hv >= 0 || (ST.dialog && dialogHit(...ST.pointer) >= 0)) ? 'pointer' : '';
-
-  // kotak info kanan bawah
-  if (ST.players.length) {
-    const p = ST.players[0], x2 = HAND_BOX[2] - 18, x1 = x2 - 230, y1 = HAND_BOX[3] - 50, y2 = HAND_BOX[3] - 14, cy = (y1 + y2) / 2;
-    rrPath(x1 + 4, y1 + 5, x2 + 4, y2 + 5, 14); ctx.fillStyle = INK; ctx.fill();
-    rrPath(x1, y1, x2, y2, 14); ctx.fillStyle = BAR2; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
-    text(`🃏 ${p.hand.length}`, x1 + 50, cy, 17, '#fff');
-    text(CAP.passed.has(0) ? t('cap_pass') : my ? t('your_turn') : '…', x2 - 72, cy, 16, CAP.passed.has(0) ? DISC_C : YEL);
-  }
 
   // kartu terbang
   for (const f of CAP.fly) {

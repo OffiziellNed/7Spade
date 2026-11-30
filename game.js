@@ -95,7 +95,7 @@ function sevenSeat(i) {
   const k = ST.players.length - 1, top = RIGHT_BOX[1] + 12, h = (RIGHT_BOX[3] - RIGHT_BOX[1] - 24) / Math.max(1, k);
   return [(RIGHT_BOX[0] + RIGHT_BOX[2]) / 2, top + h * (i - 1) + h / 2, h];
 }
-const YOU_X = 104;          // judul "KARTU KAMU" (di kirinya ada tempat emoticon)
+const YOU_X = 140;          // judul "KARTU KAMU" (di kirinya ada tempat emoticon)
 const SEVEN_DEAD = () => [HAND_BOX[2] - 18 - 262 + 122, HAND_BOX[3] - 32];   // kotak 💀 kartu buangan kamu
 // halaman depan & layar bagi kartu (ukuran dasar)
 const MW = 1380, MH = 890;
