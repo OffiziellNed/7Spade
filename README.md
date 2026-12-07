@@ -2,7 +2,7 @@
 
 Game kartu bergaya toon: **7 Spade** (Seven/Sevens), **Capsa Banting**, **War Zone**, dan **Domino (Gaple)**. Kamu lawan PC, 2 sampai 4 pemain, bisa dimainkan langsung di browser.
 
-Di menu: **Main Baru → pilih game (7 Spade / Capsa / War Zone / Domino) → pilih jumlah pemain**.
+Di menu: **Main Baru → pilih game (7 Spade / Capsa / War Zone / Domino) → pilih jumlah pemain → pilih 3 atau 5 ronde**. Tiap ronde dibuka **ROUND n**, diakhiri **YOU WIN!/YOU LOST!**, lalu lanjut otomatis; papan skor di kanan, hasil akhir setelah ronde terakhir. ↻ = pertandingan baru.
 
 ## Cara main 7 Spade
 

@@ -665,6 +665,7 @@ function dialogHit(x, y) { let r = -1; dlgButtons().forEach(([bx, by], i) => { i
 // ======================= POP UP MENANG / KALAH =======================
 function showOverlay(title, summary, detail, win, big = '') {
   if (typeof NET !== 'undefined' && NET.on && NET.inGame && !NET.final) { netRoundEnd(win); return; }   // online: langsung YOU WIN / YOU LOST
+  if (typeof MATCH !== 'undefined' && MATCH.on && !MATCH.final) { matchRoundEnd(win); return; }       // main baru: sistem ronde
   const o = { title, summary, detail, win, big, oy: -650, alpha: 0, rib: 0, swing: 0, t0: now(), conf: null };
   ST.overlay = o;
   playSound(win ? 'win' : 'lose');
@@ -937,8 +938,18 @@ function menuOnline(sel = 0) {
     { lab: () => t('back'), act: () => menuMain(1), style: 'back' },
   ], sel);
 }
+function menuRounds(mode, n) {
+  const go = r => fadeSwap(() => { ST.mode = mode; matchBegin(r, n); showDeal(n); });
+  setMenu('h_' + mode, [
+    { lab: () => t('on_rnd', { n: 3 }), act: () => go(3), style: 'main' },
+    { lab: () => t('on_rnd', { n: 5 }), act: () => go(5), style: 'main' },
+    { lab: () => t('back'), act: () => menuPlayers(mode), style: 'back' },
+  ], 0);
+  ST.menuRoundsOf = mode;
+}
 function menuPlayers(mode) {
-  const go = n => fadeSwap(() => { ST.mode = mode; showDeal(n); });
+  ST.menuRoundsOf = null;
+  const go = n => menuRounds(mode, n);
   setMenu('h_' + mode, [
     { lab: () => t('p2'), act: () => go(2), style: 'main' },
     { lab: () => t('p3'), act: () => go(3), style: 'main' },
@@ -964,6 +975,7 @@ function menuBack() {
   if (ST.menuHeader === 'language') menuOptions(0);
   else if (ST.menuHeader === 'options') menuMain(2);
   else if (ST.menuHeader === 'new_game') menuMain(0);
+  else if (ST.menuRoundsOf && ST.menuHeader === 'h_' + ST.menuRoundsOf) menuPlayers(ST.menuRoundsOf);
   else if (ST.menuHeader === 'h_seven') menuNew(0);
   else if (ST.menuHeader === 'h_capsa') menuNew(2);
   else if (ST.menuHeader === 'h_warzone') menuNew(3);
@@ -1097,9 +1109,10 @@ function dealAnim(deck, target, kind, done) {
   ST.players.forEach(p => p.hand = []);
   ST.busy = true; refresh();
   // online: tampilkan "ROUND n" besar dulu, baru kartu dibagikan
-  if (typeof NET !== 'undefined' && NET.on && NET.inGame && !ST.roundShown) {
+  const online = typeof NET !== 'undefined' && NET.on && NET.inGame, offline = typeof MATCH !== 'undefined' && MATCH.on;
+  if ((online || offline) && !ST.roundShown) {
     ST.roundShown = true;
-    showBanner(`ROUND ${NET.rnd}`, YEL, 1700);
+    showBanner(`ROUND ${online ? NET.rnd : MATCH.rnd}`, YEL, 1700);
     const g0 = GEN;
     setTimeout(() => { if (g0 !== GEN) return; ST.players.forEach((p, i) => p.hand = full[i]); dealAnim(deck, target, kind, done); }, 1700);
     return;
@@ -1202,6 +1215,7 @@ function fadeSwap(fn, outMs = 340, inMs = 460) {
 // ======================= PINDAH LAYAR =======================
 function showMenu(keepNet = false) {
   if (!keepNet && NET.on) netLeave();
+  if (typeof matchStop === 'function') { matchStop(); MATCH.done = false; }
   GEN++; tweens = []; stopSound();
   ST.active = false; ST.busy = false; ST.dialog = null; ST.overlay = null; ST.fly = null; ST.fx = []; ST.comics = [];
   ST.scene = 'menu'; ST.dealTok++;
@@ -1250,7 +1264,7 @@ document.getElementById('btns').addEventListener('click', e => {
   const b = e.target.closest('.tb'); if (!b) return;
   const a = b.dataset.act;
   if (a === 'back') askMenu();
-  else if (a === 'restart') fadeSwap(() => showDeal(ST.players.length || 4));
+  else if (a === 'restart') fadeSwap(() => { if (typeof MATCH !== 'undefined' && (MATCH.on || MATCH.done)) matchBegin(MATCH.rounds, ST.players.length || 4); showDeal(ST.players.length || 4); });
   else if (a === 'sortSuit') { ST.sort = 'warna'; layoutHand(); }
   else if (a === 'sortRank') { ST.sort = 'angka'; layoutHand(); }
   else if (a === 'settings') openSettings();

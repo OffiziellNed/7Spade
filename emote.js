@@ -132,7 +132,8 @@ scoreSide.id = 'scoreSide'; scoreSide.className = 'hidden';
 document.body.appendChild(scoreSide);
 let scoreSig = '';
 function scorePlace() {
-  const show = ST.scene === 'game' && typeof NET !== 'undefined' && NET.on && NET.seats.length > 0;
+  const online = typeof NET !== 'undefined' && NET.on && NET.seats.length > 0, offline = MATCH.on || MATCH.done;
+  const show = ST.scene === 'game' && (online || (offline && ST.players.length > 0));
   scoreSide.classList.toggle('hidden', !show);
   if (!show) return;
   const [x1, y1] = toCss(RIGHT_BOX[2] + 14, 96), [, y2] = toCss(0, HAND_BOX[3]);
@@ -140,11 +141,13 @@ function scorePlace() {
   const w = Math.max(64, Math.min(230, right - left));
   Object.assign(scoreSide.style, { left: left + 'px', top: y1 + 'px', width: w + 'px', maxHeight: (y2 - y1) + 'px' });
   scoreSide.classList.toggle('narrow', w < 110);
-  const rows = NET.seats.map((s, g) => ({ name: s.name, w: (NET.wins[s.id] || {}).w || 0, me: g === NET.mySeat }));
-  const sig = JSON.stringify([NET.rnd, NET.rounds, rows]);
+  const rows = online ? NET.seats.map((s, g) => ({ name: s.name, w: (NET.wins[s.id] || {}).w || 0, me: g === NET.mySeat }))
+    : ST.players.map((p, i) => ({ name: p.name, w: MATCH.wins[i] || 0, me: i === 0 }));
+  const R = online ? NET.rnd : MATCH.rnd, T = online ? NET.rounds : MATCH.rounds;
+  const sig = JSON.stringify([R, T, rows]);
   if (sig === scoreSig) return;
   scoreSig = sig;
   const top = Math.max(...rows.map(r => r.w));
-  scoreSide.innerHTML = `<div class="sshead">${t('on_rnd_of', { r: NET.rnd, t: NET.rounds })}</div>` + rows.map(r =>
+  scoreSide.innerHTML = `<div class="sshead">${t('on_rnd_of', { r: R, t: T })}</div>` + rows.map(r =>
     `<div class="ssrow${r.me ? ' me' : ''}${r.w === top && top > 0 ? ' lead' : ''}"><span>${esc(r.name)}</span><b>${r.w}</b></div>`).join('');
 }

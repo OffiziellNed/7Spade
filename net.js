@@ -324,6 +324,7 @@ function netFail(msg) {
 // ======================= RONDE =======================
 // dipanggil tiap game selesai (pemenang = indeks pemain lokal). Mengembalikan teks tambahan untuk layar hasil.
 function netRoundWin(locals) {
+  if (MATCH.on && !(NET.on && NET.inGame)) { matchRecord(locals); return ''; }
   if (!NET.on || !NET.inGame || !NET.seats.length) return '';
   if (NET.counted !== NET.round) {
     NET.counted = NET.round;
@@ -532,3 +533,43 @@ window.__NET = { GLOBAL, globalOpen, NET, netCreate, netJoin, netHostStart, netL
 
 // tab/aplikasi ditutup: keluar dari room supaya pemain lain langsung tahu
 window.addEventListener('pagehide', () => { if (NET.on) netDisconnect(); });
+
+
+// ======================= RONDE UNTUK MAIN BARU (lawan PC) =======================
+// Sama seperti online: ROUND n -> main -> YOU WIN!/YOU LOST! -> ronde berikutnya otomatis -> hasil akhir.
+const MATCH = { on: false, rounds: 3, rnd: 0, wins: [], hist: [], counted: false, final: false, tok: 0 };
+function matchBegin(rounds, n) { Object.assign(MATCH, { on: true, rounds, rnd: 1, wins: Array(n).fill(0), hist: [], counted: false, final: false }); MATCH.tok++; }
+function matchStop() { MATCH.on = false; MATCH.tok++; }
+function matchRecord(locals) {
+  if (MATCH.counted) return;
+  MATCH.counted = true;
+  locals.forEach(l => { MATCH.wins[l] = (MATCH.wins[l] || 0) + 1; });
+  MATCH.hist.push({ r: MATCH.rnd, names: locals.map(l => ST.players[l].name).join(', ') });
+  logLine(t('on_rnd_line', { r: MATCH.rnd, t: MATCH.rounds, name: locals.map(l => ST.players[l].name).join(', ') }));
+}
+function matchRoundEnd(win) {
+  ST.active = false; ST.busy = false;
+  showBanner(win ? 'YOU WIN!' : 'YOU LOST!', win ? PLAY_C : DISC_C, 2600);
+  playSound(win ? 'win' : 'lose');
+  const tok = MATCH.tok;
+  setTimeout(() => {
+    if (!MATCH.on || tok !== MATCH.tok || ST.scene !== 'game') return;
+    if (MATCH.rnd < MATCH.rounds) {
+      MATCH.rnd++; MATCH.counted = false; ST.roundShown = false;
+      fadeSwap(() => {                               // ronde berikutnya: langsung lanjut (tanpa layar loading)
+        GEN++; tweens = []; stopSound(); ST.overlay = null; ST.banner = null;
+        const n = ST.dealN, m = ST.mode;
+        if (m === 'capsa') capStart(n); else if (m === 'warzone') capStart(n, true); else if (m === 'domino') domStart(n); else startGame(n);
+      });
+    } else matchFinal();
+  }, 2900);
+}
+function matchFinal() {
+  const top = Math.max(...MATCH.wins), champs = ST.players.map((p, i) => i).filter(i => MATCH.wins[i] === top);
+  const big = t('on_final', { name: champs.map(i => ST.players[i].name).join(', '), w: top });
+  const rounds = MATCH.hist.map(h => t('on_round_n', { r: h.r, name: h.names })).join('\n');
+  MATCH.final = true;
+  showOverlay(champs.includes(0) ? t('win') : t('lose'), rounds, '', champs.includes(0), big);
+  MATCH.final = false; MATCH.on = false;              // pertandingan selesai (↻ = pertandingan baru)
+  MATCH.done = true;
+}
