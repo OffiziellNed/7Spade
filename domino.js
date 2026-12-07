@@ -226,8 +226,9 @@ function domEnd(winner) {
   const names = tops.map(i => ST.players[i].name).join(', ');
   logLine(t('dom_log_end', { name: names }));
   const humanWin = tops.includes(0);
+  const rnd = netRoundWin(tops);
   showOverlay(humanWin ? (tops.length > 1 ? t('wz_tie') + '!' : t('win')) : t('lose'),
-    `${t('res_win')}: ${names}`,
+    `${t('res_win')}: ${names}${rnd}`,
     ST.players.map((p, i) => `${p.name}: ${p.hand.length} ${t('dom_tiles')}, ${pts[i]} ${t('dom_pips')}`).join('\n'), humanWin);
 }
 

@@ -28,6 +28,8 @@ Object.assign(TXT.en, {
   on_pub_hint: 'Anyone can see & join this room from the Global list', on_code_priv: 'Private Room code (5 letters & numbers)',
   on_g_empty: 'No global rooms yet. Make one: Create Room → Global', on_g_join: 'JOIN', on_g_full: 'FULL', on_g_play: 'PLAYING',
   on_g_by: 'by', on_back: 'BACK', on_g_look: 'Looking for rooms…', on_pub_badge: 'GLOBAL',
+  on_rounds: 'Rounds', on_rnd: '{n} rounds', on_rnd_of: 'ROUND {r}/{t}', on_rnd_done: 'Round {r}/{t} done', on_next: 'ROUND {r} ▶',
+  on_champ: '🏆 CHAMPION: {name}', on_again: 'PLAY AGAIN', on_wins: 'wins', on_rnd_line: 'Round {r}/{t} • {name} wins',
 });
 Object.assign(TXT.id, {
   g_online: '🌐 Online', h_online: 'Online', on_create: 'Create Room', on_join: 'Join Room',
@@ -44,6 +46,8 @@ Object.assign(TXT.id, {
   on_pub_hint: 'Semua orang bisa melihat & gabung room ini dari daftar Global', on_code_priv: 'Kode Private Room (5 huruf & angka)',
   on_g_empty: 'Belum ada room global. Buat sendiri: Create Room → Global', on_g_join: 'GABUNG', on_g_full: 'PENUH', on_g_play: 'SEDANG MAIN',
   on_g_by: 'oleh', on_back: 'KEMBALI', on_g_look: 'Mencari room…', on_pub_badge: 'GLOBAL',
+  on_rounds: 'Jumlah ronde', on_rnd: '{n} ronde', on_rnd_of: 'RONDE {r}/{t}', on_rnd_done: 'Ronde {r}/{t} selesai', on_next: 'RONDE {r} ▶',
+  on_champ: '🏆 JUARA: {name}', on_again: 'MAIN LAGI', on_wins: 'menang', on_rnd_line: 'Ronde {r}/{t} • {name} menang',
 });
 const NET_GAMES = { seven: 'g_seven', domino: 'g_domino', capsa: 'g_capsa', warzone: 'g_warzone' };
 
@@ -51,7 +55,7 @@ const NET_GAMES = { seven: 'g_seven', domino: 'g_domino', capsa: 'g_capsa', warz
 const NET = {
   on: false, ch: null, id: Math.random().toString(36).slice(2, 10), name: '', code: '', isHost: false,
   game: 'capsa', n: 4, members: [], seats: [], mySeat: 0, start: null, round: 0, queue: [], applying: false,
-  inGame: false, stall: { sig: '', t: 0 },
+  inGame: false, stall: { sig: '', t: 0 }, rounds: 3, rnd: 0, wins: {}, counted: -1,
 };
 const netL = g => (g - NET.mySeat + NET.seats.length) % NET.seats.length;      // kursi global -> lokal (0 = kamu)
 const netG = l => (l + NET.mySeat) % NET.seats.length;                         // lokal -> global
@@ -142,6 +146,9 @@ async function netConnect(code) {
   if (!(await netSubscribe(ch))) throw new Error('net');
   await wait(1400);                                     // tunggu daftar orang di room terkirim
 }
+function netHostMeta(started, joined = 0) {
+  return { id: NET.id, name: NET.name, host: true, joined, game: NET.game, n: NET.n, started, rounds: NET.rounds, rnd: NET.rnd };
+}
 function netSubscribe(ch) {
   return new Promise(res => {
     const tm = setTimeout(() => res(false), 9000);
@@ -183,7 +190,7 @@ async function globalPublish() {
   if (!(await globalOpen())) return;
   GLOBAL.listed = true;
   GLOBAL.ch.track({ id: NET.id, room: NET.code, host: NET.name, game: NET.game, n: NET.n,
-    count: Math.min(NET.members.length || 1, NET.n), started: !!NET.inGame, t: NET.pubT });
+    count: Math.min(NET.members.length || 1, NET.n), started: !!NET.inGame, t: NET.pubT, rounds: NET.rounds });
 }
 function globalUnpublish() {
   if (!GLOBAL.listed) return;
@@ -192,11 +199,11 @@ function globalUnpublish() {
   globalClose();
 }
 
-async function netCreate(name, game, n, code, pub = false) {
+async function netCreate(name, game, n, code, pub = false, rounds = 3) {
   await netConnect(code);
   if (netMembers().length) { netDisconnect(); throw new Error('taken'); }
-  Object.assign(NET, { on: true, isHost: true, name, game, n, round: 0, inGame: false, pub, pubT: Date.now() });
-  await NET.ch.track({ id: NET.id, name, host: true, joined: Date.now(), game, n, started: false });
+  Object.assign(NET, { on: true, isHost: true, name, game, n, round: 0, inGame: false, pub, pubT: Date.now(), rounds, rnd: 0, wins: {} });
+  await NET.ch.track(netHostMeta(false, Date.now()));
   if (pub) globalPublish();
 }
 async function netJoin(name, code) {
@@ -206,7 +213,7 @@ async function netJoin(name, code) {
   if (!host) { netDisconnect(); throw new Error('notfound'); }
   if (host.started) { netDisconnect(); throw new Error('started'); }
   if (ms.length >= host.n) { netDisconnect(); throw new Error('full'); }
-  Object.assign(NET, { on: true, isHost: false, name, game: host.game, n: host.n, round: 0, inGame: false });
+  Object.assign(NET, { on: true, isHost: false, name, game: host.game, n: host.n, round: 0, inGame: false, rounds: host.rounds || 3, rnd: host.rnd || 0, wins: {} });
   await NET.ch.track({ id: NET.id, name, host: false, joined: Date.now() });
 }
 function netDisconnect() {
@@ -249,16 +256,21 @@ function netHostStart() {
   if (NET.game === 'domino') { deck = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) deck.push({ a: b, b: a }); }
   else { deck = []; for (const s of SUITS) for (const r of RANKS) deck.push({ s, r }); }
   for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-  const p = { game: NET.game, n: NET.n, seats, deck, starter: Math.floor(Math.random() * NET.n), round: NET.round + 1 };
+  // ronde: lanjut ke ronde berikutnya, atau mulai pertandingan baru kalau sudah selesai
+  const fresh = !NET.rnd || NET.rnd >= NET.rounds;
+  const p = { game: NET.game, n: NET.n, seats, deck, starter: Math.floor(Math.random() * NET.n), round: NET.round + 1,
+    rounds: NET.rounds, rnd: fresh ? 1 : NET.rnd + 1, wins: fresh ? {} : NET.wins };
   netSend('start', p);
   NET.inGame = true; globalPublish();
-  NET.ch.track({ id: NET.id, name: NET.name, host: true, joined: 0, game: NET.game, n: NET.n, started: true });
+  NET.ch.track(netHostMeta(true));
   netOnStart(p);
 }
 function netOnStart(p) {
   const me = p.seats.findIndex(s => s.id === NET.id);
   if (me < 0) return;                                   // tidak kebagian kursi
-  Object.assign(NET, { start: p, seats: p.seats, mySeat: me, round: p.round, game: p.game, n: p.n, queue: [], inGame: true });
+  Object.assign(NET, { start: p, seats: p.seats, mySeat: me, round: p.round, game: p.game, n: p.n, queue: [], inGame: true,
+    rounds: p.rounds || 3, rnd: p.rnd || 1, wins: JSON.parse(JSON.stringify(p.wins || {})) });
+  logLine(t('on_rnd_of', { r: NET.rnd, t: NET.rounds }));
   document.querySelector('#btns [data-act=restart]').style.display = 'none';
   netHide();
   fadeSwap(() => { ST.mode = p.game; showDeal(p.n); });
@@ -266,7 +278,7 @@ function netOnStart(p) {
 // selesai main: kembali ke lobby (room tetap terbuka)
 function netBackToLobby() {
   NET.inGame = false;
-  if (NET.isHost) { NET.ch.track({ id: NET.id, name: NET.name, host: true, joined: 0, game: NET.game, n: NET.n, started: false }); netSend('lobby', {}); globalPublish(); }
+  if (NET.isHost) { NET.ch.track(netHostMeta(false)); netSend('lobby', {}); globalPublish(); }
   fadeSwap(() => { showMenu(true); netShow('lobby'); });
 }
 function netFail(msg) {
@@ -274,6 +286,28 @@ function netFail(msg) {
   netDisconnect();
   const go = () => { showMenu(); netShow('msg', msg); };
   if (wasGame) fadeSwap(go); else go();
+}
+
+// ======================= RONDE =======================
+// dipanggil tiap game selesai (pemenang = indeks pemain lokal). Mengembalikan teks tambahan untuk layar hasil.
+function netRoundWin(locals) {
+  if (!NET.on || !NET.inGame || !NET.seats.length) return '';
+  if (NET.counted !== NET.round) {
+    NET.counted = NET.round;
+    for (const l of locals) {
+      const s = NET.seats[netG(l)]; if (!s) continue;
+      const w = NET.wins[s.id] || (NET.wins[s.id] = { name: s.name, w: 0 });
+      w.w++;
+    }
+  }
+  const names = locals.map(l => ST.players[l].name).join(', ');
+  logLine(t('on_rnd_line', { r: NET.rnd, t: NET.rounds, name: names }));
+  const tab = Object.values(NET.wins).sort((a, b) => b.w - a.w).map(w => `${w.name} ${w.w}`).join(' • ');
+  return `\n${t('on_rnd_of', { r: NET.rnd, t: NET.rounds })} — ${tab}`;
+}
+function netStandings() {
+  const rows = NET.seats.map(s => ({ name: s.name, w: (NET.wins[s.id] || {}).w || 0, bot: s.bot }));
+  return rows.sort((a, b) => b.w - a.w);
 }
 
 // ======================= MENJALANKAN LANGKAH DARI PEMAIN LAIN =======================
@@ -315,7 +349,7 @@ function netPump() {
 setInterval(netPump, 80);
 
 // ======================= TAMPILAN (form & lobby) =======================
-const UI = { screen: null, game: 'capsa', n: 4, pub: false };
+const UI = { screen: null, game: 'capsa', n: 4, pub: false, rounds: 3 };
 const netEl = (() => {
   const d = document.createElement('div');
   d.id = 'online'; d.className = 'modal hidden';
@@ -345,6 +379,7 @@ function netShow(screen, msg) {
       ${create ? `
       <div class="onrow"><span>${t('on_game')}</span><div class="onpick" id="onGame">${Object.keys(NET_GAMES).map(g => `<button class="tb ${g === UI.game ? 'yel' : 'off'}" data-g="${g}">${esc(t(NET_GAMES[g]))}</button>`).join('')}</div></div>
       <div class="onrow"><span>${t('on_players')}</span><div class="onpick" id="onN">${[2, 3, 4].map(k => `<button class="tb ${k === UI.n ? 'yel' : 'off'}" data-n="${k}">${k}</button>`).join('')}</div></div>
+      <div class="onrow"><span>${t('on_rounds')}</span><div class="onpick" id="onR">${[3, 5].map(k => `<button class="tb ${k === UI.rounds ? 'yel' : 'off'}" data-r="${k}">${t('on_rnd', { n: k })}</button>`).join('')}</div></div>
       <div class="onrow"><span>${t('on_type')}</span><div class="onpick" id="onType"><button class="tb ${UI.pub ? 'yel' : 'off'}" data-p="1">🌐 ${t('on_pub')}</button><button class="tb ${UI.pub ? 'off' : 'yel'}" data-p="0">🔒 ${t('on_priv')}</button></div></div>` : ''}
       <div class="onrow" id="onCodeRow"><span>${create ? t('on_code_priv') : t('on_code')}</span><div class="oncode"><input id="onCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('on_code_ph')}">${create ? `<button class="tb sky" id="onRand">${t('on_rand')}</button>` : ''}</div></div>
       ${create ? `<div class="onrow onhint" id="onPubHint">${t('on_pub_hint')}</div>` : ''}
@@ -355,6 +390,7 @@ function netShow(screen, msg) {
     if (create) {
       netBox.querySelectorAll('#onGame button').forEach(b => b.onclick = () => { UI.game = b.dataset.g; netBox.querySelectorAll('#onGame button').forEach(x => x.className = 'tb ' + (x === b ? 'yel' : 'off')); });
       netBox.querySelectorAll('#onN button').forEach(b => b.onclick = () => { UI.n = +b.dataset.n; netBox.querySelectorAll('#onN button').forEach(x => x.className = 'tb ' + (x === b ? 'yel' : 'off')); });
+      netBox.querySelectorAll('#onR button').forEach(b => b.onclick = () => { UI.rounds = +b.dataset.r; netBox.querySelectorAll('#onR button').forEach(x => x.className = 'tb ' + (x === b ? 'yel' : 'off')); });
       netBox.querySelector('#onRand').onclick = () => { code.value = netRandCode(); };
       const typeUi = () => {
         netBox.querySelector('#onCodeRow').style.display = UI.pub ? 'none' : '';
@@ -387,7 +423,7 @@ async function netSubmit(create) {
   try { localStorage.setItem('sevenScop.name', name); } catch (e) { }
   err.textContent = t('on_connecting'); go.disabled = true;
   try {
-    if (create) await netCreate(name, UI.game, UI.n, code, pub); else await netJoin(name, code);
+    if (create) await netCreate(name, UI.game, UI.n, code, pub, UI.rounds); else await netJoin(name, code);
     netShow('lobby');
   } catch (e) {
     console.warn(e);
@@ -412,7 +448,7 @@ function netRenderGlobal(first) {
   const list = GLOBAL.rooms.map(r => {
     const full = r.count >= r.n, busy = r.started, dis = full || busy;
     return `<li class="gitem${dis ? ' dis' : ''}"><div class="ginfo"><b>${esc(t(NET_GAMES[r.game] || 'g_capsa'))}</b>
-      <span>👑 ${esc(r.host)}</span></div><div class="gcnt">👥 ${r.count}/${r.n}</div>
+      <span>👑 ${esc(r.host)} • ${t('on_rnd', { n: r.rounds || 3 })}</span></div><div class="gcnt">👥 ${r.count}/${r.n}</div>
       <button class="tb ${dis ? 'off' : 'green'}" data-room="${esc(r.room)}" ${dis ? 'disabled' : ''}>${busy ? t('on_g_play') : full ? t('on_g_full') : t('on_g_join')}</button></li>`;
   }).join('');
   wrap.innerHTML = list ? `<ul class="glist">${list}</ul>` : `<p class="onmsg">${GLOBAL.ch ? t('on_g_empty') : t('on_g_look')}</p>`;
@@ -430,6 +466,15 @@ function netRenderGlobal(first) {
 }
 function netRenderLobby() {
   if (UI.screen !== 'lobby') return;
+  // papan skor ronde (setelah ronde pertama selesai)
+  let standings = '', startLab = t('on_start');
+  if (NET.rnd > 0 && NET.seats.length) {
+    const st = netStandings(), over = NET.rnd >= NET.rounds, top = st[0];
+    const champs = st.filter(x => x.w === top.w).map(x => x.name).join(', ');
+    standings = `<div class="onstand"><b>${over ? t('on_champ', { name: esc(champs) }) : t('on_rnd_done', { r: NET.rnd, t: NET.rounds })}</b>
+      <div>${st.map(x => `<span>${esc(x.name)} <i>${x.w}</i></span>`).join('')}</div></div>`;
+    startLab = over ? t('on_again') : t('on_next', { r: NET.rnd + 1 });
+  }
   const ms = NET.members.slice(0, NET.n), rows = [];
   for (let i = 0; i < NET.n; i++) {
     const m = ms[i];
@@ -438,10 +483,11 @@ function netRenderLobby() {
   }
   netBox.innerHTML = `
     <h2>${t('on_lobby')} ${NET.pub || NET.joinedPub ? `<span class="oncodebig pub">🌐 ${t('on_pub_badge')}</span>` : `<span class="oncodebig">${esc(NET.code)}</span>`}</h2>
-    <p class="ongame">${esc(t(NET_GAMES[NET.game]))} • ${NET.n} ${S.lang === 'id' ? 'pemain' : 'players'}</p>
+    <p class="ongame">${esc(t(NET_GAMES[NET.game]))} • ${NET.n} ${S.lang === 'id' ? 'pemain' : 'players'} • ${t('on_rnd', { n: NET.rounds })}</p>
+    ${standings}
     <ol class="onlist">${rows.join('')}</ol>
     <p class="onmsg">${NET.isHost ? t('on_wait_more') : t('on_wait_host')}</p>
-    <div class="onbtns"><button class="tb pink" id="onLeave">${t('on_leave')}</button>${NET.isHost ? `<button class="tb green" id="onStart">${t('on_start')}</button>` : ''}</div>`;
+    <div class="onbtns"><button class="tb pink" id="onLeave">${t('on_leave')}</button>${NET.isHost ? `<button class="tb green" id="onStart">${startLab}</button>` : ''}</div>`;
   netBox.querySelector('#onLeave').onclick = netLeave;
   const st = netBox.querySelector('#onStart'); if (st) st.onclick = netHostStart;
 }

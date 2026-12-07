@@ -150,3 +150,10 @@ body.compact #emoBar .emo{width:42px;height:42px;font-size:24px}
 #online .gitem .tb{min-width:96px;font-size:15px;padding:6px 12px}
 body.compact .glist{max-height:40vh;gap:5px}body.compact .gitem{padding:5px 8px}body.compact .ginfo b{font-size:14px}body.compact .ginfo span,body.compact .gcnt{font-size:12px}
 body.compact #online .gitem .tb{min-width:70px;font-size:12px;padding:4px 8px}
+
+/* ---------- papan ronde ---------- */
+.onstand{background:var(--bar2);border:3px solid var(--yel);border-radius:12px;padding:8px 12px;margin:0 0 10px;text-align:center;box-shadow:3px 4px 0 var(--ink)}
+.onstand b{display:block;color:var(--yel);font-size:17px;margin-bottom:4px}
+.onstand div{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:15px}
+.onstand i{font-style:normal;color:var(--ink);background:var(--yel);border-radius:8px;padding:0 7px;margin-left:3px}
+body.compact .onstand{padding:4px 10px;margin-bottom:5px}body.compact .onstand b{font-size:14px;margin:0}body.compact .onstand div{font-size:12px}

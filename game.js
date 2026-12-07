@@ -533,8 +533,9 @@ function endGame() {
   for (const s of scores) if (s !== winner && (!loser || s.m < loser.m)) loser = s;
   const humanWin = winner.name === ST.players[0].name;
   logLine(t('log_end', { name: winner.name, pts: winner.m }));
+  const rnd = netRoundWin(scores.map((x, i) => x.m === winner.m ? i : -1).filter(i => i >= 0));
   showOverlay(humanWin ? t('win') : t('lose'),
-    `${t('res_win')}: ${winner.name} ${winner.m}pts\n${t('res_lose')}: ${loser.name} ${loser.m}pts`,
+    `${t('res_win')}: ${winner.name} ${winner.m}pts\n${t('res_lose')}: ${loser.name} ${loser.m}pts${rnd}`,
     scores.map(s => `${s.name}: ${s.m}pts`).join('\n'), humanWin);
 }
 

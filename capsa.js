@@ -230,8 +230,9 @@ function capEnd(wi) {
   logLine(t('cap_log_end', { name: w.name }));
   const rest = ST.players.filter((p, i) => i !== wi).slice().sort((a, b) => b.hand.length - a.hand.length);
   const loser = rest[0];
+  const rnd = netRoundWin([wi]);
   showOverlay(wi === 0 ? t('win') : t('lose'),
-    `${t('res_win')}: ${w.name}\n${t('res_lose')}: ${loser.name} (${loser.hand.length} ${t('cap_left')})`,
+    `${t('res_win')}: ${w.name}\n${t('res_lose')}: ${loser.name} (${loser.hand.length} ${t('cap_left')})${rnd}`,
     ST.players.map(p => `${p.name}: ${p.hand.length} ${t('cap_left')}`).join('\n'), wi === 0);
 }
 
