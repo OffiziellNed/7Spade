@@ -151,7 +151,7 @@ const dur = ms => S.anim ? ms / mult() : 0;
 
 // ======================= ASET =======================
 const IMG = {};
-for (const [k, f] of Object.entries({ menu: 'menu.jpg', deal: 'deal.jpg', dealDomino: 'deal_domino.jpg', logo: 'logo.png', win: 'win.png', lose: 'lose.png' })) {
+for (const [k, f] of Object.entries({ menu: 'menu.jpg', deal: 'deal.jpg', dealDomino: 'deal_domino.jpg', dealLudo: 'deal_ludo.jpg', logo: 'logo.png', win: 'win.png', lose: 'lose.png' })) {
   const im = new Image(); im.src = 'assets/img/' + f; IMG[k] = im;
 }
 const SND = {};
@@ -1107,7 +1107,9 @@ function dealFinish() {
 // layar loading: cukup gambar latar + lingkaran muter besar di kanan bawah
 function drawDeal() {
   const domino = ST.mode === 'domino';
-  drawCoverImage(domino && imgReady(IMG.dealDomino) ? IMG.dealDomino : IMG.deal, domino ? 0.45 : 1 / 3);
+  const ludo = ST.mode === 'ludo';                     // Ludo punya gambar loading sendiri
+  if (ludo && imgReady(IMG.dealLudo)) drawCoverImage(IMG.dealLudo, 0.47);
+  else drawCoverImage(domino && imgReady(IMG.dealDomino) ? IMG.dealDomino : IMG.deal, domino ? 0.45 : 1 / 3);
   screenTransform();
   const el = (now() - ST.dealT0) / 1000, r = COMPACT ? 22 : 30, lw = COMPACT ? 6 : 8;
   const cx = VW - 26 - r - SAFE.r, cy = VH - 26 - r - SAFE.b;
