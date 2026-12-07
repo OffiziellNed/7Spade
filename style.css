@@ -169,3 +169,6 @@ body.compact .onstand{padding:4px 10px;margin-bottom:5px}body.compact .onstand b
 #scoreSide .ssrow.lead b{color:var(--green)}
 #scoreSide.narrow{gap:5px}#scoreSide.narrow .sshead{font-size:11px;padding:2px 3px;border-width:2px}
 #scoreSide.narrow .ssrow{padding:3px 4px 2px;border-width:2px;border-radius:10px}#scoreSide.narrow .ssrow span{font-size:11px}#scoreSide.narrow .ssrow b{font-size:28px}
+
+#online input.locked{background:#d8d3e8;color:#4a4560}
+.onlock{font-style:normal;color:var(--yel);font-size:12px}

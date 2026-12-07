@@ -960,6 +960,7 @@ function menuPlayers(mode) {
 function menuOptions(sel = 0) {
   setMenu('options', [
     { lab: () => t('lang_now', { lang: LANG_NAMES[S.lang] }), act: menuLanguage, style: 'main' },
+    { lab: () => netSavedName() ? t('on_uname', { n: netSavedName() }) : t('on_uname_none'), act: () => netShow('uname'), style: 'main' },
     { lab: () => t('back'), act: () => menuMain(2), style: 'back' },
   ], sel);
 }

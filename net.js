@@ -28,7 +28,7 @@ Object.assign(TXT.en, {
   on_pub_hint: 'Anyone can see & join this room from the Global list', on_code_priv: 'Private Room code (5 letters & numbers)',
   on_g_empty: 'No global rooms yet. Make one: Create Room → Global', on_g_join: 'JOIN', on_g_full: 'FULL', on_g_play: 'PLAYING',
   on_g_by: 'by', on_back: 'BACK', on_g_look: 'Looking for rooms…', on_pub_badge: 'GLOBAL',
-  on_rounds: 'Rounds', on_rnd: '{n} rounds', on_rnd_of: 'ROUND {r}/{t}', on_rnd_done: 'Round {r}/{t} done', on_next: 'ROUND {r} ▶',
+  on_uname: 'Username: {n}', on_uname_none: 'Username: (not set)', on_t_uname: 'USERNAME', on_uname_hint: 'Used offline & online. Online rooms use this name.', on_save: 'SAVE', on_uname_lock: 'set in Options', on_rounds: 'Rounds', on_rnd: '{n} rounds', on_rnd_of: 'ROUND {r}/{t}', on_rnd_done: 'Round {r}/{t} done', on_next: 'ROUND {r} ▶',
   on_champ: '🏆 CHAMPION: {name}', on_again: 'PLAY AGAIN', on_final: '🏆 {name} ({w}x)', on_round_n: 'Round {r}: {name}', on_wins: 'wins', on_rnd_line: 'Round {r}/{t} • {name} wins',
 });
 Object.assign(TXT.id, {
@@ -46,7 +46,7 @@ Object.assign(TXT.id, {
   on_pub_hint: 'Semua orang bisa melihat & gabung room ini dari daftar Global', on_code_priv: 'Kode Private Room (5 huruf & angka)',
   on_g_empty: 'Belum ada room global. Buat sendiri: Create Room → Global', on_g_join: 'GABUNG', on_g_full: 'PENUH', on_g_play: 'SEDANG MAIN',
   on_g_by: 'oleh', on_back: 'KEMBALI', on_g_look: 'Mencari room…', on_pub_badge: 'GLOBAL',
-  on_rounds: 'Jumlah ronde', on_rnd: '{n} ronde', on_rnd_of: 'RONDE {r}/{t}', on_rnd_done: 'Ronde {r}/{t} selesai', on_next: 'RONDE {r} ▶',
+  on_uname: 'Username: {n}', on_uname_none: 'Username: (belum diisi)', on_t_uname: 'USERNAME', on_uname_hint: 'Dipakai saat main offline & online. Room online memakai nama ini.', on_save: 'SIMPAN', on_uname_lock: 'diatur di Pengaturan', on_rounds: 'Jumlah ronde', on_rnd: '{n} ronde', on_rnd_of: 'RONDE {r}/{t}', on_rnd_done: 'Ronde {r}/{t} selesai', on_next: 'RONDE {r} ▶',
   on_champ: '🏆 JUARA: {name}', on_again: 'MAIN LAGI', on_final: '🏆 {name} ({w}x)', on_round_n: 'Ronde {r}: {name}', on_wins: 'menang', on_rnd_line: 'Ronde {r}/{t} • {name} menang',
 });
 const NET_GAMES = { seven: 'g_seven', domino: 'g_domino', capsa: 'g_capsa', warzone: 'g_warzone' };
@@ -69,7 +69,7 @@ function netShuffled(arr) {
 }
 // pemain dibuat urut kursi global -> putar supaya kamu di posisi 0, dan pakai username
 function netSeatPlayers() {
-  if (!(NET.on && NET.start)) return;
+  if (!(NET.on && NET.start)) { const nm = netSavedName(); if (nm && ST.players[0]) ST.players[0].name = nm; return; }
   const n = ST.players.length, g = ST.players;
   ST.players = Array.from({ length: n }, (_, l) => {
     const s = NET.seats[netG(l)], p = g[netG(l)];
@@ -398,6 +398,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 function netModalOpen() { return !netEl.classList.contains('hidden'); }
 function netHide() { if (UI.screen === 'global') globalClose(); netEl.classList.add('hidden'); UI.screen = null; }
 function netSavedName() { try { return localStorage.getItem('sevenScop.name') || ''; } catch (e) { return ''; } }
+const netNameLocked = () => { try { return localStorage.getItem('sevenScop.nameSet') === '1' && !!netSavedName(); } catch (e) { return false; } };
+// kolom username di form online: terkunci kalau sudah diisi di Pengaturan
+const nameField = () => netNameLocked()
+  ? `<div class="onrow"><span>${t('on_name')} <em class="onlock">🔒 ${t('on_uname_lock')}</em></span><input id="onName" maxlength="10" value="${esc(netSavedName())}" readonly class="locked"></div>`
+  : `<div class="onrow"><span>${t('on_name')}</span><input id="onName" maxlength="10" autocomplete="off" placeholder="${t('on_name_ph')}" value="${esc(netSavedName())}"></div>`;
 function netRandCode() {
   const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ', D = '23456789', A = L + D;
   for (;;) { let c = ''; for (let i = 0; i < 5; i++) c += A[Math.floor(Math.random() * A.length)]; if (/[A-Z]/.test(c) && /\d/.test(c)) return c; }
@@ -411,7 +416,7 @@ function netShow(screen, msg) {
     const create = screen === 'create';
     netBox.innerHTML = `
       <h2>${t(create ? 'on_t_create' : 'on_t_join')}</h2>
-      <div class="onrow"><span>${t('on_name')}</span><input id="onName" maxlength="10" autocomplete="off" placeholder="${t('on_name_ph')}" value="${esc(netSavedName())}"></div>
+      ${nameField()}
       ${create ? `
       <div class="onrow"><span>${t('on_game')}</span><div class="onpick" id="onGame">${Object.keys(NET_GAMES).map(g => `<button class="tb ${g === UI.game ? 'yel' : 'off'}" data-g="${g}">${esc(t(NET_GAMES[g]))}</button>`).join('')}</div></div>
       <div class="onrow"><span>${t('on_players')}</span><div class="onpick" id="onN">${[2, 3, 4].map(k => `<button class="tb ${k === UI.n ? 'yel' : 'off'}" data-n="${k}">${k}</button>`).join('')}</div></div>
@@ -445,6 +450,24 @@ function netShow(screen, msg) {
   } else if (screen === 'global') {
     netRenderGlobal(true);
     globalOpen().then(ok => { if (ok) setTimeout(() => netRenderGlobal(), 1200); if (!ok && UI.screen === 'global') { const e = netBox.querySelector('#onErr'); if (e) e.textContent = t('e_net'); } });
+  } else if (screen === 'uname') {
+    netBox.innerHTML = `
+      <h2>${t('on_t_uname')}</h2>
+      <div class="onrow"><input id="onName" maxlength="10" autocomplete="off" placeholder="${t('on_name_ph')}" value="${esc(netSavedName())}"></div>
+      <div class="onrow onhint">${t('on_uname_hint')}</div>
+      <div class="onerr" id="onErr"></div>
+      <div class="onbtns"><button class="tb pink" id="onCancel">${t('on_cancel')}</button><button class="tb green" id="onGo">${t('on_save')}</button></div>`;
+    const inp = netBox.querySelector('#onName');
+    const save = () => {
+      const v = inp.value.trim().slice(0, 10);
+      if (!v) { netBox.querySelector('#onErr').textContent = t('e_name'); return; }
+      try { localStorage.setItem('sevenScop.name', v); localStorage.setItem('sevenScop.nameSet', '1'); } catch (e) { }
+      netHide(); if (ST.menuHeader === 'options') menuOptions(1);
+    };
+    netBox.querySelector('#onCancel').onclick = netHide;
+    netBox.querySelector('#onGo').onclick = save;
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') save(); e.stopPropagation(); });
+    setTimeout(() => inp.focus(), 50);
   } else if (screen === 'msg') {
     netBox.innerHTML = `<h2>${t('h_online').toUpperCase()}</h2><p class="onmsg">${esc(msg)}</p><div class="onbtns"><button class="tb yel" id="onOk">${t('ok')}</button></div>`;
     netBox.querySelector('#onOk').onclick = netHide;
@@ -472,7 +495,7 @@ function netRenderGlobal(first) {
   if (first || !netBox.querySelector('#gWrap')) {
     netBox.innerHTML = `
       <h2>🌐 ${t('on_t_global')}</h2>
-      <div class="onrow"><span>${t('on_name')}</span><input id="onName" maxlength="10" autocomplete="off" placeholder="${t('on_name_ph')}" value="${esc(netSavedName())}"></div>
+      ${nameField()}
       <div id="gWrap"></div>
       <div class="onerr" id="onErr"></div>
       <div class="onbtns"><button class="tb pink" id="onCancel">${t('on_back')}</button></div>`;
