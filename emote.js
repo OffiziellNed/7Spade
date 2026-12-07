@@ -39,7 +39,9 @@ function emoPlace() {
   if (!show) { emoBar.classList.add('hidden'); return; }
   const [x, y] = toCss(HAND_BOX[0] + 16, HAND_BOX[3] - 14), sz = Math.max(34, 54 * view.s);
   Object.assign(emoBtn.style, { left: x + 'px', top: (y - sz) + 'px', width: sz + 'px', height: sz + 'px', fontSize: (sz * 0.55) + 'px' });
-  Object.assign(emoBar.style, { left: x + 'px', top: 'auto', bottom: (innerHeight - y + sz + 8) + 'px', right: 'auto' });
+  // pilihan emoticon: kolom tegak di KIRI panel "Kartu Kamu", rata bawah dengan tombolnya
+  const [px] = toCss(HAND_BOX[0], 0);
+  Object.assign(emoBar.style, { left: 'auto', right: (innerWidth - px + 10) + 'px', top: 'auto', bottom: (innerHeight - y) + 'px' });
 }
 
 function emoSend(k) {
