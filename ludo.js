@@ -122,6 +122,41 @@ function ludTok(step = 0, land = false) {
   n.buffer = buf; n.connect(bp); bp.connect(ng); ng.connect(out); n.start(t0);
 }
 
+// suara lempar dadu, pas dengan animasinya: wuss (melambung) -> TAK (jatuh) -> tak (pantul) -> krek-krek (menggelinding)
+function ludNoise(ac, sec) {
+  const b = ac.createBuffer(1, Math.max(1, Math.floor(ac.sampleRate * sec)), ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const n = ac.createBufferSource(); n.buffer = b; return n;
+}
+function ludClack(ac, out, t, vol, pitch) {
+  // benturan dadu plastik/kayu ke papan: klik terang + "dung" pendek
+  const n = ludNoise(ac, 0.05), bp = ac.createBiquadFilter(), g = ac.createGain();
+  bp.type = 'bandpass'; bp.frequency.value = 2400 * pitch; bp.Q.value = 2.5;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  n.connect(bp); bp.connect(g); g.connect(out); n.start(t);
+  const o = ac.createOscillator(), og = ac.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(220 * pitch, t); o.frequency.exponentialRampToValueAtTime(110 * pitch, t + 0.08);
+  og.gain.setValueAtTime(vol * 0.9, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+  o.connect(og); og.connect(out); o.start(t); o.stop(t + 0.12);
+}
+function ludDiceSfx(ms) {
+  const ac = ludAudio(); if (!ac || ms <= 0) return;
+  const t0 = ac.currentTime + 0.01, T = ms / 1000, out = ac.createGain(); out.gain.value = 0.6; out.connect(ac.destination);
+  // 1) kocokan singkat di tangan lalu "wuss" naik-turun selama melambung
+  for (let i = 0; i < 3; i++) ludClack(ac, out, t0 + i * 0.035, 0.18, 1.5 + i * 0.1);
+  const w = ludNoise(ac, T * 0.5), wf = ac.createBiquadFilter(), wg = ac.createGain(), up = t0 + T * 0.25, dn = t0 + T * 0.5;
+  wf.type = 'bandpass'; wf.Q.value = 0.9;
+  wf.frequency.setValueAtTime(500, t0); wf.frequency.exponentialRampToValueAtTime(1800, up); wf.frequency.exponentialRampToValueAtTime(600, dn);
+  wg.gain.setValueAtTime(0.0001, t0); wg.gain.exponentialRampToValueAtTime(0.22, up); wg.gain.exponentialRampToValueAtTime(0.0001, dn);
+  w.connect(wf); wf.connect(wg); wg.connect(out); w.start(t0); w.stop(dn + 0.02);
+  // 2) jatuh: TAK keras, 3) pantulan: tak lebih kecil
+  ludClack(ac, out, t0 + T * 0.5, 0.9, 1);
+  ludClack(ac, out, t0 + T * 0.72, 0.5, 1.1);
+  // 4) menggelinding: klik-klik kecil makin jarang & makin pelan
+  let tt = t0 + T * 0.72 + 0.05, gap = 0.035, v = 0.32;
+  while (tt < t0 + T * 1.0 && v > 0.03) { ludClack(ac, out, tt, v, 1.25 + Math.random() * 0.3); tt += gap; gap *= 1.35; v *= 0.72; }
+}
+
 // ======================= ALUR GAME =======================
 function ludoStart(n) {
   GEN++; tweens = []; stopSound();
@@ -181,6 +216,7 @@ function ludRoll(pi, v) {
   ST.busy = true; LUD.phase = 'anim'; LUD.seq++;
   const g = GEN, p = ST.players[pi];
   LUD.roll = { t0: now(), v, ms: dur(1250), dir: Math.random() < 0.5 ? -1 : 1, hit: 0 };
+  ludDiceSfx(LUD.roll.ms);
   later(LUD.roll.ms + 40, () => {
     if (g !== GEN) return;
     LUD.roll = null; LUD.die = v; LUD.popT = now();
