@@ -108,6 +108,14 @@ function ludoStart(n) {
   // ukuran kotak: papan (plus garis tepi 10px & bayangan) pas setinggi area
   const span = LUD.k === 4 ? 15 : 17.2, bw = LUD_BOARD[2] - LUD_BOARD[0] - 36, bh = LUD_BOARD[3] - LUD_BOARD[1] - 36;
   LUD.c = Math.min(bw, bh) / span;
+  // papan 2-4 pemain: panel PEMAIN & GILIRAN menempel di kiri-kanan papan. 5-6 pemain: posisi biasa.
+  const PW = 226, GAP = 16;
+  if (LUD.k === 4) {
+    const half = 7.5 * LUD.c + 10;
+    LUD_LEFT[2] = LUD_C[0] - half - GAP; LUD_LEFT[0] = LUD_LEFT[2] - PW;
+    LUD_RIGHT[0] = LUD_C[0] + half + GAP + 6; LUD_RIGHT[2] = LUD_RIGHT[0] + PW;
+  } else { LUD_LEFT[0] = 20; LUD_LEFT[2] = 20 + PW; LUD_RIGHT[0] = 1114; LUD_RIGHT[2] = 1340; }
+  LUD_DICE[0] = (LUD_RIGHT[0] + LUD_RIGHT[2]) / 2;
   Object.assign(LUD, { tok: ST.players.map(() => [-1, -1, -1, -1]), die: 6, phase: 'roll', sixes: 0, roll: null, hop: null, opts: [], seq: 0, last: null, winner: -1, popT: now() });
   ST.active = true; ST.busy = false; ST.last = null; ST.hand = [];
   ST.current = netStarter(n);
@@ -143,7 +151,7 @@ function ludRoll(pi, v) {
   netOut(pi, 'roll', { v });
   ST.busy = true; LUD.phase = 'anim'; LUD.seq++;
   const g = GEN, p = ST.players[pi];
-  LUD.roll = { t0: now(), v, ms: dur(720) };
+  LUD.roll = { t0: now(), v, ms: dur(1250), dir: Math.random() < 0.5 ? -1 : 1, hit: 0 };
   later(LUD.roll.ms + 40, () => {
     if (g !== GEN) return;
     LUD.roll = null; LUD.die = v; LUD.popT = now();
@@ -518,18 +526,42 @@ function ludDrawRight() {
   }
   // dadu
   const [dx, dy] = LUD_DICE, s = LUD_DICE_S, ro = LUD.roll;
-  let v = LUD.die, ang = 0, sc = 1, oy = 0;
+  let v = LUD.die, ang = 0, sc = 1, oy = 0, ox = 0, sx = 1, sy = 1, lift = 0;
   if (ro) {
-    const k = clamp((now() - ro.t0) / Math.max(1, ro.ms), 0, 1);
-    v = k > 0.85 ? ro.v : 1 + Math.floor((now() / 70) % 6);
-    ang = (1 - k) * 6 * Math.sin(k * 9); oy = -Math.abs(Math.sin(k * Math.PI * 3)) * 40 * (1 - k); sc = 1 + 0.1 * Math.sin(k * Math.PI);
+    // lempar dadu: melambung tinggi sambil berputar -> jatuh & memantul -> menggelinding lalu berhenti
+    const k = clamp((now() - ro.t0) / Math.max(1, ro.ms), 0, 1), dir = ro.dir, H = 250;
+    const bump = q => 4 * q * (1 - q);
+    if (k < 0.5) {                                   // melambung
+      const q = k / 0.5;
+      oy = -H * bump(q); lift = bump(q); sc = 1 + 0.32 * bump(q); ox = dir * Math.sin(Math.PI * q) * 22;
+      ang = dir * q * Math.PI * 4;
+      if (q < 0.12) { const w = 1 - q / 0.12; sx = 1 + 0.12 * w; sy = 1 - 0.14 * w; }   // ancang-ancang
+    } else if (k < 0.72) {                           // pantulan pertama
+      const q = (k - 0.5) / 0.22;
+      if (!ro.hit) { ro.hit = 1; burst(dx, dy + s / 2, 6, 'smoke'); }
+      oy = -58 * bump(q); lift = bump(q) * 0.25; ang = dir * (Math.PI * 4 + q * Math.PI * 1.2);
+      if (q < 0.2) { const w = 1 - q / 0.2; sx = 1 + 0.2 * w; sy = 1 - 0.22 * w; }        // gepeng waktu menghantam
+    } else {                                          // menggelinding pelan lalu berhenti
+      const q = (k - 0.72) / 0.28, e = 1 - Math.pow(1 - q, 3);
+      if (ro.hit < 2) { ro.hit = 2; burst(dx, dy + s / 2, 4, 'smoke'); }
+      oy = -14 * bump(Math.min(1, q * 1.6)) * (1 - q); ang = dir * (Math.PI * 5.2 + e * Math.PI * 0.8);
+      ox = dir * Math.sin(q * Math.PI) * 6 * (1 - q);
+      if (q < 0.15) { const w = 1 - q / 0.15; sx = 1 + 0.1 * w; sy = 1 - 0.1 * w; }
+    }
+    v = k > 0.74 ? ro.v : 1 + Math.floor((now() / 65) % 6);
   } else if (S.anim) {
     const q = Math.min(1, (now() - LUD.popT) / 420); sc = 1 + 0.18 * Math.sin(q * Math.PI * 2) * (1 - q);
   }
   const myRoll = ST.active && LUD.phase === 'roll' && ST.current === 0 && !ST.busy && ludCtl(0) === 'me';
   if (myRoll && S.anim) { oy += Math.sin(now() / 180) * 5; }
   if (myRoll) { ctx.beginPath(); ctx.arc(dx, dy + oy, s * 0.82, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,217,61,0.22)'; ctx.fill(); }
-  ludDice(dx, dy + oy, s * sc, v, ang, myRoll ? '#fff3c4' : '#fffaf0');
+  if (ro) {                                          // bayangan di lantai: mengecil saat dadu tinggi
+    ctx.beginPath(); ctx.ellipse(dx + ox * 0.5, dy + s / 2 + 10, s * 0.55 * (1 - 0.55 * lift), s * 0.13 * (1 - 0.55 * lift), 0, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(20,10,40,${0.35 - 0.2 * lift})`; ctx.fill();
+  }
+  ctx.save(); ctx.translate(dx + ox, dy + oy + s / 2); ctx.scale(sx, sy); ctx.translate(0, -s / 2);
+  ludDice(0, 0, s * sc, v, ang, myRoll ? '#fff3c4' : '#fffaf0');
+  ctx.restore();
   // tombol KOCOK
   const by = dy + s / 2 + 70;
   if (myRoll) {

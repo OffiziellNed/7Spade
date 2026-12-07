@@ -37,10 +37,11 @@ function emoPlace() {
   const show = ST.scene === 'game' && ST.players.length > 0;
   emoBtn.classList.toggle('hidden', !show);
   if (!show) { emoBar.classList.add('hidden'); return; }
-  const [x, y] = toCss(HAND_BOX[0] + 16, HAND_BOX[3] - 14), sz = Math.max(34, 54 * view.s);
+  const bx = ST.mode === 'ludo' ? LUD_LEFT[0] : HAND_BOX[0];               // Ludo: panel PEMAIN bisa bergeser
+  const [x, y] = toCss(bx + 16, HAND_BOX[3] - 14), sz = Math.max(34, 54 * view.s);
   Object.assign(emoBtn.style, { left: x + 'px', top: (y - sz) + 'px', width: sz + 'px', height: sz + 'px', fontSize: (sz * 0.55) + 'px' });
   // pilihan emoticon: kolom tegak di KIRI panel "Kartu Kamu", rata bawah dengan tombolnya
-  const [px] = toCss(HAND_BOX[0], 0);
+  const [px] = toCss(bx, 0);
   Object.assign(emoBar.style, { left: 'auto', right: (innerWidth - px + 10) + 'px', top: 'auto', bottom: (innerHeight - y) + 'px' });
 }
 
