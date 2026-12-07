@@ -1108,7 +1108,7 @@ function dealFinish() {
 function drawDeal() {
   const domino = ST.mode === 'domino';
   const ludo = ST.mode === 'ludo';                     // Ludo punya gambar loading sendiri
-  if (ludo && imgReady(IMG.dealLudo)) drawCoverImage(IMG.dealLudo, 0.47);
+  if (ludo && imgReady(IMG.dealLudo)) drawCoverImage(IMG.dealLudo, 0);          // rata atas: topi tidak terpotong
   else drawCoverImage(domino && imgReady(IMG.dealDomino) ? IMG.dealDomino : IMG.deal, domino ? 0.45 : 1 / 3);
   screenTransform();
   const el = (now() - ST.dealT0) / 1000, r = COMPACT ? 22 : 30, lw = COMPACT ? 6 : 8;
