@@ -251,7 +251,7 @@ function netHostStart() {
   if (!NET.isHost) return;
   const humans = NET.members.slice(0, NET.n);
   const seats = humans.map(m => ({ id: m.id, name: m.name, bot: false, host: !!m.host }));
-  for (let i = seats.length; i < NET.n; i++) seats.push({ id: 'bot' + i, name: `${t('bot')}-${i + 1}`, bot: true });
+  for (let i = seats.length, h = seats.length; i < NET.n; i++) seats.push({ id: 'bot' + i, name: `${t('bot')} ${i - h + 1}`, bot: true });
   let deck;
   if (NET.game === 'domino') { deck = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) deck.push({ a: b, b: a }); }
   else { deck = []; for (const s of SUITS) for (const r of RANKS) deck.push({ s, r }); }

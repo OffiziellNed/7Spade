@@ -401,7 +401,7 @@ function startGame(n) {
   let deck = []; for (const s of SUITS) for (const r of RANKS) deck.push({ s, r });
   deck = netShuffled(deck);
   ST.players = [];
-  for (let i = 0; i < n; i++) ST.players.push({ name: `P${i + 1}-` + (i === 0 ? t('you') : 'PC'), hand: [], dead: [], human: i === 0 });
+  for (let i = 0; i < n; i++) ST.players.push({ name: i === 0 ? `P1-${t('you')}` : `PC ${i}`, hand: [], dead: [], human: i === 0 });
   deck.forEach((c, i) => ST.players[i % n].hand.push(c));
   netSeatPlayers();
   ST.board = {}; for (const s of SUITS) ST.board[s] = { has7: false, low: 7, high: 7, lowClosed: false, highClosed: false, placed: new Set() };

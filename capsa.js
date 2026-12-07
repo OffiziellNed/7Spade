@@ -124,7 +124,7 @@ function capStart(n, war = false) {
   let deck = []; for (const s of SUITS) for (const r of RANKS) deck.push({ s, r });
   deck = netShuffled(deck);
   ST.players = [];
-  for (let i = 0; i < n; i++) ST.players.push({ name: `P${i + 1}-` + (i === 0 ? t('you') : 'PC'), hand: deck.slice(i * 13, i * 13 + 13), dead: [], human: i === 0 });
+  for (let i = 0; i < n; i++) ST.players.push({ name: i === 0 ? `P1-${t('you')}` : `PC ${i}`, hand: deck.slice(i * 13, i * 13 + 13), dead: [], human: i === 0 });
   netSeatPlayers();
   // kartu terkecil yang dibagikan (3♦ kalau 4 pemain) -> pemegangnya jalan duluan
   let starter = null, who = 0;

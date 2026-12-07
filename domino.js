@@ -146,7 +146,7 @@ function domStart(n) {
   let set = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) set.push({ a: b, b: a });   // a >= b
   set = netShuffled(set);
   ST.players = [];
-  for (let i = 0; i < n; i++) ST.players.push({ name: `P${i + 1}-` + (i === 0 ? t('you') : 'PC'), hand: set.slice(i * 7, i * 7 + 7), dead: [], human: i === 0 });
+  for (let i = 0; i < n; i++) ST.players.push({ name: i === 0 ? `P1-${t('you')}` : `PC ${i}`, hand: set.slice(i * 7, i * 7 + 7), dead: [], human: i === 0 });
   netSeatPlayers();
   // siapa mulai: balak 6, atau balak tertinggi, atau batu terbesar
   let who = 0, start = null, best = -1;
