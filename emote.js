@@ -10,6 +10,8 @@ const EMOS = [
   { k: 'senyum', ch: '😊' },   // senyum: naik turun pelan + hati
   { k: 'keren', ch: '😎' },    // kacamata: jatuh dari atas + kilau
   { k: 'marah', ch: '😡' },    // marah: gemetar + asap
+  { k: 'datar', ch: '😐' },    // poker face: diam lurus, mata melirik kiri-kanan, titik-titik "..."
+  { k: 'fy', ch: '🖕' },       // fuck you: disodok maju-mundur + garis kejut
 ];
 const EMO_MS = 2400, EMO_COOLDOWN = 1200;
 const EMO_FONT = px => `${px}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -91,6 +93,8 @@ function drawEmotes() {
     else if (e.k === 'senyum') { dy += Math.sin(el * 4) * 5; sc *= 1 + 0.05 * Math.sin(el * 4); }
     else if (e.k === 'keren') { const d = clamp(el / 0.45, 0, 1); dy += -90 * base * (1 - easeOutBack(d, 1.6)); rot = (1 - d) * -0.8; }
     else if (e.k === 'marah') { dx = (Math.random() - 0.5) * 7 * base * (k < 0.8 ? 1 : 0); sc *= 1 + 0.07 * Math.sin(el * 18); }
+    else if (e.k === 'datar') { dy = 0; const st = Math.floor(el * 1.6) % 2; dx = (el > 0.35 ? (st ? 5 : -5) : 0) * base; }        // geser patah-patah, tanpa ekspresi
+    else if (e.k === 'fy') { const j = Math.max(0, Math.sin(el * 11)); sc *= 1 + 0.22 * j; dy += -8 * j * base; rot = -0.12 + Math.sin(el * 22) * 0.04; }
     x += dx; y += dy;
     ctx.save(); ctx.globalAlpha = clamp(alpha, 0, 1);
     // gelembung toon
@@ -120,6 +124,19 @@ function drawEmotes() {
     if (e.k === 'marah') for (let i = 0; i < 2; i++) {
       const p = ((el * 1.4 + i * 0.5) % 1), px = x + (i ? 1 : -1) * (R * 0.8 + p * 18), py = y - R * 0.7 - p * 26, r = 6 + p * 9;
       ctx.save(); ctx.globalAlpha *= 1 - p; ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fillStyle = '#e8e8e8'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore();
+    }
+    if (e.k === 'datar' && el > 0.3) {                                    // titik-titik muncul satu per satu
+      const nd = 1 + Math.floor((el - 0.3) * 3) % 3;
+      for (let i = 0; i < nd; i++) { ctx.beginPath(); ctx.arc(x - 16 + i * 16, y - R - 14, 5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); }
+    }
+    if (e.k === 'fy') {                                                   // garis kejut setiap kali disodok
+      const j = Math.max(0, Math.sin(el * 11));
+      if (j > 0.35) {
+        ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+        for (const a of [-2.3, -1.57, -0.85]) { const r1 = R * 1.08, r2 = R * (1.08 + 0.35 * j); ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); ctx.lineTo(x + Math.cos(a) * r2, y + Math.sin(a) * r2); ctx.stroke(); }
+        ctx.restore();
+      }
+      if (el > 0.25) text(Math.floor(el * 4) % 2 ? 'WEEK!' : 'WEK!', x, y - R - 16, 14, RED, { stroke: 2 });
     }
     // emoticon
     ctx.translate(x, y); ctx.rotate(rot);
