@@ -93,6 +93,35 @@ function ludSpot(p, s, k) {
   return [LUD_C[0] + Math.cos(th) * r + px * o, LUD_C[1] + Math.sin(th) * r + py * o];
 }
 
+// ======================= SUARA LANGKAH BIDAK =======================
+// dibuat langsung di browser (Web Audio), tanpa file: bunyi "tok" kayu tiap lompatan, nadanya naik tiap langkah
+let LUD_AC = null;
+function ludAudio() {
+  if (!S.sound) return null;
+  try {
+    if (!LUD_AC) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; LUD_AC = new A(); }
+    if (LUD_AC.state === 'suspended') LUD_AC.resume();
+    return LUD_AC;
+  } catch (e) { return null; }
+}
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { if (ST.mode === 'ludo') ludAudio(); }, { passive: true }));
+function ludTok(step = 0, land = false) {
+  const ac = ludAudio(); if (!ac) return;
+  const t0 = ac.currentTime, f = (land ? 330 : 520) * Math.pow(2, Math.min(step, 8) * 1.5 / 12);
+  const out = ac.createGain(); out.gain.value = land ? 0.5 : 0.35; out.connect(ac.destination);
+  // badan bunyi: nada segitiga yang cepat turun
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(f * 1.6, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + 0.03);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(1, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + (land ? 0.16 : 0.09));
+  o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + 0.2);
+  // klik kecil di awal (seperti bidak kayu menyentuh papan)
+  const n = ac.createBufferSource(), buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.02), ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+  const bp = ac.createBiquadFilter(), ng = ac.createGain();
+  bp.type = 'bandpass'; bp.frequency.value = land ? 1800 : 2600; bp.Q.value = 1.2; ng.gain.value = land ? 0.5 : 0.3;
+  n.buffer = buf; n.connect(bp); bp.connect(ng); ng.connect(out); n.start(t0);
+}
+
 // ======================= ALUR GAME =======================
 function ludoStart(n) {
   GEN++; tweens = []; stopSound();
@@ -210,7 +239,9 @@ function ludMove(pi, k) {
     LUD.hop = { p: pi, k, a: ludSpot(pi, s0, k), b: ludSpot(pi, s1, k), t: 0 };
     LUD.tok[pi][k] = s1;
     if (!stepMs) { step(); return; }
-    tween(150, x => { if (LUD.hop) LUD.hop.t = x; }, step);
+    const n = i;
+    // bunyi "tok" saat bidak mendarat di tiap kotak; kotak terakhir bunyinya lebih mantap
+    tween(150, x => { if (LUD.hop) LUD.hop.t = x; }, () => { if (g === GEN) ludTok(n - 1, n === path.length); step(); });
   };
   if (from < 0) { const [ox, oy] = ludSpot(pi, 0, k); comic(ox, oy - 46, t('lud_out'), YEL, 18); }
   step();
