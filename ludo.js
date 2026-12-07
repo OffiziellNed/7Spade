@@ -533,22 +533,25 @@ function ludDrawRight() {
     const bump = q => 4 * q * (1 - q);
     if (k < 0.5) {                                   // melambung
       const q = k / 0.5;
-      oy = -H * bump(q); lift = bump(q); sc = 1 + 0.32 * bump(q); ox = dir * Math.sin(Math.PI * q) * 22;
-      ang = dir * q * Math.PI * 4;
+      oy = -H * bump(q); lift = bump(q); ox = dir * Math.sin(Math.PI * q) * 22;
+      sc = 1 + 0.62 * bump(q) + 0.16 * Math.sin(q * Math.PI * 7);           // membesar-mengecil sambil terbang
+      ang = dir * q * Math.PI * 9;                                            // 4,5 putaran
       if (q < 0.12) { const w = 1 - q / 0.12; sx = 1 + 0.12 * w; sy = 1 - 0.14 * w; }   // ancang-ancang
     } else if (k < 0.72) {                           // pantulan pertama
       const q = (k - 0.5) / 0.22;
       if (!ro.hit) { ro.hit = 1; burst(dx, dy + s / 2, 6, 'smoke'); }
-      oy = -58 * bump(q); lift = bump(q) * 0.25; ang = dir * (Math.PI * 4 + q * Math.PI * 1.2);
+      oy = -58 * bump(q); lift = bump(q) * 0.25; ang = dir * (Math.PI * 9 + q * Math.PI * 2);
+      sc = 1 + 0.22 * bump(q) + 0.08 * Math.sin(q * Math.PI * 4);
       if (q < 0.2) { const w = 1 - q / 0.2; sx = 1 + 0.2 * w; sy = 1 - 0.22 * w; }        // gepeng waktu menghantam
     } else {                                          // menggelinding pelan lalu berhenti
       const q = (k - 0.72) / 0.28, e = 1 - Math.pow(1 - q, 3);
       if (ro.hit < 2) { ro.hit = 2; burst(dx, dy + s / 2, 4, 'smoke'); }
-      oy = -14 * bump(Math.min(1, q * 1.6)) * (1 - q); ang = dir * (Math.PI * 5.2 + e * Math.PI * 0.8);
+      oy = -14 * bump(Math.min(1, q * 1.6)) * (1 - q); ang = dir * (Math.PI * 11 + e * Math.PI * 1);
+      sc = 1 + 0.1 * Math.sin(q * Math.PI * 3) * (1 - q);
       ox = dir * Math.sin(q * Math.PI) * 6 * (1 - q);
       if (q < 0.15) { const w = 1 - q / 0.15; sx = 1 + 0.1 * w; sy = 1 - 0.1 * w; }
     }
-    v = k > 0.74 ? ro.v : 1 + Math.floor((now() / 65) % 6);
+    v = k > 0.74 ? ro.v : 1 + Math.floor((now() / 45) % 6);
   } else if (S.anim) {
     const q = Math.min(1, (now() - LUD.popT) / 420); sc = 1 + 0.18 * Math.sin(q * Math.PI * 2) * (1 - q);
   }
