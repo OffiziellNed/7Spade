@@ -320,50 +320,64 @@ function ludKey(e) {
 }
 
 // ======================= GAMBAR =======================
-function ludSquare(x, y, ang, s, fill, line = INK, lw = 2.5) {
+// gaya garis papan (bisa diganti): tebal = awal, tipis, lembut (tanpa garis), klasik (grid tipis)
+const LUD_STYLES = {
+  tebal: { cell: 2.5, line: INK, inset: 1.5, rad: 0.14, board: 4, yard: 3.5, yardIn: 3, mid: 2.5, star: 1.6, pawn: 2.6, shadow: 0, bg: '#fffaf0', boardShadow: 1 },
+  tipis: { cell: 1.2, line: '#4a4361', inset: 1.2, rad: 0.12, board: 2.5, yard: 1.8, yardIn: 1.4, mid: 1.2, star: 1, pawn: 1.8, shadow: 0, bg: '#fffaf0', boardShadow: 1 },
+  lembut: { cell: 0, line: INK, inset: 3.2, rad: 0.24, board: 0, yard: 0, yardIn: 0, mid: 0, star: 0.8, pawn: 1.6, shadow: 1, bg: '#efe8f6', boardShadow: 1 },
+  klasik: { cell: 1, line: '#8f88a3', inset: 0, rad: 0, board: 2, yard: 1.2, yardIn: 1, mid: 1, star: 0.8, pawn: 1.6, shadow: 0, bg: '#ffffff', boardShadow: 0 },
+};
+LUD.style = 'lembut';                // gaya terpilih: ubin lembut tanpa garis
+const LS = () => LUD_STYLES[LUD.style] || LUD_STYLES.tebal;
+function ludStroke(lw, col) { if (lw > 0) { ctx.lineWidth = lw; ctx.strokeStyle = col || LS().line; ctx.stroke(); } }
+function ludSquare(x, y, ang, s, fill) {
+  const st = LS();
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-  const h = s / 2 - 1.5;
-  rrPath(-h, -h, h, h, Math.max(3, s * 0.14)); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = line; ctx.stroke();
+  const h = s / 2 - st.inset, r = st.rad * s;
+  if (st.shadow) { rrPath(-h, -h + 2, h, h + 2, r); ctx.fillStyle = 'rgba(40,20,70,0.16)'; ctx.fill(); }
+  if (r > 0) rrPath(-h, -h, h, h, r); else { ctx.beginPath(); ctx.rect(-h, -h, 2 * h, 2 * h); }
+  ctx.fillStyle = fill; ctx.fill(); ludStroke(st.cell);
   ctx.restore();
 }
-function ludStar(x, y, r, fill) { polyPath(starPts(x, y, r, r * 0.45)); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = INK; ctx.stroke(); }
+function ludStar(x, y, r, fill) { polyPath(starPts(x, y, r, r * 0.45)); ctx.fillStyle = fill; ctx.fill(); ludStroke(LS().star, INK); }
 
 function ludDrawBoard() {
-  const c = LUD.c, k = LUD.k, used = new Set(LUD.arms), BG = '#fffaf0';
+  const c = LUD.c, k = LUD.k, used = new Set(LUD.arms), st = LS(), BG = st.bg, Y = st.yard ? 4 : 0;
   // alas papan
   ctx.save();
   if (k === 4) {
     const h = 7.5 * c + 10;
-    rrPath(LUD_C[0] - h + 7, LUD_C[1] - h + 8, LUD_C[0] + h + 7, LUD_C[1] + h + 8, 26); ctx.fillStyle = INK; ctx.fill();
-    rrPath(LUD_C[0] - h, LUD_C[1] - h, LUD_C[0] + h, LUD_C[1] + h, 26); ctx.fillStyle = BG; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+    const br = st.rad ? 26 : 6;
+    if (st.boardShadow) { rrPath(LUD_C[0] - h + 7, LUD_C[1] - h + 8, LUD_C[0] + h + 7, LUD_C[1] + h + 8, br); ctx.fillStyle = st.board ? INK : 'rgba(20,10,40,0.35)'; ctx.fill(); }
+    rrPath(LUD_C[0] - h, LUD_C[1] - h, LUD_C[0] + h, LUD_C[1] + h, br); ctx.fillStyle = BG; ctx.fill(); ludStroke(st.board, INK);
   } else {
     const pts = [];
     for (let a = 0; a < k; a++) for (const col of [-1, 1]) {
       const th = ludTheta(a), d = (ludApo() + 6) * c + 10, ux = Math.cos(th), uy = Math.sin(th);
       pts.push(LUD_C[0] + ux * d - uy * col * (1.5 * c + 10), LUD_C[1] + uy * d + ux * col * (1.5 * c + 10));
     }
-    ctx.save(); ctx.translate(7, 8); polyPath(pts); ctx.fillStyle = INK; ctx.fill(); ctx.restore();
-    polyPath(pts); ctx.fillStyle = BG; ctx.fill(); ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.stroke();
+    if (st.boardShadow) { ctx.save(); ctx.translate(7, 8); polyPath(pts); ctx.fillStyle = st.board ? INK : 'rgba(20,10,40,0.35)'; ctx.fill(); ctx.restore(); }
+    polyPath(pts); ctx.fillStyle = BG; ctx.fill(); ctx.lineJoin = 'round'; ludStroke(st.board, INK);
   }
   ctx.restore();
   // kandang di sela-sela lengan
   for (let a = 0; a < k; a++) {
     const on = used.has(a), col = on ? LUD_COL[a] : '#c9c3d6', [cx, cy] = ludYardCenter(a);
     if (k === 4) {
-      const h = 3 * c - 4;
-      rrPath(cx - h, cy - h, cx + h, cy + h, 20); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke();
+      const h = 3 * c - (st.inset ? 4 : 0), rr = st.rad ? 20 : 0;
+      rrPath(cx - h, cy - h, cx + h, cy + h, rr); ctx.fillStyle = col; ctx.fill(); ludStroke(st.yard);
       const h2 = 2.05 * c;
-      rrPath(cx - h2, cy - h2, cx + h2, cy + h2, 18); ctx.fillStyle = BG; ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
+      rrPath(cx - h2, cy - h2, cx + h2, cy + h2, st.rad ? 18 : 0); ctx.fillStyle = st.shadow ? '#fffaf0' : BG; ctx.fill(); ludStroke(st.yardIn);
     } else {
-      ctx.beginPath(); ctx.arc(cx, cy, 1.62 * c, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx, cy, 1.2 * c, 0, Math.PI * 2); ctx.fillStyle = BG; ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, 1.62 * c, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); ludStroke(st.yard);
+      ctx.beginPath(); ctx.arc(cx, cy, 1.2 * c, 0, Math.PI * 2); ctx.fillStyle = st.shadow ? '#fffaf0' : BG; ctx.fill(); ludStroke(st.yardIn);
     }
     if (on) {
       const p = LUD.arms.indexOf(a);
       for (let j = 0; j < 4; j++) {
         const [sx, sy] = ludYardSpot(p, j);
         ctx.beginPath(); ctx.arc(sx, sy, c * (k === 4 ? 0.5 : 0.36), 0, Math.PI * 2); ctx.fillStyle = col; ctx.globalAlpha = 0.35; ctx.fill(); ctx.globalAlpha = 1;
-        ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke();
+        ludStroke(Math.min(2, st.yardIn || 0));
       }
     }
   }
@@ -377,7 +391,7 @@ function ludDrawBoard() {
     if (j === 3) ludStar(x, y, c * 0.3, '#ffe27a');
     if (j === 8) {                                                 // panah start
       ctx.save(); ctx.translate(x, y); ctx.rotate(th - Math.PI / 2);
-      polyPath([0, -c * 0.26, c * 0.2, c * 0.1, -c * 0.2, c * 0.1]); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = INK; ctx.stroke();
+      polyPath([0, -c * 0.26, c * 0.2, c * 0.1, -c * 0.2, c * 0.1]); ctx.fillStyle = '#fff'; ctx.fill(); ludStroke(st.star, INK);
       ctx.restore();
     }
   }
@@ -391,9 +405,9 @@ function ludDrawBoard() {
   for (let a = 0; a < k; a++) {
     const p1 = V(a - 1), p2 = V(a);
     polyPath([LUD_C[0], LUD_C[1], ...p1, ...p2]); ctx.fillStyle = used.has(a) ? LUD_COL[a] : '#e6e1ee'; ctx.fill();
-    ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.lineJoin = 'round'; if (st.mid) ludStroke(st.mid); else ludStroke(2, BG);
   }
-  ctx.beginPath(); ctx.arc(LUD_C[0], LUD_C[1], c * 0.42, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(LUD_C[0], LUD_C[1], c * 0.42, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ludStroke(st.mid);
   ludStar(LUD_C[0], LUD_C[1], c * 0.3, YEL);
 }
 
@@ -412,7 +426,7 @@ function ludPawn(x, y, r, col, dark, { glow = false, ph = 0 } = {}) {
   ctx.lineTo(x + r * 0.32, y - r * 0.35);
   ctx.quadraticCurveTo(x + r * 0.6, y - r * 0.1, x + r * 0.95, y + r * 0.9);
   ctx.quadraticCurveTo(x, y + r * 1.25, x - r * 0.95, y + r * 0.9);
-  ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = LS().pawn; ctx.strokeStyle = INK; ctx.stroke();
   ctx.beginPath(); ctx.arc(x, y - r * 0.62, r * 0.52, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); ctx.stroke();
   // kilau
   ctx.beginPath(); ctx.arc(x - r * 0.18, y - r * 0.78, r * 0.16, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill();
