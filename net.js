@@ -273,10 +273,32 @@ function netOnStart(p) {
   logLine(t('on_rnd_of', { r: NET.rnd, t: NET.rounds }));
   document.querySelector('#btns [data-act=restart]').style.display = 'none';
   netHide();
-  fadeSwap(() => { ST.mode = p.game; showDeal(p.n); });
+  ST.roundShown = false;
+  if (p.rnd > 1 && ST.scene === 'game') {
+    // ronde berikutnya: langsung lanjut (tanpa layar loading)
+    fadeSwap(() => {
+      GEN++; tweens = []; stopSound();
+      ST.mode = p.game; ST.dealN = p.n; ST.overlay = null; ST.banner = null; ST.scene = 'game';
+      if (p.game === 'capsa') capStart(p.n); else if (p.game === 'warzone') capStart(p.n, true);
+      else if (p.game === 'domino') domStart(p.n); else startGame(p.n);
+    });
+  } else fadeSwap(() => { ST.mode = p.game; showDeal(p.n); });
+}
+// satu game selesai (online): tampilkan YOU WIN! / YOU LOST!, lalu ronde berikutnya otomatis
+function netRoundEnd(win) {
+  ST.active = false; ST.busy = false;
+  showBanner(win ? 'YOU WIN!' : 'YOU LOST!', win ? PLAY_C : DISC_C, 2600);
+  playSound(win ? 'win' : 'lose');
+  const round = NET.round;
+  setTimeout(() => {
+    if (!NET.on || NET.round !== round) return;
+    if (NET.rnd < NET.rounds) { if (NET.isHost) netHostStart(); }      // host memulai ronde berikutnya
+    else netBackToLobby();                                                // pertandingan selesai: ke lobby (JUARA)
+  }, 2900);
 }
 // selesai main: kembali ke lobby (room tetap terbuka)
 function netBackToLobby() {
+  if (!NET.inGame) return;
   NET.inGame = false;
   if (NET.isHost) { NET.ch.track(netHostMeta(false)); netSend('lobby', {}); globalPublish(); }
   fadeSwap(() => { showMenu(true); netShow('lobby'); });

@@ -128,11 +128,11 @@ body.compact .ongame{margin:0 0 6px!important}body.compact #online .onmsg{margin
 #online #onCode::placeholder{letter-spacing:1px}
 
 /* ---------- emoticon chat ---------- */
-#emoBtn{position:fixed;top:70px;right:14px;z-index:8;font-size:24px;line-height:1;padding:6px 9px;border-radius:14px}
-body.compact #emoBtn{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));font-size:22px;padding:5px 8px}
-#emoBar{position:fixed;top:122px;right:14px;z-index:8;display:flex;gap:6px;padding:7px;background:var(--bar);border:3px solid var(--ink);
+#emoBtn{position:fixed;z-index:8;line-height:1;padding:0;border-radius:14px;display:flex;align-items:center;justify-content:center}
+
+#emoBar{position:fixed;z-index:8;display:flex;gap:6px;padding:7px;background:var(--bar);border:3px solid var(--ink);
   border-radius:16px;box-shadow:4px 5px 0 var(--ink)}
-body.compact #emoBar{top:calc(54px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right))}
+
 #emoBar.hidden,#emoBtn.hidden{display:none}
 #emoBar .emo{font-size:28px;line-height:1;width:48px;height:48px;border:3px solid var(--ink);border-radius:12px;background:#fffaf0;
   box-shadow:2px 3px 0 var(--ink);cursor:pointer;padding:0;transition:transform .08s}
@@ -157,3 +157,15 @@ body.compact #online .gitem .tb{min-width:70px;font-size:12px;padding:4px 8px}
 .onstand div{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:15px}
 .onstand i{font-style:normal;color:var(--ink);background:var(--yel);border-radius:8px;padding:0 7px;margin-left:3px}
 body.compact .onstand{padding:4px 10px;margin-bottom:5px}body.compact .onstand b{font-size:14px;margin:0}body.compact .onstand div{font-size:12px}
+
+/* ---------- papan skor ronde (kanan) ---------- */
+#scoreSide{position:fixed;z-index:7;display:flex;flex-direction:column;gap:8px;overflow:hidden;pointer-events:none}
+#scoreSide.hidden{display:none}
+#scoreSide .sshead{background:var(--yel);color:var(--ink);border:3px solid var(--ink);border-radius:12px;text-align:center;font-size:16px;padding:4px 6px;box-shadow:3px 4px 0 var(--ink)}
+#scoreSide .ssrow{background:var(--bar);border:3px solid var(--ink);border-radius:14px;padding:6px 8px 4px;text-align:center;box-shadow:3px 4px 0 var(--ink)}
+#scoreSide .ssrow span{display:block;color:#fff;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scoreSide .ssrow b{display:block;color:var(--yel);font-size:46px;line-height:1.05;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+#scoreSide .ssrow.me{background:#2f6f9e}
+#scoreSide .ssrow.lead b{color:var(--green)}
+#scoreSide.narrow{gap:5px}#scoreSide.narrow .sshead{font-size:11px;padding:2px 3px;border-width:2px}
+#scoreSide.narrow .ssrow{padding:3px 4px 2px;border-width:2px;border-radius:10px}#scoreSide.narrow .ssrow span{font-size:11px}#scoreSide.narrow .ssrow b{font-size:28px}

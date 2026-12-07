@@ -47,13 +47,13 @@ Di menu: **Main Baru → pilih game (7 Spade / Capsa / War Zone / Domino) → pi
 - **Global**: daftar room global yang terbuka (game, pembuat room, jumlah orang). Isi username lalu tekan GABUNG.
 - **Join Room**: isi username dan kode dari temanmu.
 - Di lobby, pembuat room (host) menekan **MULAI**. Kursi kosong dimainkan PC.
-- Tiap game = 1 ronde; pemenangnya dapat 1 poin. Setelah tiap ronde, lobby menampilkan papan skor dan host menekan **RONDE berikutnya**. Setelah ronde terakhir muncul **🏆 JUARA** (poin terbanyak), lalu bisa **MAIN LAGI**.
+- Tiap game = 1 ronde; pemenangnya dapat 1 poin. Tiap ronde dibuka animasi **ROUND n**, diakhiri **YOU WIN! / YOU LOST!**, lalu ronde berikutnya langsung jalan. Papan skor (username + poin) tampil di kanan layar. Setelah ronde terakhir kembali ke lobby dengan **🏆 JUARA**, lalu bisa **MAIN LAGI**.
 - Pemain yang keluar di tengah game otomatis digantikan PC. Kalau host keluar, room ditutup.
 - Teknis: Supabase Realtime (channel + presence), tanpa tabel database. Host mengocok dek dan menjalankan PC; langkah tiap pemain dikirim ke semua HP (`net.js`).
 
 ## Emoticon
 
-- Saat main, tekan tombol **😊** di sudut kanan atas, lalu pilih: 😜 ngejek, 😂 ketawa, 😊 senyum, 😎 kacamata, 😡 marah.
+- Saat main, tekan tombol **😊** di pojok kiri bawah panel Kartu Kamu, lalu pilih: 😜 ngejek, 😂 ketawa, 😊 senyum, 😎 kacamata, 😡 marah.
 - Emoticon muncul beranimasi di dekat posisimu di meja; saat online, semua pemain di room ikut melihatnya.
 
 Kontrol: mouse/sentuh, atau keyboard (↑ ↓ Enter Esc di menu; Esc saat main = kembali ke menu).

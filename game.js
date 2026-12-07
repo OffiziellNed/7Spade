@@ -664,6 +664,7 @@ function dialogHit(x, y) { let r = -1; dlgButtons().forEach(([bx, by], i) => { i
 
 // ======================= POP UP MENANG / KALAH =======================
 function showOverlay(title, summary, detail, win) {
+  if (typeof NET !== 'undefined' && NET.on && NET.inGame) { netRoundEnd(win); return; }   // online: langsung YOU WIN / YOU LOST
   const o = { title, summary, detail, win, oy: -650, alpha: 0, rib: 0, swing: 0, t0: now(), conf: null };
   ST.overlay = o;
   playSound(win ? 'win' : 'lose');
@@ -1086,6 +1087,15 @@ function dealAnim(deck, target, kind, done) {
   if (!S.anim) { refresh(); done(); return; }
   ST.players.forEach(p => p.hand = []);
   ST.busy = true; refresh();
+  // online: tampilkan "ROUND n" besar dulu, baru kartu dibagikan
+  if (typeof NET !== 'undefined' && NET.on && NET.inGame && !ST.roundShown) {
+    ST.roundShown = true;
+    showBanner(`ROUND ${NET.rnd}`, YEL, 1700);
+    const g0 = GEN;
+    setTimeout(() => { if (g0 !== GEN) return; ST.players.forEach((p, i) => p.hand = full[i]); dealAnim(deck, target, kind, done); }, 1700);
+    return;
+  }
+  ST.roundShown = false;
   const order = [], max = Math.max(...full.map(h => h.length));
   for (let k = 0; k < max; k++) full.forEach((h, i) => { if (k < h.length) order.push([i, h[k]]); });
   const g = GEN, stagger = Math.min(80, 2400 / order.length) / mult();
@@ -1122,6 +1132,21 @@ function drawDealFx() {
   });
   if (landed) refresh();
   if (DEALFX.left <= 0 && !DEALFX.fly.length) { DEALFX.on = false; stopSound(); const fn = DEALFX.done; DEALFX.done = null; if (fn) fn(); }
+}
+
+// ======================= BANNER BESAR (ROUND n / YOU WIN! / YOU LOST!) =======================
+function showBanner(text, color, ms) { ST.banner = { text, color, t0: now(), ms }; }
+function drawBanner() {
+  const b = ST.banner; if (!b) return;
+  const el = now() - b.t0; if (el > b.ms) { ST.banner = null; return; }
+  const k = el / b.ms, inK = clamp(el / 380, 0, 1), outK = clamp((b.ms - el) / 300, 0, 1);
+  const sc = easeOutBack(inK, 1.8) * (1 + 0.03 * Math.sin(el / 90));
+  screenTransform();
+  ctx.save(); ctx.globalAlpha = 0.55 * Math.min(inK, outK); ctx.fillStyle = '#0d0a18'; ctx.fillRect(0, 0, VW, VH); ctx.restore();
+  ctx.save(); ctx.globalAlpha = outK; ctx.translate(VW / 2, VH / 2); ctx.rotate(-0.05 + 0.02 * Math.sin(k * 6)); ctx.scale(sc, sc);
+  const px = Math.min(VW * 0.13, VH * 0.24);
+  text(b.text, 0, 0, px, b.color, { stroke: Math.max(4, px / 14) });
+  ctx.restore();
 }
 
 // ======================= INTRO: LOGO SAAT APLIKASI DIBUKA =======================
@@ -1318,7 +1343,8 @@ function frame() {
   else if (ST.mode === 'capsa' || ST.mode === 'warzone') drawCapsa(dtf);
   else if (ST.mode === 'domino') drawDominoGame(dtf);
   else drawGame(dtf);
-  if (ST.scene === 'game') { drawDealFx(); if (typeof drawEmotes === 'function') drawEmotes(); }
+  if (ST.scene === 'game') { drawDealFx(); if (typeof drawEmotes === 'function') drawEmotes(); drawBanner(); }
+  if (typeof emoPlace === 'function') { emoPlace(); scorePlace(); }
   requestAnimationFrame(frame);
 }
 

@@ -31,11 +31,16 @@ emoBar.addEventListener('click', e => {
 });
 document.addEventListener('pointerdown', e => { if (!emoBar.contains(e.target) && e.target !== emoBtn) emoBar.classList.add('hidden'); }, true);
 // tombol hanya tampil saat sedang main
-setInterval(() => {
+// tombol menempel di pojok kiri bawah panel "Kartu Kamu" (posisi ikut skala layar)
+const toCss = (x, y) => [view.ox + x * view.s, view.oy + y * view.s];
+function emoPlace() {
   const show = ST.scene === 'game' && ST.players.length > 0;
   emoBtn.classList.toggle('hidden', !show);
-  if (!show) emoBar.classList.add('hidden');
-}, 200);
+  if (!show) { emoBar.classList.add('hidden'); return; }
+  const [x, y] = toCss(HAND_BOX[0] + 16, HAND_BOX[3] - 14), sz = Math.max(34, 54 * view.s);
+  Object.assign(emoBtn.style, { left: x + 'px', top: (y - sz) + 'px', width: sz + 'px', height: sz + 'px', fontSize: (sz * 0.55) + 'px' });
+  Object.assign(emoBar.style, { left: x + 'px', top: 'auto', bottom: (innerHeight - y + sz + 8) + 'px', right: 'auto' });
+}
 
 function emoSend(k) {
   if (now() - emoLast < EMO_COOLDOWN) return;
@@ -120,3 +125,26 @@ function drawEmotes() {
 }
 
 window.__EMO = { emoShow, emoSend, emoPos };
+
+// ======================= PAPAN SKOR RONDE (kanan, di luar meja) =======================
+const scoreSide = document.createElement('div');
+scoreSide.id = 'scoreSide'; scoreSide.className = 'hidden';
+document.body.appendChild(scoreSide);
+let scoreSig = '';
+function scorePlace() {
+  const show = ST.scene === 'game' && typeof NET !== 'undefined' && NET.on && NET.seats.length > 0;
+  scoreSide.classList.toggle('hidden', !show);
+  if (!show) return;
+  const [x1, y1] = toCss(RIGHT_BOX[2] + 14, 96), [, y2] = toCss(0, HAND_BOX[3]);
+  const left = x1, right = innerWidth - 8 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sar')) || 0);
+  const w = Math.max(64, Math.min(230, right - left));
+  Object.assign(scoreSide.style, { left: left + 'px', top: y1 + 'px', width: w + 'px', maxHeight: (y2 - y1) + 'px' });
+  scoreSide.classList.toggle('narrow', w < 110);
+  const rows = NET.seats.map((s, g) => ({ name: s.name, w: (NET.wins[s.id] || {}).w || 0, me: g === NET.mySeat }));
+  const sig = JSON.stringify([NET.rnd, NET.rounds, rows]);
+  if (sig === scoreSig) return;
+  scoreSig = sig;
+  const top = Math.max(...rows.map(r => r.w));
+  scoreSide.innerHTML = `<div class="sshead">${t('on_rnd_of', { r: NET.rnd, t: NET.rounds })}</div>` + rows.map(r =>
+    `<div class="ssrow${r.me ? ' me' : ''}${r.w === top && top > 0 ? ' lead' : ''}"><span>${esc(r.name)}</span><b>${r.w}</b></div>`).join('');
+}
