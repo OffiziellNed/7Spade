@@ -21,6 +21,7 @@ Object.assign(TXT.en, {
   lud_log_start: 'Ludo {n} players - {name} rolls first', lud_log_roll: '{name} rolls {v}',
   lud_log_hit: '{name} sends {who} home!', lud_log_home: '{name} brings a pawn home ({k}/4)',
   lud_log_3six: '{name} rolled three sixes - turn lost', lud_log_end: 'Game over! Winner: {name}', lud_done: 'home',
+  lud_time: 'TIME', lud_best: 'Best', lud_record: 'NEW RECORD!',
 });
 Object.assign(TXT.id, {
   g_ludo: '🎲 Ludo', h_ludo: 'Ludo', p5: '5 Pemain', p6: '6 Pemain',
@@ -30,6 +31,7 @@ Object.assign(TXT.id, {
   lud_log_start: 'Ludo {n} pemain - {name} mengocok duluan', lud_log_roll: '{name} dapat {v}',
   lud_log_hit: '{name} memulangkan bidak {who}!', lud_log_home: '{name} memasukkan bidak ke rumah ({k}/4)',
   lud_log_3six: '{name} dapat enam 3x - giliran hangus', lud_log_end: 'Selesai! Menang: {name}', lud_done: 'di rumah',
+  lud_time: 'WAKTU', lud_best: 'Terbaik', lud_record: 'REKOR BARU!',
 });
 
 // ======================= TATA LETAK =======================
@@ -182,6 +184,7 @@ function ludoStart(n) {
   LUD_DICE[0] = (LUD_RIGHT[0] + LUD_RIGHT[2]) / 2;
   Object.assign(LUD, { tok: ST.players.map(() => [-1, -1, -1, -1]), die: 6, phase: 'roll', sixes: 0, roll: null, hop: null, opts: [], seq: 0, last: null, winner: -1, popT: now() });
   ST.active = true; ST.busy = false; ST.last = null; ST.hand = [];
+  LUD.t0 = now(); LUD.tEnd = 0;                       // waktu bermain
   ST.current = netStarter(n);
   logLine(t('lud_log_start', { n, name: ST.players[ST.current].name }));
   refresh();
@@ -295,7 +298,7 @@ function ludLand(pi, k) {
       ST.players.forEach((_, q) => { if (q !== pi) LUD.tok[q].forEach((t2, kk) => { if (t2 >= 0 && t2 <= ludL() && ludAbs(q, t2) === cell) victims.push([q, kk]); }); });
       if (victims.length) {
         bonus = true;
-        comic(x, y - 54, t('lud_hit'), RED, 26); burst(x, y, 14, 'star'); playSound('pow');
+        comic(x, y - 54, t('lud_hit'), RED, 26); burst(x, y, 14, 'star'); playSound('hiihuu');   // bidak lawan disikat
         for (const [q, kk] of victims) {
           LUD.tok[q][kk] = -1;
           logLine(t('lud_log_hit', { name: p.name, who: ST.players[q].name }));
@@ -338,7 +341,14 @@ function ludEnd(w) {
   // Ludo tidak pakai ronde: online juga langsung kotak hasil (ditutup -> kembali ke lobby)
   const on = typeof NET !== 'undefined' && NET.on;
   if (on) NET.final = true;
-  showOverlay(w === 0 ? t('win') : t('lose'), `${t('res_win')}: ${name}`, detail, w === 0);
+  // tampilan sama seperti hasil akhir game lain: nama pemenang besar dengan 🏆, pesan besar di bawah, tanpa detail
+  LUD.tEnd = now();
+  const ms = LUD.tEnd - LUD.t0, n = ST.players.length;
+  let best = ludBestGet(n), record = false;
+  if (w === 0 && (!best || ms < best)) { record = true; best = ms; ludBestSet(n, ms); }
+  showOverlay(w === 0 ? t('win') : t('lose'), '', '', w === 0, `🏆 ${name}`);
+  if (ST.overlay) ST.overlay.ludo = { name, ms, best, record };
+  void detail;
   if (on) NET.final = false;
   void D;
 }
@@ -591,6 +601,7 @@ function ludDrawRight() {
     ludPawn(cx - measure(ST.players[p].name, 19) / 2 - 22, y1 + 96, 14, ludColor(p), LUD_DARK[ludArm(p)]);
     text(ST.players[p].name, cx + 12, y1 + 92, 19, p === 0 ? SKY : '#fff', { stroke: 2 });
   }
+  if (LUD_TIMER_IN && LUD.t0) text(`⏱ ${ludFmt(ludElapsed())}`, cx, y1 + 134, 20, '#fff', { stroke: 2 });   // layar sempit: waktu di sini
   // dadu
   const [dx, dy] = LUD_DICE, s = LUD_DICE_S, ro = LUD.roll;
   let v = LUD.die, ang = 0, sc = 1, oy = 0, ox = 0, sx = 1, sy = 1, lift = 0;
@@ -689,6 +700,93 @@ function ludEmoPos(l) {
   return [LUD_LEFT[2] + 52, top + l * rh + (rh - 8) / 2, EMO_SC * (n > 4 ? 0.85 : 1), 'l'];
 }
 const ludSig = () => 'L' + LUD.seq + ':' + LUD.phase;
+
+// ======================= WAKTU BERMAIN =======================
+const ludFmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60, p = v => String(v).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(x)}` : `${p(m)}:${p(x)}`; };
+const ludElapsed = () => LUD.t0 ? (LUD.tEnd || now()) - LUD.t0 : 0;
+// waktu menang tercepat disimpan per jumlah pemain (di HP/browser ini)
+function ludBestGet(n) { try { return (JSON.parse(localStorage.getItem('sevenScop.ludoBest') || '{}'))[n] || 0; } catch (e) { return 0; } }
+function ludBestSet(n, ms) { try { const o = JSON.parse(localStorage.getItem('sevenScop.ludoBest') || '{}'); o[n] = Math.round(ms); localStorage.setItem('sevenScop.ludoBest', JSON.stringify(o)); } catch (e) { } }
+// kotak WAKTU di kanan panel GILIRAN (di luar papan). Kalau layar terlalu sempit, waktu digambar di dalam panel GILIRAN.
+const ludTimer = document.createElement('div');
+ludTimer.id = 'ludTimer'; ludTimer.className = 'hidden';
+ludTimer.innerHTML = '<div class="lthead"></div><div class="ltval">00:00</div>';
+document.body.appendChild(ludTimer);
+let LUD_TIMER_IN = false;
+function ludTimerPlace() {
+  const show = ST.scene === 'game' && ST.mode === 'ludo' && ST.players.length > 0 && !!LUD.t0;
+  LUD_TIMER_IN = false;
+  if (!show) { ludTimer.classList.add('hidden'); return; }
+  const [x1, y1] = toCss(LUD_RIGHT[2] + 16, LUD_RIGHT[1] + 8);
+  const sar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sar')) || 0;
+  const avail = innerWidth - 10 - sar - x1;
+  if (avail < 78) { ludTimer.classList.add('hidden'); LUD_TIMER_IN = true; return; }
+  ludTimer.classList.remove('hidden');
+  const w = Math.min(210, avail);
+  Object.assign(ludTimer.style, { left: x1 + 'px', top: y1 + 'px', width: w + 'px' });
+  ludTimer.classList.toggle('narrow', w < 130);
+  ludTimer.firstChild.textContent = '⏱ ' + t('lud_time');
+  const v = ludFmt(ludElapsed()); if (ludTimer.lastChild.textContent !== v) ludTimer.lastChild.textContent = v;
+}
+
+// piala (gambar vektor, bukan emoji)
+function ludTrophy(cx, cy, s, ph = 0) {
+  const G1 = '#ffd93d', G2 = '#f0a91b', lw = Math.max(2.5, s * 0.045);
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.sin(ph) * 0.05);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const shape = () => {
+    // pegangan kiri-kanan
+    ctx.beginPath(); ctx.ellipse(-s * 0.36, -s * 0.2, s * 0.17, s * 0.16, 0, Math.PI * 0.5, Math.PI * 1.5); ctx.lineWidth = s * 0.075; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(s * 0.36, -s * 0.2, s * 0.17, s * 0.16, 0, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
+  };
+  // bayangan
+  ctx.save(); ctx.translate(s * 0.05, s * 0.06); ctx.strokeStyle = INK; ctx.fillStyle = INK;
+  shape();
+  ctx.beginPath(); ctx.moveTo(-s * 0.36, -s * 0.42); ctx.lineTo(s * 0.36, -s * 0.42); ctx.quadraticCurveTo(s * 0.34, s * 0.08, 0, s * 0.12); ctx.quadraticCurveTo(-s * 0.34, s * 0.08, -s * 0.36, -s * 0.42); ctx.fill();
+  rrPath(-s * 0.3, s * 0.3, s * 0.3, s * 0.46, s * 0.05); ctx.fill();
+  ctx.restore();
+  // pegangan: garis hitam tebal lalu emas di atasnya
+  ctx.strokeStyle = INK; ctx.lineWidth = s * 0.075 + lw * 2; shape();
+  ctx.save(); ctx.strokeStyle = G2; ctx.lineWidth = s * 0.075;
+  ctx.beginPath(); ctx.ellipse(-s * 0.36, -s * 0.2, s * 0.17, s * 0.16, 0, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(s * 0.36, -s * 0.2, s * 0.17, s * 0.16, 0, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
+  ctx.restore();
+  // batang + alas
+  ctx.beginPath(); ctx.moveTo(-s * 0.07, s * 0.1); ctx.lineTo(s * 0.07, s * 0.1); ctx.lineTo(s * 0.12, s * 0.3); ctx.lineTo(-s * 0.12, s * 0.3); ctx.closePath();
+  ctx.fillStyle = G2; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.stroke();
+  rrPath(-s * 0.3, s * 0.3, s * 0.3, s * 0.46, s * 0.05); ctx.fillStyle = '#8a4b2a'; ctx.fill(); ctx.stroke();
+  rrPath(-s * 0.18, s * 0.34, s * 0.18, s * 0.42, s * 0.02); ctx.fillStyle = G1; ctx.fill(); ctx.lineWidth = lw * 0.7; ctx.stroke();
+  // mangkuk
+  ctx.beginPath(); ctx.moveTo(-s * 0.36, -s * 0.42); ctx.lineTo(s * 0.36, -s * 0.42); ctx.quadraticCurveTo(s * 0.34, s * 0.08, 0, s * 0.12); ctx.quadraticCurveTo(-s * 0.34, s * 0.08, -s * 0.36, -s * 0.42); ctx.closePath();
+  const gr = ctx.createLinearGradient(-s * 0.36, 0, s * 0.36, 0); gr.addColorStop(0, G2); gr.addColorStop(0.45, G1); gr.addColorStop(1, G2);
+  ctx.fillStyle = gr; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.stroke();
+  // bibir mangkuk & kilau
+  rrPath(-s * 0.4, -s * 0.48, s * 0.4, -s * 0.38, s * 0.04); ctx.fillStyle = G1; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(-s * 0.17, -s * 0.18, s * 0.05, s * 0.15, 0.15, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fill();
+  // bintang di tengah
+  polyPath(starPts(s * 0.04, -s * 0.16, s * 0.13, s * 0.06)); ctx.fillStyle = '#fff6c8'; ctx.fill(); ctx.lineWidth = lw * 0.6; ctx.stroke();
+  ctx.restore();
+  // kilauan berkedip
+  if (S.anim) for (let i = 0; i < 3; i++) {
+    const q = (ph * 0.35 + i / 3) % 1, a = Math.sin(q * Math.PI), sx = cx + [-0.5, 0.48, 0.3][i] * s, sy = cy + [-0.5, -0.6, 0.05][i] * s;
+    polyPath(starPts(sx, sy, s * 0.09 * a, s * 0.03 * a, 4)); ctx.fillStyle = '#fff'; ctx.fill();
+  }
+}
+// isi kotak hasil Ludo saat kamu menang: piala, username besar, lalu waktu & waktu terbaik
+function ludWinBlock(o, DX, top) {
+  const L = o.ludo, ph = now() / 1000 * 3, ts = 104;
+  const pop = S.anim ? easeOutBack(clamp((now() - o.t0) / 700, 0, 1), 2) : 1;
+  ludTrophy(DX + ts * 0.5, top + 172, ts * pop, ph);
+  const nx = DX + ts + 22;
+  let fs = 50; while (fs > 26 && measure(L.name, fs) > 400 - ts) fs -= 2;          // nama panjang tetap muat
+  text(L.name, nx, top + 160, fs, YEL, { stroke: 3, align: 'left' });
+  // waktu kamu & waktu terbaik (di bawah nama, di atas pesan)
+  const y2 = top + 212;
+  text(`⏱ ${ludFmt(L.ms)}`, nx, y2, 22, '#fff', { stroke: 2, align: 'left' });
+  const bx = nx + measure(`⏱ ${ludFmt(L.ms)}`, 22) + 18;
+  if (L.record) text(t('lud_record'), bx, y2, 20, PLAY_C, { stroke: 2, align: 'left' });
+  else text(`${t('lud_best')}: ${ludFmt(L.best)}`, bx, y2, 20, '#ffe9a8', { stroke: 2, align: 'left' });
+}
 
 // untuk pengujian otomatis
 window.__LUD = { LUD, ludoStart, ludRoll, ludMove, ludOptions, ludRollMe, ludTrack, ludSpot };

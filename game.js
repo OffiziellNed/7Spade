@@ -155,7 +155,7 @@ for (const [k, f] of Object.entries({ menu: 'menu.jpg', deal: 'deal.jpg', dealDo
   const im = new Image(); im.src = 'assets/img/' + f; IMG[k] = im;
 }
 const SND = {};
-for (const k of ['deal', 'pow', 'perfect', 'yes', 'boom', 'win', 'lose']) {
+for (const k of ['deal', 'pow', 'perfect', 'yes', 'boom', 'win', 'lose', 'hiihuu']) {
   const a = new Audio('assets/snd/' + k + '.mp3'); a.preload = 'auto'; SND[k] = a;
 }
 const CHEER_SND = ['pow', 'perfect', 'yes', 'boom'];
@@ -705,7 +705,8 @@ function drawOverlay(dtf) {
   text(o.title, tx + (o.win ? 0 : 22) + ox, by1 + 68 + oy, 44, YEL, { stroke: 3 });
   // hasil akhir online: baris besar (juara) di atas, lalu pemenang tiap ronde
   const fs = 22, LH = fs * 1.32, BIG = o.big ? 38 : 0, DATA_Y = by1 + (o.big ? 112 : 124) + (o.big ? BIG + 14 : 0) + oy, DX = bx1 + 48 + ox;
-  if (o.big) text(o.big, DX, by1 + 112 + oy, BIG, o.win ? YEL : '#ffd6a0', { stroke: 3, align: 'left', base: 'top' });
+  if (o.ludo && o.win && typeof ludWinBlock === 'function') ludWinBlock(o, DX, by1 + oy);   // Ludo menang: piala + nama besar + waktu
+  else if (o.big) text(o.big, DX, by1 + 112 + oy, BIG, o.win ? YEL : '#ffd6a0', { stroke: 3, align: 'left', base: 'top' });
   // lebih dari 3 baris ronde: ronde 4 dst pindah ke kolom kanan (tinggi tidak bertambah)
   let col1 = o.summary, col2 = '';
   if (o.big) { const ls = o.summary.split('\n'); col1 = ls.slice(0, 3).join('\n'); col2 = ls.slice(3).join('\n'); }
@@ -1396,6 +1397,7 @@ function frame() {
   else drawGame(dtf);
   if (ST.scene === 'game') { drawDealFx(); if (typeof drawEmotes === 'function') drawEmotes(); drawBanner(); }
   if (typeof emoPlace === 'function') { emoPlace(); scorePlace(); }
+  if (typeof ludTimerPlace === 'function') ludTimerPlace();
   requestAnimationFrame(frame);
 }
 
