@@ -33,7 +33,8 @@ Object.assign(TXT.id, {
 });
 
 // ======================= TATA LETAK =======================
-const LUD_LEFT = [20, 14, 286, 756], LUD_BOARD = [300, 14, 1062, 756], LUD_RIGHT = [1076, 14, 1340, 756];
+// papan Ludo berdiri sendiri (tanpa panel hijau di belakangnya) supaya bisa lebih besar
+const LUD_LEFT = [20, 14, 246, 756], LUD_BOARD = [256, 4, 1104, 766], LUD_RIGHT = [1114, 14, 1340, 756];
 const LUD_C = [(LUD_BOARD[0] + LUD_BOARD[2]) / 2, (LUD_BOARD[1] + LUD_BOARD[3]) / 2];
 const LUD_DICE = [(LUD_RIGHT[0] + LUD_RIGHT[2]) / 2, 330], LUD_DICE_S = 118;
 // warna per lengan papan (merah, hijau, kuning, biru, ungu, oranye)
@@ -104,7 +105,8 @@ function ludoStart(n) {
   LUD.k = n <= 4 ? 4 : 6;
   LUD.arms = ST.players.map((_, l) => arms[ludGlobal(l)]);
   LUD.rot = Math.PI / 2 - LUD.arms[0] * Math.PI * 2 / LUD.k;        // lengan kamu selalu di bawah
-  const span = LUD.k === 4 ? 15.4 : 17.6, bw = LUD_BOARD[2] - LUD_BOARD[0] - 24, bh = LUD_BOARD[3] - LUD_BOARD[1] - 24;
+  // ukuran kotak: papan (plus garis tepi 10px & bayangan) pas setinggi area
+  const span = LUD.k === 4 ? 15 : 17.2, bw = LUD_BOARD[2] - LUD_BOARD[0] - 36, bh = LUD_BOARD[3] - LUD_BOARD[1] - 36;
   LUD.c = Math.min(bw, bh) / span;
   Object.assign(LUD, { tok: ST.players.map(() => [-1, -1, -1, -1]), die: 6, phase: 'roll', sixes: 0, roll: null, hop: null, opts: [], seq: 0, last: null, winner: -1, popT: now() });
   ST.active = true; ST.busy = false; ST.last = null; ST.hand = [];
@@ -324,7 +326,7 @@ function ludKey(e) {
 const LUD_STYLES = {
   tebal: { cell: 2.5, line: INK, inset: 1.5, rad: 0.14, board: 4, yard: 3.5, yardIn: 3, mid: 2.5, star: 1.6, pawn: 2.6, shadow: 0, bg: '#fffaf0', boardShadow: 1 },
   tipis: { cell: 1.2, line: '#4a4361', inset: 1.2, rad: 0.12, board: 2.5, yard: 1.8, yardIn: 1.4, mid: 1.2, star: 1, pawn: 1.8, shadow: 0, bg: '#fffaf0', boardShadow: 1 },
-  lembut: { cell: 0, line: INK, inset: 3.2, rad: 0.24, board: 0, yard: 0, yardIn: 0, mid: 0, star: 0.8, pawn: 1.6, shadow: 1, bg: '#efe8f6', boardShadow: 1 },
+  lembut: { cell: 0, line: INK, inset: 3.2, rad: 0.24, board: 4.5, yard: 0, yardIn: 0, mid: 0, star: 0.8, pawn: 1.6, shadow: 1, bg: '#efe8f6', boardShadow: 1 },
   klasik: { cell: 1, line: '#8f88a3', inset: 0, rad: 0, board: 2, yard: 1.2, yardIn: 1, mid: 1, star: 0.8, pawn: 1.6, shadow: 0, bg: '#ffffff', boardShadow: 0 },
 };
 LUD.style = 'lembut';                // gaya terpilih: ubin lembut tanpa garis
@@ -541,7 +543,7 @@ function ludDrawRight() {
   if (myRoll) hint = t('lud_tap_dice');
   else if (LUD.phase === 'move' && ST.current === 0 && ludCtl(0) === 'me' && !ST.busy) hint = t('lud_pick');
   else if (ST.active && ST.current !== 0) hint = t('lud_wait');
-  if (hint) text(hint, cx, y2 - 120, 15, '#e0ffe9', { stroke: 1.5 });
+  if (hint) text(hint, cx, y2 - 120, 14, '#e0ffe9', { stroke: 1.5 });
   // titik di rumah milik kamu
   if (ST.players.length) {
     const xa = x1 + 26, xb = x2 - 26, ya = y2 - 74, yb = ya + 42, my = (ya + yb) / 2;
@@ -559,7 +561,7 @@ function drawLudoGame(dtf) {
   const gr = ctx.createLinearGradient(0, 0, 0, CH);
   [[0, SKY_TOP], [0.45, SKY_MID], [0.66, SKY_LOW], [0.70, FLOOR], [1, '#2a1c3e']].forEach(([a, c]) => gr.addColorStop(a, c));
   ctx.fillStyle = gr; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
-  toonPanel(...LUD_LEFT, PANEL_H); toonPanel(...LUD_BOARD, PANEL); toonPanel(...LUD_RIGHT, PANEL_H);
+  toonPanel(...LUD_LEFT, PANEL_H); toonPanel(...LUD_RIGHT, PANEL_H);
   if (ST.players.length && LUD.tok.length === ST.players.length) {
     ludDrawBoard();
     ludDrawPawns();
