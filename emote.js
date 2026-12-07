@@ -65,10 +65,11 @@ const EMO_SC = 1.05;                                                   // ukuran
 function emoBeside(name, cx, cy, size) { return [cx - measure(name, size) / 2 - 70 * EMO_SC, cy, EMO_SC, 'r']; }
 function emoPos(l) {
   const m = ST.mode;
-  if (l === 0) return [YOU_X - 68 * EMO_SC, (ST.youY || 556) - 3, EMO_SC, 'r'];                         // kiri tulisan "KARTU KAMU"
+  if (l === 0 && ST.mode !== 'ludo') return [YOU_X - 68 * EMO_SC, (ST.youY || 556) - 3, EMO_SC, 'r'];                         // kiri tulisan "KARTU KAMU"
   const nm = ST.players[l].name + (ST.active && ST.current === l ? '▶ ' : '');
   if (m === 'seven') { const [sx, y, h] = sevenSeat(l), c = h < 130; return emoBeside(nm, sx, y - h / 2 + 4 + (c ? 16 : 20), c ? 14 : 16); }
   if (m === 'domino') { const b = domOppBox(l); return emoBeside(nm, (b[0] + b[2]) / 2, b[1] + 42, 17); }
+  if (m === 'ludo') return ludEmoPos(l);
   const s = capSeat(l);                                                  // capsa & war zone
   if (s[1] > 150) return [s[0], s[1] - 50 - 72 * EMO_SC, EMO_SC, 'd'];    // kursi kiri/kanan: di atas nama
   return emoBeside(nm, s[0], s[1] - 50, 16);                             // kursi seberang: di samping nama
@@ -100,6 +101,7 @@ function drawEmotes() {
       ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke();
       // ekor gelembung menunjuk ke nama: ke kanan ('r') atau ke bawah ('d')
       const tail = dir === 'd' ? [x - R * 0.34, y + R * 0.78, x + R * 0.1, y + R * 1.42, x + R * 0.36, y + R * 0.76]
+                 : dir === 'l' ? [x - R * 0.78, y - R * 0.32, x - R * 1.42, y + R * 0.12, x - R * 0.74, y + R * 0.42]
                                : [x + R * 0.78, y - R * 0.32, x + R * 1.42, y + R * 0.12, x + R * 0.74, y + R * 0.42];
       polyPath(tail); ctx.fillStyle = '#fffaf0'; ctx.fill();
       ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(tail[0], tail[1]); ctx.lineTo(tail[2], tail[3]); ctx.lineTo(tail[4], tail[5]); ctx.stroke();
@@ -135,7 +137,7 @@ document.body.appendChild(scoreSide);
 let scoreSig = '';
 function scorePlace() {
   const online = typeof NET !== 'undefined' && NET.on && NET.seats.length > 0, offline = MATCH.on || MATCH.done;
-  const show = ST.scene === 'game' && (online || (offline && ST.players.length > 0));
+  const show = ST.scene === 'game' && ST.mode !== 'ludo' && (online || (offline && ST.players.length > 0));
   scoreSide.classList.toggle('hidden', !show);
   if (!show) return;
   const [x1, y1] = toCss(RIGHT_BOX[2] + 14, 96), [, y2] = toCss(0, HAND_BOX[3]);

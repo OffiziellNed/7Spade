@@ -1,6 +1,6 @@
 # ♠ Seven Scop
 
-Game kartu bergaya toon: **7 Spade** (Seven/Sevens), **Capsa Banting**, **War Zone**, dan **Domino (Gaple)**. Kamu lawan PC, 2 sampai 4 pemain, bisa dimainkan langsung di browser.
+Game kartu bergaya toon: **7 Spade** (Seven/Sevens), **Capsa Banting**, **War Zone**, **Domino (Gaple)**, dan **Ludo**. Kamu lawan PC, 2 sampai 4 pemain (Ludo sampai 6), bisa dimainkan langsung di browser.
 
 Di menu: **Main Baru → pilih game (7 Spade / Capsa / War Zone / Domino) → pilih jumlah pemain → pilih 3 atau 5 ronde**. Tiap ronde dibuka **ROUND n**, diakhiri **YOU WIN!/YOU LOST!**, lalu lanjut otomatis; papan skor di kanan, hasil akhir setelah ronde terakhir. ↻ = pertandingan baru.
 
@@ -28,6 +28,12 @@ Di menu: **Main Baru → pilih game (7 Spade / Capsa / War Zone / Domino) → pi
 - Urutan sama seperti Capsa: 3 < 4 < … < K < A < **2**, dan kalau angkanya sama: ♠ > ♥ > ♣ > ♦.
 - Kalau semua pass, yang terakhir mengeluarkan kartu dapat giliran **bebas**.
 - Yang kartunya **habis duluan menang**. Kartu hijau = bisa dikeluarkan, sentuh langsung untuk main.
+
+## Cara main Ludo
+- 2–6 pemain, **tanpa ronde** (sekali main langsung hasil). 2–4 pemain pakai papan salib klasik, 5–6 pemain pakai papan bintang 6 lengan.
+- Sentuh dadu untuk mengocok. Dapat **6** = bidak boleh keluar kandang + kocok lagi (6 tiga kali berturut-turut = giliran hangus).
+- Mendarat di bidak lawan (bukan kotak ★ / start) = bidak lawan pulang ke kandang + kocok lagi. Masuk rumah harus pas angkanya.
+- Pertama yang memasukkan ke-4 bidak ke rumah menang. Bisa juga dimainkan online.
 
 ## Cara main Domino (Gaple)
 
@@ -72,6 +78,7 @@ Kontrol: mouse/sentuh, atau keyboard (↑ ↓ Enter Esc di menu; Esc saat main =
 | `index.html`, `style.css`, `game.js` | Versi web (yang dipasang di Vercel) |
 | `capsa.js` | Mode Capsa Banting & War Zone untuk versi web |
 | `domino.js` | Mode Domino (Gaple) untuk versi web |
+| `ludo.js` | Mode Ludo (2–6 pemain) untuk versi web |
 | `emote.js` | Tombol & animasi emoticon (ikut terkirim saat online) |
 | `net.js` | Mode Online: room, lobby, sinkron langkah lewat Supabase Realtime |
 

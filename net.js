@@ -49,7 +49,8 @@ Object.assign(TXT.id, {
   on_uname: 'Username: {n}', on_uname_none: 'Username: (belum diisi)', on_t_uname: 'USERNAME', on_uname_hint: 'Dipakai saat main offline & online. Room online memakai nama ini.', on_save: 'SIMPAN', on_uname_lock: 'diatur di Pengaturan', on_rounds: 'Jumlah ronde', on_rnd: '{n} ronde', on_rnd_of: 'RONDE {r}/{t}', on_rnd_done: 'Ronde {r}/{t} selesai', on_next: 'RONDE {r} ▶',
   on_champ: '🏆 JUARA: {name}', on_again: 'MAIN LAGI', on_final: '🏆 {name} ({w}x)', on_round_n: 'Ronde {r}: {name}', on_wins: 'menang', on_rnd_line: 'Ronde {r}/{t} • {name} menang',
 });
-const NET_GAMES = { seven: 'g_seven', domino: 'g_domino', capsa: 'g_capsa', warzone: 'g_warzone' };
+const NET_GAMES = { seven: 'g_seven', domino: 'g_domino', ludo: 'g_ludo', capsa: 'g_capsa', warzone: 'g_warzone' };
+const netMaxN = g => g === 'ludo' ? 6 : 4;            // Ludo sampai 6 pemain
 
 // ======================= STATE =======================
 const NET = {
@@ -253,7 +254,8 @@ function netHostStart() {
   const seats = humans.map(m => ({ id: m.id, name: m.name, bot: false, host: !!m.host }));
   for (let i = seats.length, h = seats.length; i < NET.n; i++) seats.push({ id: 'bot' + i, name: `${t('bot')} ${i - h + 1}`, bot: true });
   let deck;
-  if (NET.game === 'domino') { deck = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) deck.push({ a: b, b: a }); }
+  if (NET.game === 'ludo') deck = [];
+  else if (NET.game === 'domino') { deck = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) deck.push({ a: b, b: a }); }
   else { deck = []; for (const s of SUITS) for (const r of RANKS) deck.push({ s, r }); }
   for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
   // ronde: lanjut ke ronde berikutnya, atau mulai pertandingan baru kalau sudah selesai
@@ -271,7 +273,7 @@ function netOnStart(p) {
   Object.assign(NET, { start: p, seats: p.seats, mySeat: me, round: p.round, game: p.game, n: p.n, queue: [], inGame: true,
     rounds: p.rounds || 3, rnd: p.rnd || 1, wins: JSON.parse(JSON.stringify(p.wins || {})) });
   if (NET.rnd === 1) NET.hist = [];
-  logLine(t('on_rnd_of', { r: NET.rnd, t: NET.rounds }));
+  if (p.game !== 'ludo') logLine(t('on_rnd_of', { r: NET.rnd, t: NET.rounds }));
   document.querySelector('#btns [data-act=restart]').style.display = 'none';
   netHide();
   ST.roundShown = false;
@@ -281,7 +283,7 @@ function netOnStart(p) {
       GEN++; tweens = []; stopSound();
       ST.mode = p.game; ST.dealN = p.n; ST.overlay = null; ST.banner = null; ST.scene = 'game';
       if (p.game === 'capsa') capStart(p.n); else if (p.game === 'warzone') capStart(p.n, true);
-      else if (p.game === 'domino') domStart(p.n); else startGame(p.n);
+      else if (p.game === 'domino') domStart(p.n); else if (p.game === 'ludo') ludoStart(p.n); else startGame(p.n);
     });
   } else fadeSwap(() => { ST.mode = p.game; showDeal(p.n); });
 }
@@ -359,10 +361,13 @@ function netApply(l, a) {
   } else if (m === 'domino') {
     const d = p.hand.find(x => domKey(x) === a.d); if (!d) return false;
     domPlay(l, d, a.side);
+  } else if (m === 'ludo') {
+    if (a.type === 'roll') { if (LUD.phase !== 'roll') return false; ludRoll(l, a.v); }
+    else { if (LUD.phase !== 'move' || !LUD.opts.includes(a.k)) return false; ludMove(l, a.k); }
   }
   return true;
 }
-const NET_BOT = { seven: () => botTurn(), capsa: () => capBot(), warzone: () => capBot(), domino: () => domBot() };
+const NET_BOT = { seven: () => botTurn(), capsa: () => capBot(), warzone: () => capBot(), domino: () => domBot(), ludo: () => ludBot() };
 function netPump() {
   if (!NET.on || !NET.inGame || ST.scene !== 'game' || !ST.active) return;
   if (ST.busy || DEALFX.on || ST.overlay) { NET.stall.t = now(); return; }
@@ -377,7 +382,7 @@ function netPump() {
     }
   }
   // jaga-jaga: host menjalankan PC kalau giliran PC macet (mis. pemain keluar di tengah giliran)
-  const sig = ST.current + ':' + ST.players.map(p => p.hand.length).join(',');
+  const sig = ST.mode === 'ludo' ? ludSig() : ST.current + ':' + ST.players.map(p => p.hand.length).join(',');
   if (sig !== NET.stall.sig) { NET.stall = { sig, t: now() }; return; }
   const s = NET.seats[netG(ST.current)];
   if (NET.isHost && ST.current !== 0 && s && s.bot && now() - NET.stall.t > 2500) { NET.stall.t = now(); NET_BOT[ST.mode] && NET_BOT[ST.mode](); }
@@ -419,8 +424,8 @@ function netShow(screen, msg) {
       ${nameField()}
       ${create ? `
       <div class="onrow"><span>${t('on_game')}</span><div class="onpick" id="onGame">${Object.keys(NET_GAMES).map(g => `<button class="tb ${g === UI.game ? 'yel' : 'off'}" data-g="${g}">${esc(t(NET_GAMES[g]))}</button>`).join('')}</div></div>
-      <div class="onrow"><span>${t('on_players')}</span><div class="onpick" id="onN">${[2, 3, 4].map(k => `<button class="tb ${k === UI.n ? 'yel' : 'off'}" data-n="${k}">${k}</button>`).join('')}</div></div>
-      <div class="onrow"><span>${t('on_rounds')}</span><div class="onpick" id="onR">${[3, 5].map(k => `<button class="tb ${k === UI.rounds ? 'yel' : 'off'}" data-r="${k}">${t('on_rnd', { n: k })}</button>`).join('')}</div></div>
+      <div class="onrow"><span>${t('on_players')}</span><div class="onpick" id="onN"></div></div>
+      <div class="onrow" id="onRRow"><span>${t('on_rounds')}</span><div class="onpick" id="onR">${[3, 5].map(k => `<button class="tb ${k === UI.rounds ? 'yel' : 'off'}" data-r="${k}">${t('on_rnd', { n: k })}</button>`).join('')}</div></div>
       <div class="onrow"><span>${t('on_type')}</span><div class="onpick" id="onType"><button class="tb ${UI.pub ? 'yel' : 'off'}" data-p="1">🌐 ${t('on_pub')}</button><button class="tb ${UI.pub ? 'off' : 'yel'}" data-p="0">🔒 ${t('on_priv')}</button></div></div>` : ''}
       <div class="onrow" id="onCodeRow"><span>${create ? t('on_code_priv') : t('on_code')}</span><div class="oncode"><input id="onCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('on_code_ph')}">${create ? `<button class="tb sky" id="onRand">${t('on_rand')}</button>` : ''}</div></div>
       ${create ? `<div class="onrow onhint" id="onPubHint">${t('on_pub_hint')}</div>` : ''}
@@ -429,8 +434,16 @@ function netShow(screen, msg) {
     const code = netBox.querySelector('#onCode');
     code.addEventListener('input', () => { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); });
     if (create) {
-      netBox.querySelectorAll('#onGame button').forEach(b => b.onclick = () => { UI.game = b.dataset.g; netBox.querySelectorAll('#onGame button').forEach(x => x.className = 'tb ' + (x === b ? 'yel' : 'off')); });
-      netBox.querySelectorAll('#onN button').forEach(b => b.onclick = () => { UI.n = +b.dataset.n; netBox.querySelectorAll('#onN button').forEach(x => x.className = 'tb ' + (x === b ? 'yel' : 'off')); });
+      // jumlah pemain ikut game: Ludo 2-6, lainnya 2-4. Ludo tidak pakai ronde.
+      const nUi = () => {
+        const mx = netMaxN(UI.game); if (UI.n > mx) UI.n = mx;
+        const box = netBox.querySelector('#onN');
+        box.innerHTML = Array.from({ length: mx - 1 }, (_, i) => i + 2).map(k => `<button class="tb ${k === UI.n ? 'yel' : 'off'}" data-n="${k}">${k}</button>`).join('');
+        box.querySelectorAll('button').forEach(b => b.onclick = () => { UI.n = +b.dataset.n; box.querySelectorAll('button').forEach(x => x.className = 'tb ' + (x === b ? 'yel' : 'off')); });
+        netBox.querySelector('#onRRow').style.display = UI.game === 'ludo' ? 'none' : '';
+      };
+      netBox.querySelectorAll('#onGame button').forEach(b => b.onclick = () => { UI.game = b.dataset.g; netBox.querySelectorAll('#onGame button').forEach(x => x.className = 'tb ' + (x === b ? 'yel' : 'off')); nUi(); });
+      nUi();
       netBox.querySelectorAll('#onR button').forEach(b => b.onclick = () => { UI.rounds = +b.dataset.r; netBox.querySelectorAll('#onR button').forEach(x => x.className = 'tb ' + (x === b ? 'yel' : 'off')); });
       netBox.querySelector('#onRand').onclick = () => { code.value = netRandCode(); };
       const typeUi = () => {
@@ -482,7 +495,7 @@ async function netSubmit(create) {
   try { localStorage.setItem('sevenScop.name', name); } catch (e) { }
   err.textContent = t('on_connecting'); go.disabled = true;
   try {
-    if (create) await netCreate(name, UI.game, UI.n, code, pub, UI.rounds); else await netJoin(name, code);
+    if (create) await netCreate(name, UI.game, UI.n, code, pub, UI.game === 'ludo' ? 1 : UI.rounds); else await netJoin(name, code);
     netShow('lobby');
   } catch (e) {
     console.warn(e);
@@ -507,7 +520,7 @@ function netRenderGlobal(first) {
   const list = GLOBAL.rooms.map(r => {
     const full = r.count >= r.n, busy = r.started, dis = full || busy;
     return `<li class="gitem${dis ? ' dis' : ''}"><div class="ginfo"><b>${esc(t(NET_GAMES[r.game] || 'g_capsa'))}</b>
-      <span>👑 ${esc(r.host)} • ${t('on_rnd', { n: r.rounds || 3 })}</span></div><div class="gcnt">👥 ${r.count}/${r.n}</div>
+      <span>👑 ${esc(r.host)}${r.game === 'ludo' ? '' : ` • ${t('on_rnd', { n: r.rounds || 3 })}`}</span></div><div class="gcnt">👥 ${r.count}/${r.n}</div>
       <button class="tb ${dis ? 'off' : 'green'}" data-room="${esc(r.room)}" ${dis ? 'disabled' : ''}>${busy ? t('on_g_play') : full ? t('on_g_full') : t('on_g_join')}</button></li>`;
   }).join('');
   wrap.innerHTML = list ? `<ul class="glist">${list}</ul>` : `<p class="onmsg">${GLOBAL.ch ? t('on_g_empty') : t('on_g_look')}</p>`;
@@ -527,7 +540,7 @@ function netRenderLobby() {
   if (UI.screen !== 'lobby') return;
   // papan skor ronde (setelah ronde pertama selesai)
   let standings = '', startLab = t('on_start');
-  if (NET.rnd > 0 && NET.seats.length) {
+  if (NET.rnd > 0 && NET.seats.length && NET.game !== 'ludo') {
     const st = netStandings(), over = NET.rnd >= NET.rounds, top = st[0];
     const champs = st.filter(x => x.w === top.w).map(x => x.name).join(', ');
     standings = `<div class="onstand"><b>${over ? t('on_champ', { name: esc(champs) }) : t('on_rnd_done', { r: NET.rnd, t: NET.rounds })}</b>
@@ -542,7 +555,7 @@ function netRenderLobby() {
   }
   netBox.innerHTML = `
     <h2>${t('on_lobby')} ${NET.pub || NET.joinedPub ? `<span class="oncodebig pub">🌐 ${t('on_pub_badge')}</span>` : `<span class="oncodebig">${esc(NET.code)}</span>`}</h2>
-    <p class="ongame">${esc(t(NET_GAMES[NET.game]))} • ${NET.n} ${S.lang === 'id' ? 'pemain' : 'players'} • ${t('on_rnd', { n: NET.rounds })}</p>
+    <p class="ongame">${esc(t(NET_GAMES[NET.game]))} • ${NET.n} ${S.lang === 'id' ? 'pemain' : 'players'}${NET.game === 'ludo' ? '' : ` • ${t('on_rnd', { n: NET.rounds })}`}</p>
     ${standings}
     <ol class="onlist">${rows.join('')}</ol>
     <p class="onmsg">${NET.isHost ? t('on_wait_more') : t('on_wait_host')}</p>
