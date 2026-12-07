@@ -29,7 +29,7 @@ Object.assign(TXT.en, {
   on_g_empty: 'No global rooms yet. Make one: Create Room → Global', on_g_join: 'JOIN', on_g_full: 'FULL', on_g_play: 'PLAYING',
   on_g_by: 'by', on_back: 'BACK', on_g_look: 'Looking for rooms…', on_pub_badge: 'GLOBAL',
   on_rounds: 'Rounds', on_rnd: '{n} rounds', on_rnd_of: 'ROUND {r}/{t}', on_rnd_done: 'Round {r}/{t} done', on_next: 'ROUND {r} ▶',
-  on_champ: '🏆 CHAMPION: {name}', on_again: 'PLAY AGAIN', on_wins: 'wins', on_rnd_line: 'Round {r}/{t} • {name} wins',
+  on_champ: '🏆 CHAMPION: {name}', on_again: 'PLAY AGAIN', on_final: '🏆 {name} ({w}x)', on_round_n: 'Round {r}: {name}', on_wins: 'wins', on_rnd_line: 'Round {r}/{t} • {name} wins',
 });
 Object.assign(TXT.id, {
   g_online: '🌐 Online', h_online: 'Online', on_create: 'Create Room', on_join: 'Join Room',
@@ -47,7 +47,7 @@ Object.assign(TXT.id, {
   on_g_empty: 'Belum ada room global. Buat sendiri: Create Room → Global', on_g_join: 'GABUNG', on_g_full: 'PENUH', on_g_play: 'SEDANG MAIN',
   on_g_by: 'oleh', on_back: 'KEMBALI', on_g_look: 'Mencari room…', on_pub_badge: 'GLOBAL',
   on_rounds: 'Jumlah ronde', on_rnd: '{n} ronde', on_rnd_of: 'RONDE {r}/{t}', on_rnd_done: 'Ronde {r}/{t} selesai', on_next: 'RONDE {r} ▶',
-  on_champ: '🏆 JUARA: {name}', on_again: 'MAIN LAGI', on_wins: 'menang', on_rnd_line: 'Ronde {r}/{t} • {name} menang',
+  on_champ: '🏆 JUARA: {name}', on_again: 'MAIN LAGI', on_final: '🏆 {name} ({w}x)', on_round_n: 'Ronde {r}: {name}', on_wins: 'menang', on_rnd_line: 'Ronde {r}/{t} • {name} menang',
 });
 const NET_GAMES = { seven: 'g_seven', domino: 'g_domino', capsa: 'g_capsa', warzone: 'g_warzone' };
 
@@ -142,7 +142,7 @@ async function netConnect(code) {
   ch.on('broadcast', { event: 'act' }, ({ payload }) => { if (payload.round === NET.round) NET.queue.push(payload); });
   ch.on('broadcast', { event: 'seat' }, ({ payload }) => { if (NET.seats[payload.g]) NET.seats[payload.g].bot = true; });
   ch.on('broadcast', { event: 'emo' }, ({ payload }) => { if (typeof emoRecv === 'function') emoRecv(payload); });
-  ch.on('broadcast', { event: 'lobby' }, () => { if (NET.on && !NET.isHost && NET.inGame) netBackToLobby(); });
+  ch.on('broadcast', { event: 'lobby' }, () => { if (NET.on && !NET.isHost && NET.inGame && !ST.overlay) netBackToLobby(); });   // masih lihat hasil: tunggu ditutup
   if (!(await netSubscribe(ch))) throw new Error('net');
   await wait(1400);                                     // tunggu daftar orang di room terkirim
 }
@@ -270,6 +270,7 @@ function netOnStart(p) {
   if (me < 0) return;                                   // tidak kebagian kursi
   Object.assign(NET, { start: p, seats: p.seats, mySeat: me, round: p.round, game: p.game, n: p.n, queue: [], inGame: true,
     rounds: p.rounds || 3, rnd: p.rnd || 1, wins: JSON.parse(JSON.stringify(p.wins || {})) });
+  if (NET.rnd === 1) NET.hist = [];
   logLine(t('on_rnd_of', { r: NET.rnd, t: NET.rounds }));
   document.querySelector('#btns [data-act=restart]').style.display = 'none';
   netHide();
@@ -284,6 +285,16 @@ function netOnStart(p) {
     });
   } else fadeSwap(() => { ST.mode = p.game; showDeal(p.n); });
 }
+// hasil akhir pertandingan: pemenang tiap ronde + juara (tulisan besar). Ditutup -> kembali ke lobby.
+function netFinalResult() {
+  const st = netStandings(), top = st[0] ? st[0].w : 0, champs = st.filter(x => x.w === top);
+  const meWin = champs.some(x => x.name === NET.seats[NET.mySeat].name);
+  const big = t('on_final', { name: champs.map(x => x.name).join(', '), w: top });
+  const rounds = (NET.hist || []).sort((a, b) => a.r - b.r).map(h => t('on_round_n', { r: h.r, name: h.names })).join('\n');
+  NET.final = true;
+  showOverlay(meWin ? t('win') : t('lose'), rounds, '', meWin, big);
+  NET.final = false;
+}
 // satu game selesai (online): tampilkan YOU WIN! / YOU LOST!, lalu ronde berikutnya otomatis
 function netRoundEnd(win) {
   ST.active = false; ST.busy = false;
@@ -293,7 +304,7 @@ function netRoundEnd(win) {
   setTimeout(() => {
     if (!NET.on || NET.round !== round) return;
     if (NET.rnd < NET.rounds) { if (NET.isHost) netHostStart(); }      // host memulai ronde berikutnya
-    else netBackToLobby();                                                // pertandingan selesai: ke lobby (JUARA)
+    else netFinalResult();                                                // pertandingan selesai: kotak hasil akhir
   }, 2900);
 }
 // selesai main: kembali ke lobby (room tetap terbuka)
@@ -323,6 +334,8 @@ function netRoundWin(locals) {
     }
   }
   const names = locals.map(l => ST.players[l].name).join(', ');
+  NET.hist = NET.hist || [];
+  if (!NET.hist.some(h => h.r === NET.rnd)) NET.hist.push({ r: NET.rnd, names });
   logLine(t('on_rnd_line', { r: NET.rnd, t: NET.rounds, name: names }));
   const tab = Object.values(NET.wins).sort((a, b) => b.w - a.w).map(w => `${w.name} ${w.w}`).join(' • ');
   return `\n${t('on_rnd_of', { r: NET.rnd, t: NET.rounds })} — ${tab}`;

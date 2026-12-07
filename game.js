@@ -663,9 +663,9 @@ function drawDialog() {
 function dialogHit(x, y) { let r = -1; dlgButtons().forEach(([bx, by], i) => { if (Math.abs(x - bx) <= ST.dialog.bw / 2 + 6 && Math.abs(y - by) <= 30) r = i; }); return r; }
 
 // ======================= POP UP MENANG / KALAH =======================
-function showOverlay(title, summary, detail, win) {
-  if (typeof NET !== 'undefined' && NET.on && NET.inGame) { netRoundEnd(win); return; }   // online: langsung YOU WIN / YOU LOST
-  const o = { title, summary, detail, win, oy: -650, alpha: 0, rib: 0, swing: 0, t0: now(), conf: null };
+function showOverlay(title, summary, detail, win, big = '') {
+  if (typeof NET !== 'undefined' && NET.on && NET.inGame && !NET.final) { netRoundEnd(win); return; }   // online: langsung YOU WIN / YOU LOST
+  const o = { title, summary, detail, win, big, oy: -650, alpha: 0, rib: 0, swing: 0, t0: now(), conf: null };
   ST.overlay = o;
   playSound(win ? 'win' : 'lose');
   const g = GEN;
@@ -693,12 +693,20 @@ function drawOverlay(dtf) {
   const bx1 = CW / 2 - 420, bx2 = CW / 2 + 420, by1 = 150 + o.oy, by2 = 620 + o.oy, tx = bx1 + 235;
   const pfill = o.win ? PURP : '#4a4e69';
   toonPanel(bx1, by1, bx2, by2, pfill);
-  text(o.title, tx + (o.win ? 0 : 22), by1 + 68, 44, YEL, { stroke: 3 });
-  const LH = 22 * 1.32, DATA_Y = by1 + 124;
-  const LIST_Y = DATA_Y + o.summary.split('\n').length * LH + 10;
-  const dataBottom = LIST_Y + o.detail.split('\n').length * LH;
-  text(o.summary, bx1 + 48, DATA_Y, 22, '#fff', { stroke: 2, align: 'left', base: 'top' });
-  text(o.detail, bx1 + 48, LIST_Y, 22, '#fff', { stroke: 2, align: 'left', base: 'top' });
+  const ox = o.big ? 28 : 0, oy = o.big ? 26 : 0;          // hasil akhir online: isi sedikit turun & ke kanan
+  text(o.title, tx + (o.win ? 0 : 22) + ox, by1 + 68 + oy, 44, YEL, { stroke: 3 });
+  // hasil akhir online: baris besar (juara) di atas, lalu pemenang tiap ronde
+  const fs = 22, LH = fs * 1.32, BIG = o.big ? 38 : 0, DATA_Y = by1 + (o.big ? 112 : 124) + (o.big ? BIG + 14 : 0) + oy, DX = bx1 + 48 + ox;
+  if (o.big) text(o.big, DX, by1 + 112 + oy, BIG, o.win ? YEL : '#ffd6a0', { stroke: 3, align: 'left', base: 'top' });
+  // lebih dari 3 baris ronde: ronde 4 dst pindah ke kolom kanan (tinggi tidak bertambah)
+  let col1 = o.summary, col2 = '';
+  if (o.big) { const ls = o.summary.split('\n'); col1 = ls.slice(0, 3).join('\n'); col2 = ls.slice(3).join('\n'); }
+  const nLines = s => s ? s.split('\n').length : 0;
+  const LIST_Y = DATA_Y + nLines(col1) * LH + (o.detail ? 10 : 0);
+  const dataBottom = LIST_Y + nLines(o.detail) * LH;
+  text(col1, DX, DATA_Y, fs, '#fff', { stroke: 2, align: 'left', base: 'top' });
+  if (col2) text(col2, DX + measure(col1, fs) + 44, DATA_Y, fs, '#fff', { stroke: 2, align: 'left', base: 'top' });
+  if (o.detail) text(o.detail, bx1 + 48, LIST_Y, fs, '#fff', { stroke: 2, align: 'left', base: 'top' });
   // karakter: fade in, pas di garis kanan & bawah, terpotong rapi di dalam kotak
   const im = o.win ? IMG.win : IMG.lose;
   if (imgReady(im) && o.alpha > 0) {
@@ -711,12 +719,13 @@ function drawOverlay(dtf) {
   }
   // pita di bawah nilai
   if (o.rib > 0) {
-    const r = o.win ? { text: t('cheer_win'), px: 34, fill: YEL, tail: RED, tcol: RED, stroke: 2, angle: 3 }
-      : { text: t('cheer_lose'), px: 18, fill: DISC_C, tail: PURP, tcol: INK, stroke: 0, angle: 3 };
-    const [rw, rh] = ribbonSize(r.text, r.px), left = bx1 + 48, th = r.angle * Math.PI / 180, rcx = left + 18 + rw / 2;
-    const dataW = Math.max(measure(o.summary, 22), measure(o.detail, 22));
+    const r = o.win ? { text: t('cheer_win'), px: o.big ? 46 : 34, fill: YEL, tail: RED, tcol: RED, stroke: 2, angle: 3 }
+      : { text: t('cheer_lose'), px: o.big ? 22 : 18, fill: DISC_C, tail: PURP, tcol: INK, stroke: 0, angle: 3 };
+    const [rw, rh] = ribbonSize(r.text, r.px), left = bx1 + 48 + ox, th = r.angle * Math.PI / 180, rcx = left + 18 + rw / 2;
+    const dataW = Math.max(measure(o.summary, fs), measure(o.detail, fs));
     const xr = Math.min(left + dataW, rcx + rw / 2);
-    const rcy = dataBottom + 6 + rh / 2 * Math.cos(th) + Math.max(0, xr - rcx) * Math.sin(th) + 3;
+    let rcy = dataBottom + 6 + rh / 2 * Math.cos(th) + Math.max(0, xr - rcx) * Math.sin(th) + 3;
+    if (o.big) rcy = Math.max(rcy, by2 - 108);              // hasil akhir online: pita turun ke bagian bawah kotak
     const bob = (S.anim && o.rib >= 1) ? Math.round(Math.sin(now() / 1000 * 2.4 + 1) * 3) : 0;
     drawRibbon(rcx, rcy + bob, o.rib, r.angle + o.swing, r);
   }
