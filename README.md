@@ -41,7 +41,10 @@ Di menu: **Main Baru → pilih game (7 Spade / Capsa / War Zone / Domino) → pi
 ## Main Online (bareng teman)
 
 - Di halaman utama, tombol **🌐 Online** (di bawah Main Baru): pilih **Create Room** atau **Join Room**, lalu isi **username** (tampil di meja).
-- **Create Room**: pilih game, jumlah pemain (2-4) dan buat **kode 5 karakter** (huruf + angka, atau tekan Acak). Bagikan kodenya ke teman.
+- **Create Room**: pilih game, jumlah pemain (2-4) dan **jenis room**:
+  - **Global**: tanpa kode, room tampil di daftar Global sehingga siapa pun bisa gabung.
+  - **Private Room**: buat **kode 5 karakter** (huruf + angka, atau tekan Acak) dan bagikan ke teman.
+- **Global**: daftar room global yang terbuka (game, pembuat room, jumlah orang). Isi username lalu tekan GABUNG.
 - **Join Room**: isi username dan kode dari temanmu.
 - Di lobby, pembuat room (host) menekan **MULAI**. Kursi kosong dimainkan PC.
 - Pemain yang keluar di tengah game otomatis digantikan PC. Kalau host keluar, room ditutup.

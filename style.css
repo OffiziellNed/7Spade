@@ -138,3 +138,15 @@ body.compact #emoBar{top:calc(54px + env(safe-area-inset-top));right:calc(8px + 
   box-shadow:2px 3px 0 var(--ink);cursor:pointer;padding:0;transition:transform .08s}
 #emoBar .emo:active{transform:translate(2px,3px);box-shadow:0 0 0 var(--ink)}
 body.compact #emoBar .emo{width:42px;height:42px;font-size:24px}
+
+/* ---------- room global ---------- */
+.onhint{color:#cfe9d8;font-size:13px;text-align:center}
+.oncodebig.pub{letter-spacing:1px;background:var(--sky)}
+.glist{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px;max-height:46vh;overflow-y:auto}
+.gitem{display:flex;align-items:center;gap:10px;background:var(--bar2);border:3px solid var(--ink);border-radius:12px;padding:8px 10px;box-shadow:3px 4px 0 var(--ink)}
+.gitem.dis{opacity:.6}
+.ginfo{flex:1;display:flex;flex-direction:column;line-height:1.25}.ginfo b{font-size:17px;color:var(--yel)}.ginfo span{font-size:14px;color:#fff}
+.gcnt{font-size:16px;color:#fff;white-space:nowrap}
+#online .gitem .tb{min-width:96px;font-size:15px;padding:6px 12px}
+body.compact .glist{max-height:40vh;gap:5px}body.compact .gitem{padding:5px 8px}body.compact .ginfo b{font-size:14px}body.compact .ginfo span,body.compact .gcnt{font-size:12px}
+body.compact #online .gitem .tb{min-width:70px;font-size:12px;padding:4px 8px}

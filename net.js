@@ -24,7 +24,10 @@ Object.assign(TXT.en, {
   e_taken: 'That code is already in use, pick another one', e_notfound: 'Room not found. Check the code.',
   e_started: 'That room is already playing', e_full: 'That room is full', e_net: 'Cannot connect. Check your internet.',
   e_hostleft: 'The host left the room', on_left: '{name} left - a PC takes over', on_joined: '{name} joined the room',
-  bot: 'PC',
+  bot: 'PC', on_global: 'Global', on_type: 'Room type', on_t_global: 'GLOBAL ROOMS', on_priv: 'Private Room', on_pub: 'Global',
+  on_pub_hint: 'Anyone can see & join this room from the Global list', on_code_priv: 'Private Room code (5 letters & numbers)',
+  on_g_empty: 'No global rooms yet. Make one: Create Room → Global', on_g_join: 'JOIN', on_g_full: 'FULL', on_g_play: 'PLAYING',
+  on_g_by: 'by', on_back: 'BACK', on_g_look: 'Looking for rooms…', on_pub_badge: 'GLOBAL',
 });
 Object.assign(TXT.id, {
   g_online: '🌐 Online', h_online: 'Online', on_create: 'Create Room', on_join: 'Join Room',
@@ -37,7 +40,10 @@ Object.assign(TXT.id, {
   e_taken: 'Kode itu sedang dipakai, pilih kode lain', e_notfound: 'Room tidak ditemukan. Cek lagi kodenya.',
   e_started: 'Room itu sedang bermain', e_full: 'Room itu sudah penuh', e_net: 'Gagal tersambung. Cek internetmu.',
   e_hostleft: 'Host keluar dari room', on_left: '{name} keluar - diganti PC', on_joined: '{name} masuk room',
-  bot: 'PC',
+  bot: 'PC', on_global: 'Global', on_type: 'Jenis room', on_t_global: 'ROOM GLOBAL', on_priv: 'Private Room', on_pub: 'Global',
+  on_pub_hint: 'Semua orang bisa melihat & gabung room ini dari daftar Global', on_code_priv: 'Kode Private Room (5 huruf & angka)',
+  on_g_empty: 'Belum ada room global. Buat sendiri: Create Room → Global', on_g_join: 'GABUNG', on_g_full: 'PENUH', on_g_play: 'SEDANG MAIN',
+  on_g_by: 'oleh', on_back: 'KEMBALI', on_g_look: 'Mencari room…', on_pub_badge: 'GLOBAL',
 });
 const NET_GAMES = { seven: 'g_seven', domino: 'g_domino', capsa: 'g_capsa', warzone: 'g_warzone' };
 
@@ -133,19 +139,65 @@ async function netConnect(code) {
   ch.on('broadcast', { event: 'seat' }, ({ payload }) => { if (NET.seats[payload.g]) NET.seats[payload.g].bot = true; });
   ch.on('broadcast', { event: 'emo' }, ({ payload }) => { if (typeof emoRecv === 'function') emoRecv(payload); });
   ch.on('broadcast', { event: 'lobby' }, () => { if (NET.on && !NET.isHost && NET.inGame) netBackToLobby(); });
-  const ok = await new Promise(res => {
+  if (!(await netSubscribe(ch))) throw new Error('net');
+  await wait(1400);                                     // tunggu daftar orang di room terkirim
+}
+function netSubscribe(ch) {
+  return new Promise(res => {
     const tm = setTimeout(() => res(false), 9000);
     ch.subscribe(st => { if (st === 'SUBSCRIBED') { clearTimeout(tm); res(true); } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { clearTimeout(tm); res(false); } });
   });
-  if (!ok) throw new Error('net');
-  await wait(1400);                                     // tunggu daftar orang di room terkirim
 }
 
-async function netCreate(name, game, n, code) {
+// ======================= DAFTAR ROOM GLOBAL =======================
+// Satu channel bersama "LOBBY": host room global mengumumkan room-nya lewat presence
+// (nama host, game, jumlah orang). Siapa pun yang membuka menu Global melihat daftarnya.
+const GLOBAL = { ch: null, rooms: [], listed: false, opening: null };
+async function globalOpen() {
+  if (GLOBAL.ch) return true;
+  if (GLOBAL.opening) return GLOBAL.opening;
+  GLOBAL.opening = (async () => {
+    const ch = await netChannel('LOBBY');
+    ch.on('presence', { event: 'sync' }, globalSync);
+    const ok = await netSubscribe(ch);
+    if (ok) GLOBAL.ch = ch; else try { ch.unsubscribe(); } catch (e) { }
+    GLOBAL.opening = null;
+    return ok;
+  })();
+  return GLOBAL.opening;
+}
+function globalClose() {
+  if (!GLOBAL.ch || GLOBAL.listed) return;               // host room global tetap terhubung
+  try { GLOBAL.ch.unsubscribe(); } catch (e) { }
+  GLOBAL.ch = null; GLOBAL.rooms = [];
+}
+function globalSync() {
+  const st = GLOBAL.ch ? GLOBAL.ch.presenceState() : {}, out = [];
+  for (const k in st) { const m = st[k] && st[k][0]; if (m && m.room) out.push(m); }
+  GLOBAL.rooms = out.sort((a, b) => (a.started - b.started) || (a.t - b.t));
+  if (UI.screen === 'global') netRenderGlobal();
+}
+// host mengumumkan / memperbarui room-nya di daftar global
+async function globalPublish() {
+  if (!NET.on || !NET.isHost || !NET.pub) return;
+  if (!(await globalOpen())) return;
+  GLOBAL.listed = true;
+  GLOBAL.ch.track({ id: NET.id, room: NET.code, host: NET.name, game: NET.game, n: NET.n,
+    count: Math.min(NET.members.length || 1, NET.n), started: !!NET.inGame, t: NET.pubT });
+}
+function globalUnpublish() {
+  if (!GLOBAL.listed) return;
+  GLOBAL.listed = false;
+  try { GLOBAL.ch && GLOBAL.ch.untrack(); } catch (e) { }
+  globalClose();
+}
+
+async function netCreate(name, game, n, code, pub = false) {
   await netConnect(code);
   if (netMembers().length) { netDisconnect(); throw new Error('taken'); }
-  Object.assign(NET, { on: true, isHost: true, name, game, n, round: 0, inGame: false });
+  Object.assign(NET, { on: true, isHost: true, name, game, n, round: 0, inGame: false, pub, pubT: Date.now() });
   await NET.ch.track({ id: NET.id, name, host: true, joined: Date.now(), game, n, started: false });
+  if (pub) globalPublish();
 }
 async function netJoin(name, code) {
   await netConnect(code);
@@ -158,8 +210,9 @@ async function netJoin(name, code) {
   await NET.ch.track({ id: NET.id, name, host: false, joined: Date.now() });
 }
 function netDisconnect() {
+  globalUnpublish();
   try { if (NET.ch) { NET.ch.untrack && NET.ch.untrack(); NET.ch.unsubscribe(); } } catch (e) { }
-  Object.assign(NET, { on: false, ch: null, isHost: false, members: [], seats: [], start: null, queue: [], inGame: false, hadHost: false });
+  Object.assign(NET, { on: false, ch: null, isHost: false, members: [], seats: [], start: null, queue: [], inGame: false, hadHost: false, pub: false, joinedPub: false });
   document.querySelector('#btns [data-act=restart]').style.display = '';
 }
 function netLeave() { netDisconnect(); netHide(); }
@@ -182,6 +235,7 @@ function netOnSync() {
   const hostNow = now_.some(m => m.host);
   if (!NET.isHost && NET.hadHost && !hostNow) { netFail(t('e_hostleft')); return; }
   NET.hadHost = hostNow;
+  if (NET.isHost && NET.pub) globalPublish();          // jumlah orang di daftar global ikut berubah
   if (UI.screen === 'lobby') netRenderLobby();
 }
 
@@ -197,6 +251,7 @@ function netHostStart() {
   for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
   const p = { game: NET.game, n: NET.n, seats, deck, starter: Math.floor(Math.random() * NET.n), round: NET.round + 1 };
   netSend('start', p);
+  NET.inGame = true; globalPublish();
   NET.ch.track({ id: NET.id, name: NET.name, host: true, joined: 0, game: NET.game, n: NET.n, started: true });
   netOnStart(p);
 }
@@ -211,7 +266,7 @@ function netOnStart(p) {
 // selesai main: kembali ke lobby (room tetap terbuka)
 function netBackToLobby() {
   NET.inGame = false;
-  if (NET.isHost) { NET.ch.track({ id: NET.id, name: NET.name, host: true, joined: 0, game: NET.game, n: NET.n, started: false }); netSend('lobby', {}); }
+  if (NET.isHost) { NET.ch.track({ id: NET.id, name: NET.name, host: true, joined: 0, game: NET.game, n: NET.n, started: false }); netSend('lobby', {}); globalPublish(); }
   fadeSwap(() => { showMenu(true); netShow('lobby'); });
 }
 function netFail(msg) {
@@ -260,7 +315,7 @@ function netPump() {
 setInterval(netPump, 80);
 
 // ======================= TAMPILAN (form & lobby) =======================
-const UI = { screen: null, game: 'capsa', n: 4 };
+const UI = { screen: null, game: 'capsa', n: 4, pub: false };
 const netEl = (() => {
   const d = document.createElement('div');
   d.id = 'online'; d.className = 'modal hidden';
@@ -271,7 +326,7 @@ const netEl = (() => {
 const netBox = netEl.querySelector('.box');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function netModalOpen() { return !netEl.classList.contains('hidden'); }
-function netHide() { netEl.classList.add('hidden'); UI.screen = null; }
+function netHide() { if (UI.screen === 'global') globalClose(); netEl.classList.add('hidden'); UI.screen = null; }
 function netSavedName() { try { return localStorage.getItem('sevenScop.name') || ''; } catch (e) { return ''; } }
 function netRandCode() {
   const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ', D = '23456789', A = L + D;
@@ -289,8 +344,10 @@ function netShow(screen, msg) {
       <div class="onrow"><span>${t('on_name')}</span><input id="onName" maxlength="10" autocomplete="off" placeholder="${t('on_name_ph')}" value="${esc(netSavedName())}"></div>
       ${create ? `
       <div class="onrow"><span>${t('on_game')}</span><div class="onpick" id="onGame">${Object.keys(NET_GAMES).map(g => `<button class="tb ${g === UI.game ? 'yel' : 'off'}" data-g="${g}">${esc(t(NET_GAMES[g]))}</button>`).join('')}</div></div>
-      <div class="onrow"><span>${t('on_players')}</span><div class="onpick" id="onN">${[2, 3, 4].map(k => `<button class="tb ${k === UI.n ? 'yel' : 'off'}" data-n="${k}">${k}</button>`).join('')}</div></div>` : ''}
-      <div class="onrow"><span>${t('on_code')}</span><div class="oncode"><input id="onCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('on_code_ph')}">${create ? `<button class="tb sky" id="onRand">${t('on_rand')}</button>` : ''}</div></div>
+      <div class="onrow"><span>${t('on_players')}</span><div class="onpick" id="onN">${[2, 3, 4].map(k => `<button class="tb ${k === UI.n ? 'yel' : 'off'}" data-n="${k}">${k}</button>`).join('')}</div></div>
+      <div class="onrow"><span>${t('on_type')}</span><div class="onpick" id="onType"><button class="tb ${UI.pub ? 'yel' : 'off'}" data-p="1">🌐 ${t('on_pub')}</button><button class="tb ${UI.pub ? 'off' : 'yel'}" data-p="0">🔒 ${t('on_priv')}</button></div></div>` : ''}
+      <div class="onrow" id="onCodeRow"><span>${create ? t('on_code_priv') : t('on_code')}</span><div class="oncode"><input id="onCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('on_code_ph')}">${create ? `<button class="tb sky" id="onRand">${t('on_rand')}</button>` : ''}</div></div>
+      ${create ? `<div class="onrow onhint" id="onPubHint">${t('on_pub_hint')}</div>` : ''}
       <div class="onerr" id="onErr"></div>
       <div class="onbtns"><button class="tb pink" id="onCancel">${t('on_cancel')}</button><button class="tb green" id="onGo">${t(create ? 'on_do_create' : 'on_do_join')}</button></div>`;
     const code = netBox.querySelector('#onCode');
@@ -299,12 +356,23 @@ function netShow(screen, msg) {
       netBox.querySelectorAll('#onGame button').forEach(b => b.onclick = () => { UI.game = b.dataset.g; netBox.querySelectorAll('#onGame button').forEach(x => x.className = 'tb ' + (x === b ? 'yel' : 'off')); });
       netBox.querySelectorAll('#onN button').forEach(b => b.onclick = () => { UI.n = +b.dataset.n; netBox.querySelectorAll('#onN button').forEach(x => x.className = 'tb ' + (x === b ? 'yel' : 'off')); });
       netBox.querySelector('#onRand').onclick = () => { code.value = netRandCode(); };
+      const typeUi = () => {
+        netBox.querySelector('#onCodeRow').style.display = UI.pub ? 'none' : '';
+        netBox.querySelector('#onPubHint').style.display = UI.pub ? '' : 'none';
+        netBox.querySelectorAll('#onType button').forEach(x => x.className = 'tb ' + ((x.dataset.p === '1') === UI.pub ? 'yel' : 'off'));
+      };
+      netBox.querySelectorAll('#onType button').forEach(b => b.onclick = () => { UI.pub = b.dataset.p === '1'; typeUi(); });
+      typeUi();
     }
     netBox.querySelector('#onCancel').onclick = netHide;
     netBox.querySelector('#onGo').onclick = () => netSubmit(create);
     netBox.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') netSubmit(create); e.stopPropagation(); }));
   } else if (screen === 'lobby') {
+    globalClose();
     netRenderLobby();
+  } else if (screen === 'global') {
+    netRenderGlobal(true);
+    globalOpen().then(ok => { if (ok) setTimeout(() => netRenderGlobal(), 1200); if (!ok && UI.screen === 'global') { const e = netBox.querySelector('#onErr'); if (e) e.textContent = t('e_net'); } });
   } else if (screen === 'msg') {
     netBox.innerHTML = `<h2>${t('h_online').toUpperCase()}</h2><p class="onmsg">${esc(msg)}</p><div class="onbtns"><button class="tb yel" id="onOk">${t('ok')}</button></div>`;
     netBox.querySelector('#onOk').onclick = netHide;
@@ -312,19 +380,53 @@ function netShow(screen, msg) {
 }
 async function netSubmit(create) {
   const err = netBox.querySelector('#onErr'), go = netBox.querySelector('#onGo');
-  const name = netBox.querySelector('#onName').value.trim().slice(0, 10), code = netBox.querySelector('#onCode').value.trim();
+  const name = netBox.querySelector('#onName').value.trim().slice(0, 10), pub = create && UI.pub;
+  const code = pub ? netRandCode() : netBox.querySelector('#onCode').value.trim();   // room global: kode dibuat otomatis
   if (!name) { err.textContent = t('e_name'); return; }
   if (!codeOk(code)) { err.textContent = t('e_code'); return; }
   try { localStorage.setItem('sevenScop.name', name); } catch (e) { }
   err.textContent = t('on_connecting'); go.disabled = true;
   try {
-    if (create) await netCreate(name, UI.game, UI.n, code); else await netJoin(name, code);
+    if (create) await netCreate(name, UI.game, UI.n, code, pub); else await netJoin(name, code);
     netShow('lobby');
   } catch (e) {
     console.warn(e);
     err.textContent = t({ taken: 'e_taken', notfound: 'e_notfound', started: 'e_started', full: 'e_full' }[e.message] || 'e_net');
     go.disabled = false;
   }
+}
+function netRenderGlobal(first) {
+  if (UI.screen !== 'global') return;
+  if (first || !netBox.querySelector('#gWrap')) {
+    netBox.innerHTML = `
+      <h2>🌐 ${t('on_t_global')}</h2>
+      <div class="onrow"><span>${t('on_name')}</span><input id="onName" maxlength="10" autocomplete="off" placeholder="${t('on_name_ph')}" value="${esc(netSavedName())}"></div>
+      <div id="gWrap"></div>
+      <div class="onerr" id="onErr"></div>
+      <div class="onbtns"><button class="tb pink" id="onCancel">${t('on_back')}</button></div>`;
+    netBox.querySelector('#onCancel').onclick = netHide;
+    netBox.querySelector('#onName').addEventListener('keydown', e => e.stopPropagation());
+  }
+  // hanya daftar room yang diperbarui (input username tidak ikut ter-reset)
+  const wrap = netBox.querySelector('#gWrap');
+  const list = GLOBAL.rooms.map(r => {
+    const full = r.count >= r.n, busy = r.started, dis = full || busy;
+    return `<li class="gitem${dis ? ' dis' : ''}"><div class="ginfo"><b>${esc(t(NET_GAMES[r.game] || 'g_capsa'))}</b>
+      <span>👑 ${esc(r.host)}</span></div><div class="gcnt">👥 ${r.count}/${r.n}</div>
+      <button class="tb ${dis ? 'off' : 'green'}" data-room="${esc(r.room)}" ${dis ? 'disabled' : ''}>${busy ? t('on_g_play') : full ? t('on_g_full') : t('on_g_join')}</button></li>`;
+  }).join('');
+  wrap.innerHTML = list ? `<ul class="glist">${list}</ul>` : `<p class="onmsg">${GLOBAL.ch ? t('on_g_empty') : t('on_g_look')}</p>`;
+  wrap.querySelectorAll('button[data-room]').forEach(b => b.onclick = async () => {
+    const err = netBox.querySelector('#onErr'), ni = netBox.querySelector('#onName'), name = ni.value.trim().slice(0, 10);
+    if (!name) { err.textContent = t('e_name'); ni.focus(); return; }
+    try { localStorage.setItem('sevenScop.name', name); } catch (e) { }
+    err.textContent = t('on_connecting'); wrap.querySelectorAll('button').forEach(x => x.disabled = true);
+    try { await netJoin(name, b.dataset.room); NET.joinedPub = true; netShow('lobby'); }
+    catch (e) {
+      err.textContent = t({ notfound: 'e_notfound', started: 'e_started', full: 'e_full' }[e.message] || 'e_net');
+      wrap.querySelectorAll('button').forEach(x => x.disabled = x.classList.contains('off'));
+    }
+  });
 }
 function netRenderLobby() {
   if (UI.screen !== 'lobby') return;
@@ -335,7 +437,7 @@ function netRenderLobby() {
       : `<li class="empty">${t('on_empty')}</li>`);
   }
   netBox.innerHTML = `
-    <h2>${t('on_lobby')} <span class="oncodebig">${esc(NET.code)}</span></h2>
+    <h2>${t('on_lobby')} ${NET.pub || NET.joinedPub ? `<span class="oncodebig pub">🌐 ${t('on_pub_badge')}</span>` : `<span class="oncodebig">${esc(NET.code)}</span>`}</h2>
     <p class="ongame">${esc(t(NET_GAMES[NET.game]))} • ${NET.n} ${S.lang === 'id' ? 'pemain' : 'players'}</p>
     <ol class="onlist">${rows.join('')}</ol>
     <p class="onmsg">${NET.isHost ? t('on_wait_more') : t('on_wait_host')}</p>
@@ -345,7 +447,7 @@ function netRenderLobby() {
 }
 
 // untuk pengujian otomatis
-window.__NET = { NET, netCreate, netJoin, netHostStart, netLeave, netShow, netMembers, netL, netG };
+window.__NET = { GLOBAL, globalOpen, NET, netCreate, netJoin, netHostStart, netLeave, netShow, netMembers, netL, netG };
 
 // tab/aplikasi ditutup: keluar dari room supaya pemain lain langsung tahu
 window.addEventListener('pagehide', () => { if (NET.on) netDisconnect(); });

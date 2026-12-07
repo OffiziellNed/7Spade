@@ -922,6 +922,7 @@ function menuOnline(sel = 0) {
   setMenu('h_online', [
     { lab: () => t('on_create'), act: () => netShow('create'), style: 'main' },
     { lab: () => t('on_join'), act: () => netShow('join'), style: 'main' },
+    { lab: () => '🌐 ' + t('on_global'), act: () => netShow('global'), style: 'online' },
     { lab: () => t('back'), act: () => menuMain(1), style: 'back' },
   ], sel);
 }
