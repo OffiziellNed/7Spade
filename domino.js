@@ -338,7 +338,7 @@ function drawDominoGame(dtf) {
   [[0, SKY_TOP], [0.45, SKY_MID], [0.66, SKY_LOW], [0.70, FLOOR], [1, '#2a1c3e']].forEach(([a, c]) => gr.addColorStop(a, c));
   ctx.fillStyle = gr; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
   toonPanel(...BOARD_BOX, PANEL); toonPanel(...RIGHT_BOX, PANEL); toonPanel(...DOM_YOU, PANEL_H);
-  text(t('your_cards'), YOU_X, 556, 18, YEL, { stroke: 2, align: 'left' });
+  text(youCardsLabel(), YOU_X, 556, 18, YEL, { stroke: 2, align: 'left' });
   text(t('dom_hint'), DOM_YOU[0] + 84, DOM_YOU[3] - 24, 14, '#e0ffe9', { stroke: 1.5, align: 'left' });   // petunjuk di sudut kiri bawah
 
   // rantai domino

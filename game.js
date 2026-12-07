@@ -95,6 +95,12 @@ function sevenSeat(i) {
   const k = ST.players.length - 1, top = RIGHT_BOX[1] + 12, h = (RIGHT_BOX[3] - RIGHT_BOX[1] - 24) / Math.max(1, k);
   return [(RIGHT_BOX[0] + RIGHT_BOX[2]) / 2, top + h * (i - 1) + h / 2, h];
 }
+// judul panel kartu: "<USERNAME> CARDS" (kalau belum ada username -> "YOUR CARDS"/"KARTU KAMU")
+function youCardsLabel() {
+  let nm = '';
+  try { nm = (typeof NET !== 'undefined' && NET.on && ST.players[0]) ? ST.players[0].name : netSavedName(); } catch (e) { }
+  return nm ? (nm + ' CARDS').toUpperCase() : t('your_cards');
+}
 const YOU_X = 140;          // judul "KARTU KAMU" (di kirinya ada tempat emoticon)
 const SEVEN_STATS = [1090, 534, HAND_BOX[2] - 18, HAND_BOX[3] - 18];          // panel skor besar di kanan bawah
 const SEVEN_DEAD = () => [(SEVEN_STATS[0] + SEVEN_STATS[2]) / 2 + 52, SEVEN_STATS[3] - 30];   // 💀 kartu buangan kamu
@@ -762,7 +768,7 @@ function drawGame(dtf) {
   toonPanel(...BOARD_BOX, PANEL); toonPanel(...RIGHT_BOX, PANEL); toonPanel(...HAND_BOX, PANEL_H);
   // ikon jenis kartu besar di kiri tiap baris (tanpa tulisan): hati & wajik merah, sekop & keriting hitam
   SUITS.forEach((s, i) => drawSuit(s, 100, ROW_Y[i], 56, isRed(s) ? RED : INK));
-  text(t('your_cards'), YOU_X, ST.youY || 556, 18, YEL, { stroke: 2, align: 'left' });
+  text(youCardsLabel(), YOU_X, ST.youY || 556, 18, YEL, { stroke: 2, align: 'left' });
 
   // papan
   for (const s of SUITS) {

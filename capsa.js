@@ -442,8 +442,8 @@ function drawCapsa(dtf) {
   [[0, SKY_TOP], [0.45, SKY_MID], [0.66, SKY_LOW], [0.70, FLOOR], [1, '#2a1c3e']].forEach(([a, c]) => gr.addColorStop(a, c));
   ctx.fillStyle = gr; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
   toonPanel(...CAP_BOARD, PANEL); toonPanel(...CAP_YOU, PANEL_H); toonPanel(...CAP_ACT, PANEL_H);
-  text(t('your_cards'), YOU_X, 556, 18, YEL, { stroke: 2, align: 'left' });
-  text(CAP.war ? t('wz_pick') : t('cap_pick'), YOU_X + 20 + measure(t('your_cards'), 18), 557, 14, '#e0ffe9', { stroke: 1.5, align: 'left' });
+  text(youCardsLabel(), YOU_X, 556, 18, YEL, { stroke: 2, align: 'left' });
+  text(CAP.war ? t('wz_pick') : t('cap_pick'), YOU_X + 20 + measure(youCardsLabel(), 18), 557, 14, '#e0ffe9', { stroke: 1.5, align: 'left' });
 
   capDrawPile();
   for (let i = 1; i < ST.players.length; i++) capDrawSeat(i);
