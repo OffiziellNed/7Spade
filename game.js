@@ -151,7 +151,7 @@ const dur = ms => S.anim ? ms / mult() : 0;
 
 // ======================= ASET =======================
 const IMG = {};
-for (const [k, f] of Object.entries({ menu: 'menu.jpg', deal: 'deal.jpg', dealDomino: 'deal_domino.jpg', dealLudo: 'deal_ludo.jpg', dealScatter: 'deal_scatter.jpg', logo: 'logo.png', win: 'win.png', lose: 'lose.png' })) {
+for (const [k, f] of Object.entries({ menu: 'menu.jpg', deal: 'deal.jpg', dealDomino: 'deal_domino.jpg', dealLudo: 'deal_ludo.jpg', dealScatter: 'deal_scatter_v2.jpg', logo: 'logo.png', win: 'win.png', lose: 'lose.png' })) {
   const im = new Image(); im.src = 'assets/img/' + f; IMG[k] = im;
 }
 const SND = {};
