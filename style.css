@@ -328,3 +328,6 @@ body.compact .onstand{padding:4px 10px;margin-bottom:5px}body.compact .onstand b
 .scwords .scchip{font-size:13px;padding:2px 4px;min-width:0;border-width:2px;box-shadow:1px 2px 0 var(--ink);border-radius:9px}
 #scatGame.compact .scwords{gap:3px!important}
 #scatGame.compact .scwords .scchip{font-size:10.5px;padding:1px 3px}
+
+/* ronde final: pemain yang tidak seri diredupkan */
+.sccol.out{opacity:.38;filter:grayscale(.6)}
