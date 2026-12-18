@@ -151,7 +151,7 @@ const dur = ms => S.anim ? ms / mult() : 0;
 
 // ======================= ASET =======================
 const IMG = {};
-for (const [k, f] of Object.entries({ menu: 'menu.jpg', deal: 'deal.jpg', dealDomino: 'deal_domino.jpg', dealLudo: 'deal_ludo.jpg', logo: 'logo.png', win: 'win.png', lose: 'lose.png' })) {
+for (const [k, f] of Object.entries({ menu: 'menu.jpg', deal: 'deal.jpg', dealDomino: 'deal_domino.jpg', dealLudo: 'deal_ludo.jpg', dealScatter: 'deal_scatter.jpg', logo: 'logo.png', win: 'win.png', lose: 'lose.png' })) {
   const im = new Image(); im.src = 'assets/img/' + f; IMG[k] = im;
 }
 const SND = {};
@@ -1111,6 +1111,7 @@ function drawDeal() {
   const domino = ST.mode === 'domino';
   const ludo = ST.mode === 'ludo';                     // Ludo punya gambar loading sendiri
   if (ludo && imgReady(IMG.dealLudo)) drawCoverImage(IMG.dealLudo, 0);          // rata atas: topi tidak terpotong
+  else if (ST.mode === 'scatter' && imgReady(IMG.dealScatter)) drawCoverImage(IMG.dealScatter, 0.15);   // Scattergories: gambar sendiri
   else drawCoverImage(domino && imgReady(IMG.dealDomino) ? IMG.dealDomino : IMG.deal, domino ? 0.45 : 1 / 3);
   screenTransform();
   const el = (now() - ST.dealT0) / 1000, r = COMPACT ? 22 : 30, lw = COMPACT ? 6 : 8;
