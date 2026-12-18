@@ -31,7 +31,7 @@ Di menu: **Main Baru → pilih game (7 Spade / Capsa / War Zone / Domino) → pi
 
 ## Cara main Scattergories
 - Pilih kategori (Negara / Hewan / Buah, boleh lebih dari satu), 2–4 pemain, 3 atau 5 ronde.
-- Tiap ronde 60 detik: ketik nama sebanyak-banyaknya lalu Enter. Ada di daftar = +1 poin.
+- Tiap ronde sistem mengacak satu huruf. Selama 60 detik, ketik nama berawalan huruf itu lalu Enter. Ada di daftar = +1 poin.
 - Semua pemain menulis bersamaan: kata yang sudah disebut siapa pun tidak bisa dipakai pemain lain.
 - Poin dijumlah semua ronde, poin terbanyak menang. Daftar kata ada di `scatter_words.js`.
 

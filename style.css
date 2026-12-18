@@ -258,3 +258,73 @@ body.compact .onstand{padding:4px 10px;margin-bottom:5px}body.compact .onstand b
 @keyframes scblink{50%{transform:scale(1.25);box-shadow:0 0 0 4px var(--pink)}}
 .scdot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);margin-right:6px;vertical-align:-1px}
 .scdot.p0{background:var(--yel)}.scdot.p1{background:#8fe3ff}.scdot.p2{background:#ffa3c0}.scdot.p3{background:#c9b5ff}
+
+/* Scattergories v2: satu kolom, huruf ronde, baris pemain di bawah */
+#scatGame{grid-template-columns:1fr!important}
+#scatGame .scmain{gap:0}
+.sclet{display:flex;align-items:center;gap:8px;background:var(--pink);border:3px solid var(--ink);border-radius:14px;padding:2px 6px 2px 12px;box-shadow:3px 4px 0 var(--ink)}
+.sclet small{font-size:13px;color:#fff;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill}
+.sclet b{display:inline-block;min-width:40px;text-align:center;background:#fffaf0;color:var(--ink);border:3px solid var(--ink);border-radius:10px;font-size:30px;line-height:1.15;margin:2px 0}
+.scin{margin-top:2px}
+.scinl{display:flex;align-items:center;justify-content:center;min-width:52px;background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:14px;font-size:30px;box-shadow:3px 4px 0 var(--ink);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+.scfb{margin:6px 2px 6px}
+.scplayers{display:flex;gap:12px;margin-top:12px}
+.scrow{flex:1;min-width:0;display:flex!important;align-items:center;gap:10px;padding:6px 8px 6px 12px!important}
+.scwho{flex:1;min-width:0}
+.scnm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scrow .scpt{min-width:64px;text-align:center;background:var(--yel);color:var(--ink);border:3px solid var(--ink);border-radius:12px;font-size:36px;line-height:1.15;padding:0 8px;-webkit-text-stroke:0;box-shadow:2px 3px 0 var(--ink)}
+.scrow.p1 .scpt{background:#8fe3ff}.scrow.p2 .scpt{background:#ffa3c0}.scrow.p3 .scpt{background:#c9b5ff}
+/* animasi acak huruf */
+.scroll{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(18,52,36,.55);border-radius:18px;z-index:2}
+.scrollcap{font-size:26px;color:var(--yel);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;margin-bottom:10px}
+.scrolltile{width:170px;height:170px;display:flex;align-items:center;justify-content:center;background:#fffaf0;color:var(--ink);border:6px solid var(--ink);border-radius:30px;box-shadow:8px 10px 0 var(--ink);font-size:120px;line-height:1}
+.scrolltile.flip{animation:scflip .12s ease-out}
+.scrolltile.land{animation:scland .7s cubic-bezier(.3,1.9,.5,1);background:var(--yel)}
+@keyframes scflip{from{transform:translateY(-18px) rotateX(70deg)}to{transform:none}}
+@keyframes scland{0%{transform:scale(.4) rotate(-12deg)}60%{transform:scale(1.18) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+#scatGame.compact .sclet small{font-size:10px}#scatGame.compact .sclet b{font-size:20px;min-width:28px;border-width:2px}
+#scatGame.compact .scinl{font-size:20px;min-width:38px;border-width:2px}
+#scatGame.compact .scplayers{gap:6px;margin-top:6px}
+#scatGame.compact .scrow .scpt{font-size:22px;min-width:40px;border-width:2px}
+#scatGame.compact .scrolltile{width:110px;height:110px;font-size:76px;border-width:4px;border-radius:20px}
+#scatGame.compact .scrollcap{font-size:18px}
+/* keyboard HP terbuka: sembunyikan bagian yang tidak penting */
+#scatGame.kb .scbar,#scatGame.kb .sclab{display:none}#scatGame.kb .scplayers{margin-top:4px}
+#scScores.scplayers{flex-direction:row;overflow:visible}
+
+/* Scattergories v3: deretan pemain lebih ramping & berjarak, kotak ketik di bawahnya lebih pendek */
+#scScores.scplayers{justify-content:center;gap:22px;margin:12px auto 0;width:100%;max-width:900px}
+.scplayers .scrow{flex:0 1 200px}
+.scfb{text-align:center}
+.scin{width:100%;max-width:620px;margin:2px auto 0}
+#scatGame.compact #scScores.scplayers{gap:12px;max-width:640px;margin-top:6px}
+#scatGame.compact .scplayers .scrow{flex-basis:140px}
+#scatGame.compact .scin{max-width:460px}
+#scatGame.compact #scScores.scplayers{max-width:740px}
+#scatGame.compact .scplayers .scrow{flex-basis:168px}
+
+/* Scattergories v4: isi dipersempit di tengah, satu kolom kata per pemain */
+#scatGame .scwrap{width:100%;max-width:880px;margin:0 auto;height:100%;min-height:0;display:flex;flex-direction:column}
+.sccols{flex:1;min-height:0;display:flex;justify-content:center;gap:18px;margin-top:4px}
+.sccol{flex:0 1 200px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.scwords{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;background:rgba(10,40,26,.35);border:3px solid var(--ink);border-radius:14px}
+.scwords .scchip{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px;padding:2px 8px}
+.sccol .scrow{width:100%}
+.scothers{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;justify-content:center}
+.scothers .sclab{margin:0 4px 0 0}
+.scbtns{margin-top:8px}
+#scatGame.compact .scwrap{max-width:720px}
+#scatGame.compact .sccols{gap:10px}
+#scatGame.compact .sccol{flex-basis:168px;gap:5px}
+#scatGame.compact .scwords{padding:4px;gap:4px;border-width:2px;border-radius:10px}
+#scatGame.compact .scwords .scchip{font-size:12px;padding:1px 6px}
+#scatGame.compact .scothers{margin-top:5px}#scatGame.compact .scothers .scchip{font-size:12px;padding:1px 7px}
+#scatGame.kb .scwords{display:none}#scatGame.kb .sccols{flex:0 0 auto}
+/* kolom kata penuh: kata tidak gepeng, kolom bisa digulir & otomatis ke kata terbaru; ada bayangan tanda masih ada kata di atas */
+.scwords .scchip{flex-shrink:0}
+.scwords.more{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 26px);mask-image:linear-gradient(to bottom,transparent 0,#000 26px)}
+/* kata di kotak pemain: dua kolom kecil */
+.scwords{display:grid!important;grid-template-columns:1fr 1fr;align-content:start;gap:5px!important}
+.scwords .scchip{font-size:13px;padding:2px 4px;min-width:0;border-width:2px;box-shadow:1px 2px 0 var(--ink);border-radius:9px}
+#scatGame.compact .scwords{gap:3px!important}
+#scatGame.compact .scwords .scchip{font-size:10.5px;padding:1px 3px}
