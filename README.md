@@ -29,6 +29,12 @@ Di menu: **Main Baru → pilih game (7 Spade / Capsa / War Zone / Domino) → pi
 - Kalau semua pass, yang terakhir mengeluarkan kartu dapat giliran **bebas**.
 - Yang kartunya **habis duluan menang**. Kartu hijau = bisa dikeluarkan, sentuh langsung untuk main.
 
+## Cara main Scattergories
+- Pilih kategori (Negara / Hewan / Buah, boleh lebih dari satu), 2–4 pemain, 3 atau 5 ronde.
+- Tiap ronde 60 detik: ketik nama sebanyak-banyaknya lalu Enter. Ada di daftar = +1 poin.
+- Semua pemain menulis bersamaan: kata yang sudah disebut siapa pun tidak bisa dipakai pemain lain.
+- Poin dijumlah semua ronde, poin terbanyak menang. Daftar kata ada di `scatter_words.js`.
+
 ## Cara main Ludo
 - 2–6 pemain, **tanpa ronde** (sekali main langsung hasil). 2–4 pemain pakai papan salib klasik, 5–6 pemain pakai papan bintang 6 lengan.
 - Sentuh dadu untuk mengocok. Dapat **6** = bidak boleh keluar kandang + kocok lagi (6 tiga kali berturut-turut = giliran hangus).

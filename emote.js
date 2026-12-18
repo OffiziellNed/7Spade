@@ -36,7 +36,7 @@ document.addEventListener('pointerdown', e => { if (!emoBar.contains(e.target) &
 // tombol menempel di pojok kiri bawah panel "Kartu Kamu" (posisi ikut skala layar)
 const toCss = (x, y) => [view.ox + x * view.s, view.oy + y * view.s];
 function emoPlace() {
-  const show = ST.scene === 'game' && ST.players.length > 0;
+  const show = ST.scene === 'game' && ST.players.length > 0 && ST.mode !== 'scatter';
   emoBtn.classList.toggle('hidden', !show);
   if (!show) { emoBar.classList.add('hidden'); return; }
   const bx = ST.mode === 'ludo' ? LUD_LEFT[0] : HAND_BOX[0];               // Ludo: panel PEMAIN bisa bergeser
@@ -155,7 +155,7 @@ document.body.appendChild(scoreSide);
 let scoreSig = '';
 function scorePlace() {
   const online = typeof NET !== 'undefined' && NET.on && NET.seats.length > 0, offline = MATCH.on || MATCH.done;
-  const show = ST.scene === 'game' && ST.mode !== 'ludo' && (online || (offline && ST.players.length > 0));
+  const show = ST.scene === 'game' && ST.mode !== 'ludo' && ST.mode !== 'scatter' && (online || (offline && ST.players.length > 0));
   scoreSide.classList.toggle('hidden', !show);
   if (!show) return;
   const [x1, y1] = toCss(RIGHT_BOX[2] + 14, 96), [, y2] = toCss(0, HAND_BOX[3]);

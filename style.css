@@ -180,3 +180,81 @@ body.compact .onstand{padding:4px 10px;margin-bottom:5px}body.compact .onstand b
 #ludTimer .ltval{background:var(--bar);border:3px solid var(--ink);border-radius:14px;padding:4px 6px 2px;text-align:center;box-shadow:3px 4px 0 var(--ink);color:#fff;font-size:40px;line-height:1.1;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;font-variant-numeric:tabular-nums}
 #ludTimer.narrow .lthead{font-size:11px;padding:2px 3px;border-width:2px}
 #ludTimer.narrow .ltval{font-size:22px;border-width:2px;border-radius:10px;padding:3px 3px 1px}
+
+/* ---------- Scattergories ---------- */
+#scatGame{position:fixed;z-index:6;display:grid;grid-template-columns:1fr 250px;gap:14px;font-family:var(--font);color:#fff}
+#scatGame.hidden{display:none}
+#scatGame .scmain,#scatGame .scside{background:#21865a;border:4px solid var(--ink);border-radius:22px;box-shadow:6px 7px 0 var(--ink);padding:14px 18px;min-height:0;display:flex;flex-direction:column;position:relative}
+#scatGame .scside{background:#1f7c54;padding:12px}
+.schead{display:flex;align-items:center;gap:12px}
+.sccat{background:var(--yel);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:4px 14px;font-size:22px;box-shadow:3px 4px 0 var(--ink)}
+.scrnd{font-size:18px;color:#e0ffe9;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill}
+.sctime{margin-left:auto;min-width:78px;text-align:center;background:var(--bar);border:3px solid var(--ink);border-radius:16px;font-size:38px;line-height:1.1;padding:2px 12px;box-shadow:3px 4px 0 var(--ink);font-variant-numeric:tabular-nums;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+.sctime.warn{background:var(--pink);animation:scwarn .5s ease-in-out infinite alternate}
+@keyframes scwarn{to{transform:scale(1.08)}}
+.scbar{height:12px;border:3px solid var(--ink);border-radius:8px;background:#16583c;margin:10px 0 12px;overflow:hidden}
+.scbar i{display:block;height:100%;width:100%;background:var(--yel);transition:width .1s linear}
+.scbar i.warn{background:var(--pink)}
+.scin{display:flex;gap:10px}
+.scin input{flex:1;min-width:0;font-family:var(--font);font-weight:700;font-size:24px;padding:8px 14px;border:3px solid var(--ink);border-radius:14px;background:#fffaf0;color:var(--ink);box-shadow:3px 4px 0 var(--ink);outline:none}
+.scin input:focus{background:#fff}
+.scin input:disabled{opacity:.6}
+.scin .tb{font-size:22px;padding:6px 22px;border-width:3px;box-shadow:3px 4px 0 var(--ink)}
+.scin.shake{animation:scshake .35s}
+@keyframes scshake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.scfb{min-height:26px;margin:8px 2px 4px;font-size:18px;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill}
+.scfb.good{color:#7dff9c}.scfb.bad{color:#ff8a8a}.scfb.dup{color:#ffd27a}
+.scfb.pop{animation:scpop .3s}
+@keyframes scpop{from{transform:scale(1.25)}to{transform:scale(1)}}
+.sclab{font-size:14px;color:var(--yel);margin:6px 0 6px;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill}
+.scchips{flex:1;min-height:0;overflow-y:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px}
+.scchips.small{flex:0 0 auto;max-height:84px}
+.scchip{background:#fffaf0;color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:3px 12px;font-size:17px;box-shadow:2px 3px 0 var(--ink)}
+.scchip.new{animation:scchip .35s cubic-bezier(.3,1.8,.5,1)}
+.scchip.ghost{background:#cfe9da;opacity:.85}
+@keyframes scchip{from{transform:scale(.2)}to{transform:scale(1)}}
+.scempty{color:#bfe9cf;font-size:15px}
+.sccount{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:150px;color:var(--yel);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;background:rgba(20,60,40,.45);border-radius:18px}
+.sccount.pulse{animation:sccd .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes sccd{from{transform:scale(.3)}to{transform:scale(1)}}
+.sctitle{text-align:center;color:var(--yel);font-size:20px;margin:2px 0 10px;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill}
+#scScores{display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.scrow{background:var(--bar2,#3a2d63);border:3px solid var(--ink);border-radius:14px;padding:6px 12px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;box-shadow:3px 4px 0 var(--ink);transition:transform .15s}
+.scrow.me{border-color:var(--yel)}
+.scrow.flash{transform:scale(1.05);background:#4d3d85}
+.scnm{font-size:17px}.scrow.me .scnm{color:var(--sky)}
+.scpt{grid-row:span 2;align-self:center;font-size:34px;color:var(--yel);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+.scpt small{font-size:12px;margin-left:3px;-webkit-text-stroke:0;color:#ddd}
+.scsub{font-size:12px;color:#cfd3ff}
+.dots i{animation:scdot 1s infinite;font-style:normal}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes scdot{0%,100%{opacity:.2}50%{opacity:1}}
+.scres{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+.scrr{display:flex;align-items:center;gap:12px;background:var(--bar2,#3a2d63);border:3px solid var(--ink);border-radius:14px;padding:5px 14px;box-shadow:3px 4px 0 var(--ink)}
+.scrr.me{border-color:var(--yel)}
+.scrr span{flex:1;font-size:19px}.scrr em{font-style:normal;font-size:26px;color:#7dff9c;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}
+.scrr small{font-size:14px;color:#cfd3ff;min-width:70px;text-align:right}
+.scbtns{margin-top:auto;padding-top:10px;display:flex;justify-content:center}
+.scbtns .tb{font-size:20px;padding:8px 26px;border-width:3px;box-shadow:3px 4px 0 var(--ink)}
+/* HP miring: lebih rapat */
+#scatGame.compact{grid-template-columns:1fr 170px;gap:8px}
+#scatGame.compact .scmain,#scatGame.compact .scside{padding:8px 12px;border-width:3px;border-radius:16px;box-shadow:4px 5px 0 var(--ink)}
+#scatGame.compact .sccat{font-size:16px;padding:2px 10px}#scatGame.compact .scrnd{font-size:13px}
+#scatGame.compact .sctime{font-size:26px;min-width:56px;padding:0 8px}
+#scatGame.compact .scbar{height:9px;margin:6px 0 8px}
+#scatGame.compact .scin input{font-size:18px;padding:5px 10px}#scatGame.compact .scin .tb{font-size:16px;padding:4px 14px}
+#scatGame.compact .scfb{font-size:14px;min-height:20px;margin:4px 2px 2px}
+#scatGame.compact .scchip{font-size:14px;padding:2px 9px;border-width:2px}
+#scatGame.compact .sclab{font-size:12px;margin:3px 0}
+#scatGame.compact .scrow{padding:3px 8px;border-width:2px}#scatGame.compact .scnm{font-size:13px}#scatGame.compact .scpt{font-size:24px}
+#scatGame.compact #scScores{gap:6px}#scatGame.compact .sctitle{font-size:15px;margin:0 0 6px}
+#scatGame.compact .scrr{padding:2px 10px;border-width:2px}#scatGame.compact .scrr span{font-size:15px}#scatGame.compact .scrr em{font-size:20px}
+#scatGame.compact .scres{gap:5px;margin:6px 0 2px}#scatGame.compact .scchips.small{max-height:56px}
+#scatGame.compact .sccount{font-size:100px}
+
+/* Scattergories: warna kata per pemain (papan bersama) */
+.scchip sub{font-size:10px;margin-left:4px;vertical-align:baseline;opacity:.75}
+.scchip.p0{background:var(--yel)}.scchip.p1{background:#8fe3ff}.scchip.p2{background:#ffa3c0}.scchip.p3{background:#c9b5ff}
+.scchip.blink{animation:scblink .6s 2}
+@keyframes scblink{50%{transform:scale(1.25);box-shadow:0 0 0 4px var(--pink)}}
+.scdot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);margin-right:6px;vertical-align:-1px}
+.scdot.p0{background:var(--yel)}.scdot.p1{background:#8fe3ff}.scdot.p2{background:#ffa3c0}.scdot.p3{background:#c9b5ff}
