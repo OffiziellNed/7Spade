@@ -18,6 +18,7 @@ Object.assign(TXT.en, {
   sc_letter: 'LETTER', sc_wrongl: '✗ "{w}" must start with {l}', sc_lroll: 'Picking the letter…',
   sc_typing: 'typing', sc_pts: 'pts', sc_total: 'total', sc_yours: 'Your words', sc_none: 'no words yet…',
   sc_timeup: "TIME'S UP!", sc_res: 'ROUND {r} RESULT', sc_next: 'NEXT ROUND ({s})', sc_final: 'SEE RESULT', sc_others: 'Other answers',
+  sc_waith: 'waiting for the host…',
   sc_alang: 'Answer language', sc_wlang: '✗ "{w}" — answer in {lang}',
   sc_fin: 'FINAL ROUND', sc_fin_n: 'FINAL ROUND {n}', sc_fin_next: 'FINAL ROUND ({s})', sc_watch: '👀 You watch the final round', sc_fin_log: 'Tie! Final round between {names}',
   sc_draw: "IT'S A DRAW!", sc_go: 'GO!', sc_log: 'Scattergories {n} players, {r} rounds',
@@ -32,6 +33,7 @@ Object.assign(TXT.id, {
   sc_letter: 'HURUF', sc_wrongl: '✗ "{w}" harus berawalan {l}', sc_lroll: 'Mengacak huruf…',
   sc_typing: 'mengetik', sc_pts: 'poin', sc_total: 'total', sc_yours: 'Kata kamu', sc_none: 'belum ada kata…',
   sc_timeup: 'WAKTU HABIS!', sc_res: 'HASIL RONDE {r}', sc_next: 'RONDE BERIKUTNYA ({s})', sc_final: 'LIHAT HASIL', sc_others: 'Jawaban lain',
+  sc_waith: 'menunggu host…',
   sc_alang: 'Bahasa jawaban', sc_wlang: '✗ "{w}" — jawab pakai bahasa {lang}',
   sc_fin: 'RONDE FINAL', sc_fin_n: 'RONDE FINAL {n}', sc_fin_next: 'RONDE FINAL ({s})', sc_watch: '👀 Kamu menonton ronde final', sc_fin_log: 'Seri! Ronde final antara {names}',
   sc_draw: 'SERI!', sc_go: 'MULAI!', sc_log: 'Scattergories {n} pemain, {r} ronde',
@@ -122,6 +124,46 @@ function scatSetup() {
   };
 }
 
+// ======================= ONLINE =======================
+// Host = wasit: semua kata dicek host dulu supaya dua orang tidak dapat kata yang sama. Huruf & kategori
+// tiap ronde diacak dari "seed" yang sama di semua HP, jadi hasilnya sama tanpa perlu dikirim.
+const scOn = () => typeof NET !== 'undefined' && NET.on && NET.inGame && NET.start && NET.start.game === 'scatter';
+const scHost = () => !scOn() || NET.isHost;
+function scSeed(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t2 = Math.imul(a ^ a >>> 15, 1 | a); t2 = t2 + Math.imul(t2 ^ t2 >>> 7, 61 | t2) ^ t2; return ((t2 ^ t2 >>> 14) >>> 0) / 4294967296; }; }
+const scRand = () => SC.rng ? SC.rng() : Math.random();
+const shuffleR = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(scRand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const scBot = i => scOn() ? !!(NET.seats[netG(i)] && NET.seats[netG(i)].bot) : i !== 0;
+function scSend(k, o) { if (scOn()) netSend('sc', Object.assign({ k, r: SC.round }, o)); }
+// satu kata resmi jadi milik pemain l (dipanggil host / offline). Host lalu mengumumkan ke semua.
+function scatClaim(l, idx, w) {
+  if (SC.used.has(idx)) return false;
+  SC.pts[l]++; if (l === 0) SC.mine.push(w);
+  scatSay(idx, l, w); scatRenderScores();
+  if (scOn() && NET.isHost) scSend('say', { g: netG(l), idx, w });
+  return true;
+}
+function scatFb(msg, cls) { const fb = document.getElementById('scFb'); if (!fb) return; fb.textContent = msg; fb.className = 'scfb ' + cls; void fb.offsetWidth; fb.classList.add('pop'); }
+function scatNetRecv(p) {
+  if (ST.mode !== 'scatter' || !scOn()) return;
+  if (p.k === 'next') { if (!NET.isHost && p.r === SC.round) scatNext(true); return; }
+  if (p.r !== SC.round) return;                                  // pesan ronde lama
+  const l = p.g != null ? netL(p.g) : -1;
+  if (p.k === 'try' && NET.isHost) {                              // pemain lain mengajukan kata
+    if (SC.phase !== 'play' && SC.phase !== 'wait') return;
+    if (!scatClaim(l, p.idx, p.w)) scSend('deny', { g: p.g, idx: p.idx, w: p.w, owner: netG(SC.owner.get(p.idx)) });
+  } else if (p.k === 'say' && !NET.isHost) {                      // host mengesahkan kata seseorang
+    if (SC.used.has(p.idx)) return;
+    SC.pts[l]++; if (l === 0) SC.mine.push(p.w);
+    scatSay(p.idx, l, p.w); scatRenderScores();
+    if (l === 0) { scatFb(t('sc_good'), 'good'); scatBeep('good'); }
+  } else if (p.k === 'deny' && l === 0) {
+    scatFb(t('sc_taken', { w: p.w, name: ST.players[netL(p.owner)].name }), 'dup'); scatBeep('dup'); scatShake(); scatBlink(p.idx);
+  } else if (p.k === 'end' && !NET.isHost) {                      // waktu habis menurut host: poin resmi
+    SC.pts = ST.players.map((_, i) => p.pts[netG(i)] || 0);
+    scatTimeUp();
+  }
+}
+
 // ======================= ALUR GAME =======================
 function scatStart(n) {
   GEN++; tweens = []; stopSound();
@@ -132,6 +174,15 @@ function scatStart(n) {
   netSeatPlayers();
   ST.active = true; ST.busy = false; ST.hand = []; ST.current = 0;
   SC.cfg.n = n;
+  if (scOn()) {                                                 // online: pakai pilihan host
+    const c = NET.start.scat || {};
+    if (!SC.offCfg) SC.offCfg = Object.assign({}, SC.cfg);
+    SC.cfg = Object.assign({}, SC.cfg, { cats: c.cats || ['negara'], lang: c.lang || 'id', rounds: c.rounds || 3, n });
+    SC.rng = scSeed(c.seed || 1);
+  } else {
+    if (SC.offCfg) { SC.cfg = Object.assign(SC.offCfg, { n }); SC.offCfg = null; }
+    SC.rng = null;
+  }
   SC_DICT = SC_DICTS[SC.cfg.lang === 'en' ? 'en' : 'id'];   // jawaban hanya diterima dalam bahasa yang dipilih
   SC.total = ST.players.map(() => 0); SC.round = 0; SC.order = []; SC.usedL = []; SC.fin = null; SC.finN = 0;
   logLine(t('sc_log', { n, r: SC.cfg.rounds }));
@@ -142,12 +193,12 @@ function scatStart(n) {
 function scatRound() {
   SC.round++;
   // kategori bergiliran acak dari yang dicentang
-  if (!SC.order.length) SC.order = shuffle([...SC.cfg.cats]);
+  if (!SC.order.length) SC.order = shuffleR([...SC.cfg.cats]);
   SC.cat = SC.order.shift();
   SC.pts = ST.players.map(() => 0); SC.mine = []; SC.used = new Set(); SC.owner = new Map(); SC.said = []; SC.lastTick = -1;
   // huruf ronde ini (diusahakan tidak sama dengan ronde sebelumnya)
   const Ls = scLetters(SC.cat), fresh = Ls.filter(l => !SC.usedL.includes(l));
-  SC.letter = (fresh.length ? fresh : Ls)[Math.floor(Math.random() * (fresh.length || Ls.length))];
+  SC.letter = (fresh.length ? fresh : Ls)[Math.floor(scRand() * (fresh.length || Ls.length))];
   SC.usedL.push(SC.letter);
   // urutan huruf yang "berputar" di animasi acak: cepat di awal, makin pelan, berhenti di huruf terpilih
   const AZ = 'ABCDEFGHIJKLMNOPRSTUWY'; SC.rollSeq = [];
@@ -159,6 +210,7 @@ function scatRound() {
   SC.pc = ST.players.map((p, i) => {
     if (i === 0) return null;
     if (SC.fin && !SC.fin.includes(i)) return { times: [], got: [], typingT: 0 };   // bukan finalis: tidak ikut
+    if (!scBot(i) || !scHost()) return null;                                        // manusia (online) / PC diurus host
     const k = Math.max(2, Math.min(10, Math.round(avail * (0.14 + Math.random() * 0.14))));
     const times = Array.from({ length: k }, () => 4000 + Math.pow(Math.random(), 1.2) * 55000).sort((a, b) => a - b);
     return { times, got: [], typingT: 0 };
@@ -192,15 +244,17 @@ function scatTick() {
       const free = SC_DICT[SC.cat].entries.map((_, j) => j).filter(j => !SC.used.has(j) && scHas(SC.cat, j, SC.letter));
       if (!free.length) { pc.times.length = pc.got.length; break; }
       const idx = free[Math.floor(Math.random() * free.length)];
-      pc.got.push(idx); SC.pts[i]++; pc.typingT = tn;
-      scatSay(idx, i, scAlias(SC.cat, idx, SC.letter));
-      scatRenderScores();
+      pc.got.push(idx); pc.typingT = tn;
+      scatClaim(i, idx, scAlias(SC.cat, idx, SC.letter));
     }
   });
   // detik-detik terakhir: bunyi tik
   const sLeft = Math.ceil(left / 1000);
   if (sLeft <= 5 && sLeft >= 1 && sLeft !== SC.lastTick) { SC.lastTick = sLeft; scatBeep('tick'); }
-  if (left <= 0) scatTimeUp();
+  if (left <= 0) {
+    if (scHost()) { if (scOn()) scSend('end', { pts: ST.players.map((_, g) => SC.pts[netL(g)] || 0) }); scatTimeUp(); }
+    else if (SC.phase === 'play') { SC.phase = 'wait'; const inp = document.getElementById('scInput'); if (inp) { inp.disabled = true; inp.blur(); } scatFb(t('sc_waith'), 'dup'); }
+  }
 }
 
 function scatTimeUp() {
@@ -223,8 +277,9 @@ function scatAfter() {
   if (!SC.fin && SC.round < SC.cfg.rounds) return 'next';
   return scatTied().length > 1 ? 'final' : 'end';
 }
-function scatNext() {
+function scatNext(fromNet) {
   if (SC.phase !== 'result') return;
+  if (scOn()) { if (!NET.isHost && !fromNet) return; if (NET.isHost) scSend('next', {}); }
   const a = scatAfter();
   if (a === 'end') { scatEnd(); return; }
   if (a === 'final') {
@@ -241,7 +296,9 @@ function scatEnd() {
   logLine(t('sc_log_end', { name }));
   const detail = SC.total.map((p, i) => [i, p]).sort((a, b) => b[1] - a[1]).map(([i, p], k) => `${k + 1}. ${ST.players[i].name}: ${p} ${t('sc_pts')}`).join('\n');
   scatRender(true);
+  const on = scOn(); if (on) NET.final = true;                 // online: kotak hasil -> ditutup kembali ke lobby
   showOverlay(wins.length > 1 && me ? t('sc_draw') : me ? t('win') : t('lose'), '', detail, me, `🏆 ${name} (${mx} ${t('sc_pts')})`);
+  if (on) NET.final = false;
 }
 
 // kamu mengetik satu kata
@@ -263,10 +320,9 @@ function scatSubmit() {
     if (o === 0) say(t('sc_dup', { w }), 'dup'); else say(t('sc_taken', { w, name: ST.players[o].name }), 'dup');
     scatBeep('dup'); scatShake(); scatBlink(idx); return;
   }
-  SC.mine.push(w); SC.pts[0]++;
-  scatSay(idx, 0, w);
+  if (scOn() && !NET.isHost) { scSend('try', { g: NET.mySeat, idx, w }); say('⏳ ' + scTitle(w) + '…', 'dup'); return; }   // tunggu disahkan host
+  scatClaim(0, idx, w);
   say(t('sc_good'), 'good'); scatBeep('good');
-  scatRenderScores();
 }
 // catat kata yang disebut seseorang + tampilkan di papan bersama (warna sesuai pemain)
 function scatSay(idx, who, word) {
@@ -327,7 +383,8 @@ function scatRender(full) {
   if (done) {
     const others = shuffle(SC_DICT[SC.cat].entries.map((e, i) => i).filter(i => !SC.used.has(i) && scHas(SC.cat, i, SC.letter))).slice(0, 8).map(i => scAlias(SC.cat, i, SC.letter));
     bottom = `<div class="scothers"><span class="sclab">${t('sc_others')}:</span>${others.length ? others.map(w => `<span class="scchip ghost">${esc(w)}</span>`).join('') : '—'}</div>
-      ${P === 'result' ? `<div class="scbtns"><button class="tb green" id="scNext">${{ next: t('sc_next', { s: 8 }), final: t('sc_fin_next', { s: 8 }), end: t('sc_final') }[scatAfter()]}</button></div>` : ''}`;
+      ${P === 'result' && !scHost() ? `<div class="scbtns"><span class="scwait">${t('sc_waith')}</span></div>` : ''}
+      ${P === 'result' && scHost() ? `<div class="scbtns"><button class="tb green" id="scNext">${{ next: t('sc_next', { s: 8 }), final: t('sc_fin_next', { s: 8 }), end: t('sc_final') }[scatAfter()]}</button></div>` : ''}`;
   } else {
     bottom = `<div class="scfb" id="scFb">&nbsp;</div>
       <div class="scin" id="scInRow"><span class="scinl">${P === 'letter' ? '?' : L}</span><input id="scInput" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="send" maxlength="40" placeholder="${!scatIPlay() ? t('sc_watch', { names: SC.fin.map(i => ST.players[i].name).join(' & ') }) : P === 'letter' ? t('sc_lroll') : t('sc_ph', { l: L })}" ${P === 'play' && scatIPlay() ? '' : 'disabled'}><button class="tb yel" id="scOk">${t('sc_ok')}</button></div>`;
@@ -383,7 +440,7 @@ function scatPlace() {
     const nb = document.getElementById('scNext'), s = Math.max(0, 8 - Math.floor((now() - SC.resT0) / 1000));
     const af = scatAfter();
     if (nb && af !== 'end') { const lab = t(af === 'final' ? 'sc_fin_next' : 'sc_next', { s }); if (nb.textContent !== lab) nb.textContent = lab; }
-    if (s <= 0) scatNext();
+    if (s <= 0 && scHost()) scatNext();
   }
 }
 

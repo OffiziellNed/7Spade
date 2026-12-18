@@ -334,3 +334,7 @@ body.compact .onstand{padding:4px 10px;margin-bottom:5px}body.compact .onstand b
 
 .sclang{background:#fffaf0;color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:3px 9px;font-size:15px;box-shadow:2px 3px 0 var(--ink)}
 #scatGame.compact .sclang{font-size:11px;padding:1px 6px;border-width:2px}
+
+/* form online: pilihan Scattergories abu-abu kalau game lain */
+#online .onrow.dis{opacity:.35;filter:grayscale(1);pointer-events:none}
+.scwait{font-size:18px;color:#e0ffe9;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill;animation:scdot 1.4s infinite}
