@@ -424,7 +424,7 @@ const codeOk = c => /^[A-Z0-9]{5}$/.test(c) && /[A-Z]/.test(c) && /\d/.test(c);
 
 function netShow(screen, msg) {
   UI.screen = screen;
-  netEl.classList.remove('hidden'); netBox.classList.remove('wide');
+  netEl.classList.remove('hidden'); netBox.classList.remove('wide', 'setup');
   if (screen === 'create' || screen === 'join') {
     const create = screen === 'create';
     netBox.classList.toggle('wide', !!create);                 // Create Room: tanpa scroll (HP: dua kolom rapi)

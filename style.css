@@ -394,3 +394,11 @@ body.compact #online .onbox.wide{padding:16px 20px 18px}
 body.compact #online .onbox.wide h2{margin:0 0 12px}
 body.compact #online .onbox.wide .onerr{margin-top:6px}
 body.compact #online .onbox.wide .onbtns{margin-top:8px}
+/* board pengaturan game (New Game): selebar isinya */
+#online .onbox.setup{width:fit-content;min-width:min(94vw,380px);max-width:94vw}
+#online .onbox.setup .onrow>span{min-width:90px}
+body.compact #online .onbox.setup{width:fit-content;padding:14px 22px 16px}
+body.compact #online .onbox.setup h2{margin:0 0 10px}
+body.compact #online .onbox.setup .onrow>span{flex:0 0 80px}
+body.compact #online .onbox.setup .onbtns{margin-top:12px}
+body.compact #online .onbox.setup .onpick{flex-wrap:wrap}

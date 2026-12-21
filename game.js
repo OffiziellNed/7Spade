@@ -931,12 +931,12 @@ function menuMain(sel = 0) {
 }
 function menuNew(sel = 0) {
   setMenu('new_game', [
-    { lab: () => t('g_seven'), act: () => menuPlayers('seven'), style: 'main', row: 0 },
-    { lab: () => t('g_domino'), act: () => menuPlayers('domino'), style: 'main', row: 0, col: 1 },
-    { lab: () => t('g_ludo'), act: () => menuPlayers('ludo'), style: 'main', row: 1, col: 1 },
+    { lab: () => t('g_seven'), act: () => gameSetup('seven'), style: 'main', row: 0 },
+    { lab: () => t('g_domino'), act: () => gameSetup('domino'), style: 'main', row: 0, col: 1 },
+    { lab: () => t('g_ludo'), act: () => gameSetup('ludo'), style: 'main', row: 1, col: 1 },
     { lab: () => t('g_scat'), act: () => scatSetup(), style: 'main', row: 2, col: 1 },
-    { lab: () => t('g_capsa'), act: () => menuPlayers('capsa'), style: 'main', row: 1 },
-    { lab: () => t('g_warzone'), act: () => menuPlayers('warzone'), style: 'main', row: 2 },
+    { lab: () => t('g_capsa'), act: () => gameSetup('capsa'), style: 'main', row: 1 },
+    { lab: () => t('g_warzone'), act: () => gameSetup('warzone'), style: 'main', row: 2 },
     { lab: () => t('back'), act: () => menuMain(0), style: 'back', row: 3 },
   ], sel);
 }
@@ -978,6 +978,34 @@ function menuPlayers(mode) {
     { lab: () => t('p4'), act: () => go(4), style: 'main' },
     { lab: () => t('back'), act: () => menuNew({ seven: 0, domino: 1, capsa: 4, warzone: 5 }[mode]), style: 'back' },
   ], 2);
+}
+// Board pengaturan (mirip Scattergories): pilih jumlah pemain & ronde di satu board, lalu MULAI
+function gameSetup(mode) {
+  let C = { n: 2, rounds: 3 };
+  try { C = Object.assign(C, JSON.parse(localStorage.getItem('sevenScop.setup.' + mode) || '{}')); } catch (e) { }
+  const maxN = mode === 'ludo' ? 6 : 4, ludo = mode === 'ludo';
+  if (C.n > maxN) C.n = 2;
+  UI.screen = 'scat';
+  netEl.classList.remove('hidden'); netBox.classList.remove('wide'); netBox.classList.add('setup');
+  const pick = (id, items, on) => `<div class="onpick" id="${id}">${items.map(([v, lab]) => `<button class="tb ${on(v) ? 'yel' : 'off'}" data-v="${v}">${lab}</button>`).join('')}</div>`;
+  const ns = []; for (let i = 2; i <= maxN; i++) ns.push([i, String(i)]);
+  netBox.innerHTML = `
+    <h2>${t(NET_GAMES[mode])}</h2>
+    <div class="onrow"><span>${t('sc_players')}</span>${pick('gsN', ns, v => v === C.n)}</div>
+    ${ludo ? '' : `<div class="onrow"><span>${t('sc_rounds')}</span>${pick('gsR', [[3, t('on_rnd', { n: 3 })], [5, t('on_rnd', { n: 5 })]], v => v === C.rounds)}</div>`}
+    <div class="onbtns"><button class="tb pink" id="gsCancel">${t('on_cancel')}</button><button class="tb green" id="gsGo">${t('sc_start')}</button></div>`;
+  const q = x => netBox.querySelector(x);
+  const radio = (id, key) => { const el = q(id); if (el) el.querySelectorAll('button').forEach(b => b.onclick = () => {
+    C[key] = +b.dataset.v; el.querySelectorAll('button').forEach(x => x.className = 'tb ' + (x === b ? 'yel' : 'off'));
+  }); };
+  radio('#gsN', 'n'); radio('#gsR', 'rounds');
+  q('#gsCancel').onclick = () => netHide();
+  q('#gsGo').onclick = () => {
+    try { localStorage.setItem('sevenScop.setup.' + mode, JSON.stringify(C)); } catch (e) { }
+    netHide();
+    if (ludo) fadeSwap(() => { ST.mode = 'ludo'; if (typeof matchStop === 'function') { matchStop(); MATCH.done = false; } showDeal(C.n); });
+    else fadeSwap(() => { ST.mode = mode; matchBegin(C.rounds, C.n); showDeal(C.n); });
+  };
 }
 function menuOptions(sel = 0) {
   setMenu('options', [

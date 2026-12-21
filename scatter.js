@@ -97,7 +97,7 @@ try { const c = JSON.parse(localStorage.getItem('sevenScop.scatCfg') || 'null');
 function scatSetup() {
   const C = SC.cfg;
   UI.screen = 'scat';
-  netEl.classList.remove('hidden'); netBox.classList.remove('wide');
+  netEl.classList.remove('hidden'); netBox.classList.remove('wide'); netBox.classList.add('setup');
   const pick = (id, items, on) => `<div class="onpick" id="${id}">${items.map(([v, lab]) => `<button class="tb ${on(v) ? 'yel' : 'off'}" data-v="${v}">${lab}</button>`).join('')}</div>`;
   netBox.innerHTML = `
     <h2>🔤 Scattergories</h2>
