@@ -385,3 +385,7 @@ body.compact #online .ongrid .oncode{flex:0 0 auto!important}
 body.compact #online .ongrid .full .onrow>input,body.compact #online .ongrid .full .onrow input{flex:0 0 auto;width:240px;max-width:60%}
 body.compact #online .ongrid .oncode{flex:0 0 auto!important;width:auto}
 body.compact #online .ongrid #onCode{flex:0 0 auto;width:118px;letter-spacing:3px}
+/* HP: board selebar isinya saja */
+body.compact #online .onbox.wide{width:fit-content;max-width:97vw}
+body.compact #online .ongrid{grid-template-columns:max-content max-content}
+body.compact #online .ongrid .onpick{overflow:visible}
