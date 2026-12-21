@@ -402,3 +402,21 @@ body.compact #online .onbox.setup h2{margin:0 0 10px}
 body.compact #online .onbox.setup .onrow>span{flex:0 0 80px}
 body.compact #online .onbox.setup .onbtns{margin-top:12px}
 body.compact #online .onbox.setup .onpick{flex-wrap:wrap}
+
+/* Capitalism: jual ke bank & dagang */
+#online .onbox.kabox{min-width:min(94vw,520px)}
+#online .kamsg{text-align:center;margin:4px 0 8px;color:#ffe9a8;font-weight:700;min-height:1.2em}
+#online .kalist{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:2px 4px;margin-bottom:6px}
+#online .karow{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.06);border-radius:12px;padding:6px 10px;border:2px solid transparent;color:#fff;font:inherit;text-align:left}
+#online .karow .tb{font-size:13px;padding:4px 10px;white-space:nowrap}
+#online .karow .tb.dis{opacity:.45;cursor:not-allowed}
+#online .kaname{flex:1;display:flex;align-items:center;gap:6px;font-weight:700}
+#online .kadot{display:inline-block;width:10px;height:10px;border-radius:3px;border:2px solid #2a1b3d}
+#online .kapick{cursor:pointer}
+#online .kapick.on{border-color:#ffd93d;background:rgba(255,217,61,0.18)}
+#online .kaown{color:#9fdcff;font-size:13px}
+#online .kaval{color:#ffe9a8;font-weight:700;min-width:84px;text-align:right}
+#online .katabs{justify-content:center;margin-bottom:8px}
+#online .kaprice{align-items:center;gap:10px}
+#online .kaprice b{min-width:110px;text-align:center;color:#ffe9a8;font-size:18px}
+body.compact #online .kalist{max-height:38vh}

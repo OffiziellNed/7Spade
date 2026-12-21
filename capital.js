@@ -21,6 +21,11 @@ Object.assign(TXT.en, {
   ka_rent: 'RENT -{v}', ka_paid: '+{v}', ka_pass: '+Rp 200 jt!', ka_bust: 'BANKRUPT!', ka_jailed: 'TO JAIL!', ka_free: 'FREE!',
   ka_double: 'DOUBLE!', ka_round: 'Round {n}/{m}', ka_out: 'bankrupt', ka_worth: 'net worth',
   ka_log_start: 'Capitalism {n} players - {name} rolls first', ka_log_roll: '{name} rolls {a}+{b}', ka_log_buy: '{name} buys {c}',
+  ka_short: 'NOT ENOUGH MONEY', ka_short_m: 'Short by {v}. Sell to the bank (50%).', ka_sell: 'Sell', ka_sell_h: 'Sell house', ka_giveup: 'GO BANKRUPT',
+  ka_trade: '🤝 TRADE', ka_trade_t: 'Trade', ka_tbuy: 'Buy from player', ka_tsell: 'Sell to player', ka_offer: 'OFFER', ka_done: 'DONE',
+  ka_price: 'Price', ka_pick: 'Pick an asset first', ka_yes: '{name} accepts! ✅', ka_no: '{name} refuses ❌', ka_nomoney: 'Not enough money',
+  ka_none: 'No assets to trade', ka_buyer: 'Buyer', ka_wants: '{name} wants to buy {c} for {p}', ka_accept: 'ACCEPT', ka_reject: 'REJECT',
+  ka_log_sell: '{name} sells {c} to the bank', ka_log_trade: '{a} sells {c} to {b} for {p}',
   ka_log_rent: '{name} pays {v} rent to {o}', ka_log_bust: '{name} is bankrupt!', ka_log_end: 'Game over! Winner: {name}', ka_log_house: '{name} builds a house in {c}',
 });
 Object.assign(TXT.id, {
@@ -31,6 +36,11 @@ Object.assign(TXT.id, {
   ka_rent: 'SEWA -{v}', ka_paid: '+{v}', ka_pass: '+Rp 200 jt!', ka_bust: 'BANGKRUT!', ka_jailed: 'MASUK BUI!', ka_free: 'BEBAS!',
   ka_double: 'KEMBAR!', ka_round: 'Putaran {n}/{m}', ka_out: 'bangkrut', ka_worth: 'kekayaan',
   ka_log_start: 'Capitalism {n} pemain - {name} mengocok duluan', ka_log_roll: '{name} dapat {a}+{b}', ka_log_buy: '{name} membeli {c}',
+  ka_short: 'UANG KURANG', ka_short_m: 'Kurang {v}. Jual aset ke bank (50%).', ka_sell: 'Jual', ka_sell_h: 'Jual rumah', ka_giveup: 'MENYERAH (BANGKRUT)',
+  ka_trade: '🤝 DAGANG', ka_trade_t: 'Dagang', ka_tbuy: 'Beli dari pemain', ka_tsell: 'Jual ke pemain', ka_offer: 'TAWARKAN', ka_done: 'SELESAI',
+  ka_price: 'Harga', ka_pick: 'Pilih asetnya dulu', ka_yes: '{name} setuju! ✅', ka_no: '{name} menolak ❌', ka_nomoney: 'Uang tidak cukup',
+  ka_none: 'Tidak ada aset yang bisa didagangkan', ka_buyer: 'Pembeli', ka_wants: '{name} mau beli {c} seharga {p}', ka_accept: 'TERIMA', ka_reject: 'TOLAK',
+  ka_log_sell: '{name} menjual {c} ke bank', ka_log_trade: '{a} menjual {c} ke {b} seharga {p}',
   ka_log_rent: '{name} bayar sewa {v} ke {o}', ka_log_bust: '{name} bangkrut!', ka_log_end: 'Selesai! Menang: {name}', ka_log_house: '{name} membangun rumah di {c}',
 });
 
@@ -113,14 +123,66 @@ function kaRent(i, diceSum) {
 const kaWorth = p => KA.money[p] + KA_TILES.reduce((a, T, i) => a + (KA.own[i] === p ? T[2] + (KA.houses[i] || 0) * T[2] / 2 : 0), 0);
 const kaAlive = () => ST.players.map((_, i) => i).filter(i => !KA.out[i]);
 const kaTileName = i => { const T = KA_TILES[i]; return T[1] || t('ka_' + ({ start: 'start', jail: 'jail', park: 'park', gojail: 'gojail', chance: 'chance', chest: 'chest' }[T[0]])); };
-function kaPay(p, v, to) {            // p bayar v (ke pemain "to" kalau ada). Uang minus = bangkrut.
+// p bayar v (ke pemain "to" kalau ada). Uang kurang = jual aset ke bank dulu, habis semua baru bangkrut.
+function kaPay(p, v, to, quiet, done) {
   KA.money[p] -= v; if (to != null) KA.money[to] += v;
   const [x, y] = kaTileXY(KA.pos[p]);
-  comic(x, y - 40, '-' + kaRp(v), RED, 17);
+  if (!quiet) comic(x, y - 40, '-' + kaRp(v), RED, 17);
   refresh();
-  if (KA.money[p] < 0) { kaBust(p); return false; }
-  return true;
+  if (KA.money[p] < 0) kaRaise(p, done || (() => { })); else if (done) done();
 }
+// ======================= JUAL KE BANK =======================
+const kaMine = p => KA_TILES.map((_, i) => i).filter(i => KA.own[i] === p);
+const kaGroupHouses = i => { const T = KA_TILES[i]; return T[0] === 'city' ? kaGroupTiles(T[3]).reduce((a, j) => a + (KA.houses[j] || 0), 0) : 0; };
+const kaValue = i => KA_TILES[i][2] + (KA.houses[i] || 0) * KA_TILES[i][2] / 2;
+function kaSellHouse(p, i) { if (!KA.houses[i]) return; KA.houses[i]--; if (!KA.houses[i]) delete KA.houses[i]; KA.money[p] += KA_TILES[i][2] / 4; }
+function kaSellAsset(p, i) {
+  if (KA.own[i] !== p || kaGroupHouses(i)) return;
+  delete KA.own[i]; KA.money[p] += KA_TILES[i][2] / 2;
+  logLine(t('ka_log_sell', { name: ST.players[p].name, c: KA_TILES[i][1] }));
+  const [x, y] = kaTileXY(i); burst(x, y, 6, 'smoke');
+}
+// otomatis (PC): jual rumah dulu, lalu aset termurah, sampai uang tidak minus
+function kaAutoRaise(p) {
+  let guard = 200;
+  while (KA.money[p] < 0 && guard--) {
+    const hs = kaMine(p).filter(i => KA.houses[i]).sort((a, b) => KA_TILES[a][2] - KA_TILES[b][2]);
+    if (hs.length) { kaSellHouse(p, hs[0]); continue; }
+    const as = kaMine(p).sort((a, b) => KA_TILES[a][2] - KA_TILES[b][2]);
+    if (!as.length) break;
+    kaSellAsset(p, as[0]);
+  }
+  refresh();
+  if (KA.money[p] < 0) kaBust(p);
+}
+function kaRaise(p, done) {
+  if (!kaMine(p).length) { kaBust(p); done(); return; }
+  if (kaCtl(p) === 'bot') { kaAutoRaise(p); done(); return; }
+  kaSellPanel(p, done);
+}
+function kaSellPanel(p, done) {
+  UI.screen = 'ka'; ST.busy = true;
+  netEl.classList.remove('hidden'); netBox.classList.remove('wide'); netBox.classList.add('setup', 'kabox');
+  const render = () => {
+    if (KA.money[p] >= 0) { kaPanelClose(); done(); return; }
+    const rows = kaMine(p).sort((a, b) => a - b).map(i => {
+      const T = KA_TILES[i], h = KA.houses[i] || 0, gh = kaGroupHouses(i);
+      const ic = T[0] === 'city' ? T[4] : T[3];
+      return `<div class="karow"><span class="kaname"><i class="kadot" style="background:${KA_GRP[T[3]] || '#bbb'}"></i>${ic} ${T[1]}${h ? ' 🏠' + h : ''}</span>
+        ${h ? `<button class="tb off" data-h="${i}">${t('ka_sell_h')} +${kaRp(T[2] / 4)}</button>` : ''}
+        <button class="tb ${gh ? 'off dis' : 'yel'}" data-a="${i}" ${gh ? 'disabled' : ''}>${t('ka_sell')} +${kaRp(T[2] / 2)}</button></div>`;
+    }).join('');
+    netBox.innerHTML = `<h2>💸 ${t('ka_short')}</h2>
+      <div class="kamsg">${t('ka_short_m', { v: kaRp(-KA.money[p]) })}</div>
+      <div class="kalist">${rows}</div>
+      <div class="onbtns"><button class="tb pink" id="kaGive">${t('ka_giveup')}</button></div>`;
+    netBox.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { kaSellHouse(p, +b.dataset.h); refresh(); render(); });
+    netBox.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { kaSellAsset(p, +b.dataset.a); refresh(); render(); });
+    netBox.querySelector('#kaGive').onclick = () => { kaPanelClose(); kaAutoRaise(p); done(); };
+  };
+  render();
+}
+function kaPanelClose() { netBox.classList.remove('kabox'); netHide(); ST.busy = false; }
 function kaGain(p, v, msg) { KA.money[p] += v; const [x, y] = kaTileXY(KA.pos[p]); comic(x, y - 40, msg || '+' + kaRp(v), PLAY_C, 17); refresh(); }
 function kaBust(p) {
   KA.out[p] = true; KA.money[p] = Math.min(0, KA.money[p]);
@@ -128,6 +190,82 @@ function kaBust(p) {
   const [x, y] = kaTileXY(KA.pos[p]);
   comic(x, y - 60, t('ka_bust'), RED, 26); burst(x, y, 12, 'smoke'); playSound('hiihuu');
   logLine(t('ka_log_bust', { name: ST.players[p].name }));
+}
+
+
+// ======================= DAGANG ANTAR PEMAIN =======================
+// aset bisa didagangkan kalau satu grup warnanya belum ada rumah
+const kaTradable = p => kaMine(p).filter(i => !kaGroupHouses(i));
+// apakah aset i melengkapi satu warna untuk pemain p (semua kota lain di grup sudah milik p)
+const kaCompletes = (p, i) => { const T = KA_TILES[i]; return T[0] === 'city' && kaGroupTiles(T[3]).every(j => j === i || KA.own[j] === p); };
+// PC menilai tawaran: true = setuju
+function kaBotJudge(bot, i, price, botBuys) {
+  const v = KA_TILES[i][2];
+  if (botBuys) {                                         // PC membeli dari kamu
+    if (KA.money[bot] - price < 100) return false;
+    const worth = v * (kaCompletes(bot, i) ? 2.2 : 1.15);
+    return price <= worth;
+  }
+  // PC menjual ke kamu: tidak mau melepas aset yang melengkapi warna lawan/dirinya, kecuali dibayar mahal
+  const keep = kaCompletes(0, i) ? 3 : (kaGroupTiles(KA_TILES[i][3]).filter(j => KA.own[j] === bot).length > 1 ? 2 : 1.35);
+  return price >= v * keep;
+}
+function kaTransfer(from, to, i, price) {
+  KA.money[to] -= price; KA.money[from] += price; KA.own[i] = to;
+  logLine(t('ka_log_trade', { a: ST.players[from].name, c: KA_TILES[i][1], b: ST.players[to].name, p: kaRp(price) }));
+  const [x, y] = kaTileXY(i); burst(x, y, 10, 'star'); playSound('yes');
+  refresh();
+}
+function kaTradePanel() {
+  if (!ST.active || ST.busy || ST.current !== 0 || LUD.phase !== 'roll' || ST.dialog) return;
+  UI.screen = 'ka'; ST.busy = true;
+  netEl.classList.remove('hidden'); netBox.classList.remove('wide'); netBox.classList.add('setup', 'kabox');
+  const st = { tab: 'buy', pick: -1, who: -1, price: 0, msg: '' };
+  const rival = () => kaAlive().filter(q => q !== 0);
+  const render = () => {
+    const list = st.tab === 'buy'
+      ? rival().flatMap(q => kaTradable(q).map(i => [i, q]))
+      : kaTradable(0).map(i => [i, 0]);
+    const rows = list.map(([i, q]) => {
+      const T = KA_TILES[i], ic = T[0] === 'city' ? T[4] : T[3], on = st.pick === i;
+      return `<button class="karow kapick ${on ? 'on' : ''}" data-i="${i}" data-q="${q}"><span class="kaname"><i class="kadot" style="background:${KA_GRP[T[3]] || '#bbb'}"></i>${ic} ${T[1]}</span>
+        <span class="kaown">${st.tab === 'buy' ? ST.players[q].name : ''}</span><span class="kaval">${kaRp(T[2])}</span></button>`;
+    }).join('') || `<div class="kamsg">${t('ka_none')}</div>`;
+    const buyers = st.tab === 'sell' ? `<div class="onrow"><span>${t('ka_buyer')}</span><div class="onpick">${rival().map(q => `<button class="tb ${q === st.who ? 'yel' : 'off'}" data-w="${q}">${ST.players[q].name}</button>`).join('')}</div></div>` : '';
+    netBox.innerHTML = `<h2>${t('ka_trade_t')}</h2>
+      <div class="onpick katabs"><button class="tb ${st.tab === 'buy' ? 'yel' : 'off'}" data-t="buy">${t('ka_tbuy')}</button><button class="tb ${st.tab === 'sell' ? 'yel' : 'off'}" data-t="sell">${t('ka_tsell')}</button></div>
+      <div class="kalist">${rows}</div>
+      ${buyers}
+      <div class="onrow"><span>${t('ka_price')}</span><div class="onpick kaprice"><button class="tb off" data-d="-50">-50</button><b id="kaP">${kaRp(st.price)}</b><button class="tb off" data-d="50">+50</button></div></div>
+      <div class="kamsg" id="kaMsg">${st.msg}</div>
+      <div class="onbtns"><button class="tb pink" id="kaClose">${t('ka_done')}</button><button class="tb green" id="kaOffer">${t('ka_offer')}</button></div>`;
+    netBox.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { st.tab = b.dataset.t; st.pick = -1; st.msg = ''; render(); });
+    netBox.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { st.pick = +b.dataset.i; st.price = KA_TILES[st.pick][2]; if (st.tab === 'buy') st.who = +b.dataset.q; st.msg = ''; render(); });
+    netBox.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { st.who = +b.dataset.w; st.msg = ''; render(); });
+    netBox.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { st.price = Math.max(10, st.price + +b.dataset.d); render(); });
+    netBox.querySelector('#kaClose').onclick = () => kaPanelClose();
+    netBox.querySelector('#kaOffer').onclick = () => {
+      if (st.pick < 0 || KA.own[st.pick] == null) { st.msg = t('ka_pick'); render(); return; }
+      if (st.tab === 'sell' && st.who < 0) { st.who = rival()[0]; }
+      const q = st.tab === 'buy' ? KA.own[st.pick] : st.who, nm = ST.players[q].name;
+      if (st.tab === 'buy' && KA.money[0] < st.price) { st.msg = t('ka_nomoney'); render(); return; }
+      const ok = kaBotJudge(q, st.pick, st.price, st.tab === 'sell');
+      if (ok) { st.tab === 'buy' ? kaTransfer(q, 0, st.pick, st.price) : kaTransfer(0, q, st.pick, st.price); st.pick = -1; st.msg = t('ka_yes', { name: nm }); }
+      else st.msg = t('ka_no', { name: nm });
+      render();
+    };
+  };
+  render();
+}
+// PC kadang menawar aset kamu yang melengkapi warnanya (sebelum mengocok)
+function kaBotOffer(pi, go) {
+  const want = kaTradable(0).find(i => kaCompletes(pi, i));
+  if (want == null || Math.random() > 0.5) { go(); return; }
+  const price = Math.round(KA_TILES[want][2] * (1.4 + Math.random() * 0.5) / 10) * 10;
+  if (KA.money[pi] - price < 150) { go(); return; }
+  openDialog({ title: '🤝 ' + ST.players[pi].name, msg: t('ka_wants', { name: ST.players[pi].name, c: KA_TILES[want][1], p: kaRp(price) }),
+    labels: [t('ka_accept'), t('ka_reject')], sel: 0, cancel: 1, bw: 170,
+    onChoose: c => { if (c === 0 && KA.own[want] === 0) kaTransfer(0, pi, want, price); later(dur(500) + 60, go); } });
 }
 
 // ======================= ALUR GAME =======================
@@ -163,7 +301,7 @@ function kaTurn() {
   }
   ST.busy = false; LUD.phase = 'roll'; LUD.seq++;
   refresh();
-  if (kaCtl(pi) === 'bot') later(dur(650) + 120, () => kaRoll(pi));
+  if (kaCtl(pi) === 'bot') later(dur(650) + 120, () => kaBotOffer(pi, () => kaRoll(pi)));
   else comic(LUD_DICE[0], 200, t('your_turn'), SKY, 22);
 }
 function kaRollMe() {
@@ -217,8 +355,8 @@ function kaLand(pi) {
   KA.last = { p: pi, t0: now() };
   const after = () => { if (g !== GEN) return; if (KA.out[pi]) { kaNext(pi, false); return; } later(dur(350) + 60, () => kaNext(pi, KA.dice[0] === KA.dice[1])); };
   if (T[0] === 'gojail') { kaGoJail(pi); return; }
-  if (T[0] === 'tax') { kaPay(pi, T[2]); after(); return; }
-  if (T[0] === 'park') { kaPay(pi, 20); after(); return; }
+  if (T[0] === 'tax') { kaPay(pi, T[2], null, false, after); return; }
+  if (T[0] === 'park') { kaPay(pi, 20, null, false, after); return; }
   if (T[0] === 'chance' || T[0] === 'chest') { kaCard(pi, T[0] === 'chance', after); return; }
   if (T[0] === 'city' || T[0] === 'rail' || T[0] === 'util') {
     const o = KA.own[i];
@@ -247,7 +385,7 @@ function kaLand(pi) {
     const r = kaRent(i, KA.sum);
     logLine(t('ka_log_rent', { name: p.name, v: kaRp(r), o: ST.players[o].name }));
     const [x, y] = kaTileXY(i); comic(x, y - 62, t('ka_rent', { v: kaRp(r) }), RED, 20);
-    kaPay(pi, r, o); after(); return;
+    kaPay(pi, r, o, true, after); return;
   }
   after();
 }
@@ -258,12 +396,12 @@ function kaCard(pi, chance, after) {
     if (g !== GEN) return;
     KA.card = null;
     if (e.m > 0) { kaGain(pi, e.m); after(); }
-    else if (e.m < 0) { kaPay(pi, -e.m); after(); }
+    else if (e.m < 0) kaPay(pi, -e.m, null, false, after);
     else if (e.jail) kaGoJail(pi);
     else if (e.go != null) { const steps = (e.go - KA.pos[pi] + 40) % 40; kaWalk(pi, steps, () => kaLand(pi)); }
     else if (e.back) kaWalk(pi, -e.back, () => kaLand(pi));
-    else if (e.each) { kaAlive().forEach(q => { if (q !== pi) { KA.money[q] -= e.each; KA.money[pi] += e.each; if (KA.money[q] < 0) kaBust(q); } }); kaGain(pi, 0, '+' + kaRp(e.each * (kaAlive().length - 1))); after(); }
-    else if (e.house) { const n = Object.keys(KA.houses).filter(i => KA.own[i] === pi).reduce((a, i) => a + KA.houses[i], 0); if (n) kaPay(pi, n * e.house); after(); }
+    else if (e.each) { kaAlive().forEach(q => { if (q !== pi) { KA.money[q] -= e.each; KA.money[pi] += e.each; if (KA.money[q] < 0) kaAutoRaise(q); } }); kaGain(pi, 0, '+' + kaRp(e.each * (kaAlive().length - 1))); after(); }
+    else if (e.house) { const n = Object.keys(KA.houses).filter(i => KA.own[i] === pi).reduce((a, i) => a + KA.houses[i], 0); if (n) kaPay(pi, n * e.house, null, false, after); else after(); }
     else after();
   });
 }
@@ -288,6 +426,7 @@ function kaEnd(w) {
 }
 function kaPointer(x, y) {
   const cx = LUD_DICE[0];
+  if (Math.abs(x - cx) <= 90 && Math.abs(y - 524) <= 28 && ST.current === 0 && LUD.phase === 'roll' && !ST.busy) { kaTradePanel(); return; }
   if (Math.abs(x - cx) <= 120 && y >= 190 && y <= 490) kaRollMe();
 }
 function kaKey(e) { if (e.key === 'Enter' || e.key === ' ') { kaRollMe(); return true; } return false; }
@@ -457,6 +596,11 @@ function kaDrawRight() {
   rrPath(cx - bw / 2 + 4, by - bh / 2 + 6, cx + bw / 2 + 4, by + bh / 2 + 6, 16); ctx.fillStyle = INK; ctx.fill();
   rrPath(cx - bw / 2, by - bh / 2, cx + bw / 2, by + bh / 2, 16); ctx.fillStyle = PINK; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
   text(t('lud_roll'), cx, by + 2, 24, '#fff', { stroke: 2 });
+    // tombol DAGANG
+    const ty = by + 74, tw = 170, th = 46;
+    rrPath(cx - tw / 2 + 4, ty - th / 2 + 5, cx + tw / 2 + 4, ty + th / 2 + 5, 14); ctx.fillStyle = INK; ctx.fill();
+    rrPath(cx - tw / 2, ty - th / 2, cx + tw / 2, ty + th / 2, 14); ctx.fillStyle = SKY; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke();
+    text(t('ka_trade'), cx, ty + 1, 18, INK, { stroke: 0 });
   } else if (ST.active && ST.current !== 0) text(t('lud_wait'), cx, by, 15, '#e0ffe9', { stroke: 1.5 });
   // kotak tempat kamu berdiri
   const T = KA_TILES[KA.pos[0]], xa = x1 + 26, xb = x2 - 26, ya = y2 - 74, yb = ya + 42;
@@ -490,7 +634,7 @@ function drawCapitalGame(dtf) {
   toonPanel(...LUD_LEFT, PANEL_H); toonPanel(...LUD_RIGHT, PANEL_H);
   if (ST.players.length && KA.pos.length === ST.players.length) { kaDrawBoard(); kaDrawPawns(); kaDrawLeft(); kaDrawRight(); kaDrawCard(); }
   const [px, py] = ST.pointer;
-  const hand = !ST.dialog && !ST.overlay && ST.active && ST.current === 0 && !ST.busy && LUD.phase === 'roll' && Math.abs(px - LUD_DICE[0]) <= 120 && py >= 190 && py <= 490;
+  const hand = !ST.dialog && !ST.overlay && ST.active && ST.current === 0 && !ST.busy && LUD.phase === 'roll' && Math.abs(px - LUD_DICE[0]) <= 120 && py >= 190 && py <= 552;
   cv.style.cursor = (hand || (ST.dialog && dialogHit(px, py) >= 0)) ? 'pointer' : '';
   drawFx(dtf); drawOverlay(dtf); drawDialog();
 }
