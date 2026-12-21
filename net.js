@@ -424,21 +424,26 @@ const codeOk = c => /^[A-Z0-9]{5}$/.test(c) && /[A-Z]/.test(c) && /\d/.test(c);
 
 function netShow(screen, msg) {
   UI.screen = screen;
-  netEl.classList.remove('hidden');
+  netEl.classList.remove('hidden'); netBox.classList.remove('wide');
   if (screen === 'create' || screen === 'join') {
     const create = screen === 'create';
+    netBox.classList.toggle('wide', !!create);                 // Create Room: dua kolom, tanpa scroll
     netBox.innerHTML = `
       <h2>${t(create ? 'on_t_create' : 'on_t_join')}</h2>
+      ${create ? `<div class="oncols"><div class="oncol">
       ${nameField()}
-      ${create ? `
       <div class="onrow"><span>${t('on_game')}</span><div class="onpick" id="onGame">${Object.keys(NET_GAMES).map(g => `<button class="tb ${g === UI.game ? 'yel' : 'off'}" data-g="${g}">${esc(t(NET_GAMES[g]))}</button>`).join('')}</div></div>
+      <div class="onrow"><span>${t('on_type')}</span><div class="onpick" id="onType"><button class="tb ${UI.pub ? 'yel' : 'off'}" data-p="1">🌐 ${t('on_pub')}</button><button class="tb ${UI.pub ? 'off' : 'yel'}" data-p="0">🔒 ${t('on_priv')}</button></div></div>
+      <div class="onrow" id="onCodeRow"><span>${create ? t('on_code_priv') : t('on_code')}</span><div class="oncode"><input id="onCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('on_code_ph')}">${create ? `<button class="tb sky" id="onRand">${t('on_rand')}</button>` : ''}</div></div>
+      ${create ? `<div class="onrow onhint" id="onPubHint">${t('on_pub_hint')}</div>` : ''}
+      </div><div class="oncol">
       <div class="onrow scopt" id="onScCat"><span>${t('sc_cat')}</span><div class="onpick">${['negara', 'hewan', 'buah', 'benda'].map(c => `<button class="tb ${UI.scCats.includes(c) ? 'yel' : 'off'}" data-c="${c}">${t('sc_' + c)}</button>`).join('')}</div></div>
       <div class="onrow scopt" id="onScLang"><span>${t('sc_alang')}</span><div class="onpick">${[['id', '🇮🇩 Indonesia'], ['en', '🇬🇧 English']].map(([v, l]) => `<button class="tb ${UI.scLang === v ? 'yel' : 'off'}" data-l="${v}">${l}</button>`).join('')}</div></div>
       <div class="onrow"><span>${t('on_players')}</span><div class="onpick" id="onN"></div></div>
       <div class="onrow" id="onRRow"><span>${t('on_rounds')}</span><div class="onpick" id="onR">${[3, 5].map(k => `<button class="tb ${k === UI.rounds ? 'yel' : 'off'}" data-r="${k}">${t('on_rnd', { n: k })}</button>`).join('')}</div></div>
-      <div class="onrow"><span>${t('on_type')}</span><div class="onpick" id="onType"><button class="tb ${UI.pub ? 'yel' : 'off'}" data-p="1">🌐 ${t('on_pub')}</button><button class="tb ${UI.pub ? 'off' : 'yel'}" data-p="0">🔒 ${t('on_priv')}</button></div></div>` : ''}
-      <div class="onrow" id="onCodeRow"><span>${create ? t('on_code_priv') : t('on_code')}</span><div class="oncode"><input id="onCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('on_code_ph')}">${create ? `<button class="tb sky" id="onRand">${t('on_rand')}</button>` : ''}</div></div>
-      ${create ? `<div class="onrow onhint" id="onPubHint">${t('on_pub_hint')}</div>` : ''}
+      </div></div>` : `
+      ${nameField()}
+      <div class="onrow" id="onCodeRow"><span>${create ? t('on_code_priv') : t('on_code')}</span><div class="oncode"><input id="onCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('on_code_ph')}">${create ? `<button class="tb sky" id="onRand">${t('on_rand')}</button>` : ''}</div></div>`}
       <div class="onerr" id="onErr"></div>
       <div class="onbtns"><button class="tb pink" id="onCancel">${t('on_cancel')}</button><button class="tb green" id="onGo">${t(create ? 'on_do_create' : 'on_do_join')}</button></div>`;
     const code = netBox.querySelector('#onCode');

@@ -338,3 +338,22 @@ body.compact .onstand{padding:4px 10px;margin-bottom:5px}body.compact .onstand b
 /* form online: pilihan Scattergories abu-abu kalau game lain */
 #online .onrow.dis{opacity:.35;filter:grayscale(1);pointer-events:none}
 .scwait{font-size:18px;color:#e0ffe9;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill;animation:scdot 1.4s infinite}
+
+/* Create Room: dua kolom supaya muat tanpa scroll */
+#online .onbox.wide{width:min(96vw,1060px);overflow:visible;max-height:none}
+#online .oncols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 28px;align-items:start}
+#online .oncol{min-width:0}
+#online .oncol .onpick{flex-wrap:wrap}
+#online .onbox.wide .onhint{font-size:13px;margin-top:4px}
+body.compact #online .onbox.wide{width:min(97vw,1000px);padding:6px 14px 8px}
+body.compact #online .onbox.wide .oncols{gap:0 18px}
+body.compact #online .onbox.wide .onrow{display:block;margin:3px 0}
+body.compact #online .onbox.wide .onrow>span{display:block;font-size:11px;margin:0 0 2px}
+body.compact #online .onbox.wide .onpick{flex-wrap:wrap;gap:4px}
+body.compact #online .onbox.wide .tb{font-size:12px;padding:3px 8px;min-width:30px}
+body.compact #online .onbox.wide input{font-size:14px;padding:3px 8px}
+body.compact #online .onbox.wide .onhint{font-size:10px;margin:2px 0 0}
+body.compact #online .onbox.wide h2{font-size:16px;margin:0 0 2px}
+body.compact #online .onbox.wide .onbtns{margin-top:4px}
+body.compact #online .onbox.wide .onbtns .tb{font-size:14px;padding:5px 14px;min-width:90px}
+body.compact #online .onbox.wide .onerr{min-height:12px;margin:0;font-size:11px}
