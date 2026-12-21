@@ -426,11 +426,12 @@ function kaDrawLeft() {
     ctx.lineWidth = turn ? 4 : 3; ctx.strokeStyle = turn ? YEL : INK; ctx.stroke();
     const cy = y + (rh - 8) / 2;
     ludPawn(x1 + 44, cy + 2, Math.min(17, rh * 0.2), ludColor(i), LUD_DARK[i]);
-    text((turn ? '▶ ' : '') + p.name, x1 + 70, cy - 15, 16, turn ? YEL : (i === 0 ? SKY : '#fff'), { stroke: 2, align: 'left' });
-    if (KA.out[i]) text(t('ka_bust'), x1 + 70, cy + 12, 18, RED, { stroke: 2, align: 'left' });
-    else text(kaRp(KA.money[i]), x1 + 70, cy + 12, 22, turn ? YEL : '#fff', { stroke: 2.5, align: 'left' });
+    text((turn ? '▶ ' : '') + p.name, x1 + 70, cy - 27, 15, turn ? YEL : (i === 0 ? SKY : '#fff'), { stroke: 2, align: 'left' });
+    if (KA.out[i]) text(t('ka_bust'), x1 + 70, cy, 18, RED, { stroke: 2, align: 'left' });
+    else text(kaRp(KA.money[i]), x1 + 70, cy, 22, turn ? YEL : '#fff', { stroke: 2.5, align: 'left' });
+    // jumlah aset, besar di bawah uang
     const own = Object.values(KA.own).filter(o => o === i).length;
-    text(`🏠 ${own}`, x2 - 30, cy - 15, 13, '#e0d8ff', { stroke: 1.5 });
+    text(`🏠 ${own} ${t('ka_props')}`, x1 + 70, cy + 27, 18, '#ffe9a8', { stroke: 2, align: 'left' });
   });
 }
 function kaDrawRight() {
