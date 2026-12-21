@@ -339,21 +339,37 @@ body.compact .onstand{padding:4px 10px;margin-bottom:5px}body.compact .onstand b
 #online .onrow.dis{opacity:.35;filter:grayscale(1);pointer-events:none}
 .scwait{font-size:18px;color:#e0ffe9;-webkit-text-stroke:1px var(--ink);paint-order:stroke fill;animation:scdot 1.4s infinite}
 
-/* Create Room: dua kolom supaya muat tanpa scroll */
-#online .onbox.wide{width:min(96vw,1060px);overflow:visible;max-height:none}
-#online .oncols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 28px;align-items:start}
-#online .oncol{min-width:0}
-#online .oncol .onpick{flex-wrap:wrap}
-#online .onbox.wide .onhint{font-size:13px;margin-top:4px}
-body.compact #online .onbox.wide{width:min(97vw,1000px);padding:6px 14px 8px}
-body.compact #online .onbox.wide .oncols{gap:0 18px}
-body.compact #online .onbox.wide .onrow{display:block;margin:3px 0}
-body.compact #online .onbox.wide .onrow>span{display:block;font-size:11px;margin:0 0 2px}
-body.compact #online .onbox.wide .onpick{flex-wrap:wrap;gap:4px}
-body.compact #online .onbox.wide .tb{font-size:12px;padding:3px 8px;min-width:30px}
-body.compact #online .onbox.wide input{font-size:14px;padding:3px 8px}
-body.compact #online .onbox.wide .onhint{font-size:10px;margin:2px 0 0}
-body.compact #online .onbox.wide h2{font-size:16px;margin:0 0 2px}
+/* Create Room tanpa scroll.
+   PC: satu kolom seperti biasa (lebih rapat; layar pendek -> label di kiri).
+   HP: baris berpasangan rapi -> Username & Game penuh, lalu Kategori|Bahasa, Pemain|Ronde, Jenis room|Kode. */
+#online .onbox.wide{width:min(94vw,600px);max-height:none;overflow:visible;padding-top:14px;padding-bottom:14px}
+#online .onbox.wide h2{margin:0 0 6px}
+#online .onbox.wide .onrow{margin:7px 0}
+#online .onbox.wide .onrow>span{margin-bottom:3px}
+#online .onbox.wide .onhint{margin-top:2px}
+#online .onbox.wide .onbtns{margin-top:8px}
+@media (max-height:780px){
+  body:not(.compact) #online .onbox.wide{width:min(94vw,760px)}
+  body:not(.compact) #online .onbox.wide .onrow{display:flex;align-items:center;gap:12px;margin:6px 0}
+  body:not(.compact) #online .onbox.wide .onrow>span{flex:0 0 190px;margin:0}
+  body:not(.compact) #online .onbox.wide .onrow>div,body:not(.compact) #online .onbox.wide .onrow>input{flex:1}
+  body:not(.compact) #online .onbox.wide .onhint{display:block;padding-left:202px;font-size:13px}
+}
+body.compact #online .onbox.wide{width:min(97vw,980px);padding:8px 16px 10px}
+body.compact #online .onbox.wide h2{font-size:17px;margin:0 0 4px}
+body.compact #online .ongrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 22px;align-items:start}
+body.compact #online .ongrid>.full{grid-column:1/-1}
+body.compact #online .ongrid .onrow{display:flex;align-items:center;gap:8px;margin:0;min-height:30px}
+body.compact #online .ongrid .full .onrow{margin:0}
+body.compact #online .ongrid .onrow>span{flex:0 0 92px;margin:0;font-size:11px;line-height:1.15}
+body.compact #online .ongrid .onrow.full>span,body.compact #online .ongrid .full .onrow>span{flex-basis:92px}
+body.compact #online .ongrid .onpick{flex-wrap:nowrap;gap:4px;overflow:hidden}
+body.compact #online .ongrid .tb{font-size:12px;padding:4px 8px;min-width:30px;white-space:nowrap}
+body.compact #online .ongrid input{font-size:14px;padding:4px 10px}
+body.compact #online .ongrid .oncode{display:flex;gap:6px}
+body.compact #online .ongrid .onhint{display:none}
+body.compact #online .onbox.wide .onerr{min-height:12px;margin:2px 0 0;font-size:11px}
 body.compact #online .onbox.wide .onbtns{margin-top:4px}
-body.compact #online .onbox.wide .onbtns .tb{font-size:14px;padding:5px 14px;min-width:90px}
-body.compact #online .onbox.wide .onerr{min-height:12px;margin:0;font-size:11px}
+body.compact #online .onbox.wide .onbtns .tb{font-size:14px;padding:5px 16px;min-width:100px}
+#online .onmore{font-size:inherit;color:inherit;opacity:.85}
+body.compact #online .ongrid .onmore{display:none}

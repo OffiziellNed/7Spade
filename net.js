@@ -25,7 +25,7 @@ Object.assign(TXT.en, {
   e_started: 'That room is already playing', e_full: 'That room is full', e_net: 'Cannot connect. Check your internet.',
   e_hostleft: 'The host left the room', on_left: '{name} left - a PC takes over', on_joined: '{name} joined the room',
   bot: 'PC', on_global: 'Global', on_type: 'Room type', on_t_global: 'GLOBAL ROOMS', on_priv: 'Private Room', on_pub: 'Global',
-  on_pub_hint: 'Anyone can see & join this room from the Global list', on_code_priv: 'Private Room code (5 letters & numbers)',
+  on_pub_hint: 'Anyone can see & join this room from the Global list', on_code_priv: 'Private Room code (5 letters & numbers)', on_code_s: 'Room code', on_code_m: '(5 letters & numbers)', sc_cat_s: 'Category', sc_cat_m: '(one or more)',
   on_g_empty: 'No global rooms yet. Make one: Create Room → Global', on_g_join: 'JOIN', on_g_full: 'FULL', on_g_play: 'PLAYING',
   on_g_by: 'by', on_back: 'BACK', on_g_look: 'Looking for rooms…', on_pub_badge: 'GLOBAL',
   on_uname: 'Username: {n}', on_uname_none: 'Username: (not set)', on_t_uname: 'USERNAME', on_uname_hint: 'Used offline & online. Online rooms use this name.', on_save: 'SAVE', on_uname_lock: 'set in Options', on_rounds: 'Rounds', on_rnd: '{n} rounds', on_rnd_of: 'ROUND {r}/{t}', on_rnd_done: 'Round {r}/{t} done', on_next: 'ROUND {r} ▶',
@@ -43,7 +43,7 @@ Object.assign(TXT.id, {
   e_started: 'Room itu sedang bermain', e_full: 'Room itu sudah penuh', e_net: 'Gagal tersambung. Cek internetmu.',
   e_hostleft: 'Host keluar dari room', on_left: '{name} keluar - diganti PC', on_joined: '{name} masuk room',
   bot: 'PC', on_global: 'Global', on_type: 'Jenis room', on_t_global: 'ROOM GLOBAL', on_priv: 'Private Room', on_pub: 'Global',
-  on_pub_hint: 'Semua orang bisa melihat & gabung room ini dari daftar Global', on_code_priv: 'Kode Private Room (5 huruf & angka)',
+  on_pub_hint: 'Semua orang bisa melihat & gabung room ini dari daftar Global', on_code_priv: 'Kode Private Room (5 huruf & angka)', on_code_s: 'Kode room', on_code_m: '(5 huruf & angka)', sc_cat_s: 'Kategori', sc_cat_m: '(boleh lebih dari satu)',
   on_g_empty: 'Belum ada room global. Buat sendiri: Create Room → Global', on_g_join: 'GABUNG', on_g_full: 'PENUH', on_g_play: 'SEDANG MAIN',
   on_g_by: 'oleh', on_back: 'KEMBALI', on_g_look: 'Mencari room…', on_pub_badge: 'GLOBAL',
   on_uname: 'Username: {n}', on_uname_none: 'Username: (belum diisi)', on_t_uname: 'USERNAME', on_uname_hint: 'Dipakai saat main offline & online. Room online memakai nama ini.', on_save: 'SIMPAN', on_uname_lock: 'diatur di Pengaturan', on_rounds: 'Jumlah ronde', on_rnd: '{n} ronde', on_rnd_of: 'RONDE {r}/{t}', on_rnd_done: 'Ronde {r}/{t} selesai', on_next: 'RONDE {r} ▶',
@@ -427,21 +427,20 @@ function netShow(screen, msg) {
   netEl.classList.remove('hidden'); netBox.classList.remove('wide');
   if (screen === 'create' || screen === 'join') {
     const create = screen === 'create';
-    netBox.classList.toggle('wide', !!create);                 // Create Room: dua kolom, tanpa scroll
+    netBox.classList.toggle('wide', !!create);                 // Create Room: tanpa scroll (HP: dua kolom rapi)
     netBox.innerHTML = `
       <h2>${t(create ? 'on_t_create' : 'on_t_join')}</h2>
-      ${create ? `<div class="oncols"><div class="oncol">
-      ${nameField()}
-      <div class="onrow"><span>${t('on_game')}</span><div class="onpick" id="onGame">${Object.keys(NET_GAMES).map(g => `<button class="tb ${g === UI.game ? 'yel' : 'off'}" data-g="${g}">${esc(t(NET_GAMES[g]))}</button>`).join('')}</div></div>
-      <div class="onrow"><span>${t('on_type')}</span><div class="onpick" id="onType"><button class="tb ${UI.pub ? 'yel' : 'off'}" data-p="1">🌐 ${t('on_pub')}</button><button class="tb ${UI.pub ? 'off' : 'yel'}" data-p="0">🔒 ${t('on_priv')}</button></div></div>
-      <div class="onrow" id="onCodeRow"><span>${create ? t('on_code_priv') : t('on_code')}</span><div class="oncode"><input id="onCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('on_code_ph')}">${create ? `<button class="tb sky" id="onRand">${t('on_rand')}</button>` : ''}</div></div>
-      ${create ? `<div class="onrow onhint" id="onPubHint">${t('on_pub_hint')}</div>` : ''}
-      </div><div class="oncol">
-      <div class="onrow scopt" id="onScCat"><span>${t('sc_cat')}</span><div class="onpick">${['negara', 'hewan', 'buah', 'benda'].map(c => `<button class="tb ${UI.scCats.includes(c) ? 'yel' : 'off'}" data-c="${c}">${t('sc_' + c)}</button>`).join('')}</div></div>
+      ${create ? `<div class="ongrid">
+      <div class="full">${nameField()}</div>
+      <div class="onrow full"><span>${t('on_game')}</span><div class="onpick" id="onGame">${Object.keys(NET_GAMES).map(g => `<button class="tb ${g === UI.game ? 'yel' : 'off'}" data-g="${g}">${esc(t(NET_GAMES[g]))}</button>`).join('')}</div></div>
+      <div class="onrow scopt" id="onScCat"><span>${t('sc_cat_s')} <small class="onmore">${t('sc_cat_m')}</small></span><div class="onpick">${['negara', 'hewan', 'buah', 'benda'].map(c => `<button class="tb ${UI.scCats.includes(c) ? 'yel' : 'off'}" data-c="${c}">${t('sc_' + c)}</button>`).join('')}</div></div>
       <div class="onrow scopt" id="onScLang"><span>${t('sc_alang')}</span><div class="onpick">${[['id', '🇮🇩 Indonesia'], ['en', '🇬🇧 English']].map(([v, l]) => `<button class="tb ${UI.scLang === v ? 'yel' : 'off'}" data-l="${v}">${l}</button>`).join('')}</div></div>
       <div class="onrow"><span>${t('on_players')}</span><div class="onpick" id="onN"></div></div>
       <div class="onrow" id="onRRow"><span>${t('on_rounds')}</span><div class="onpick" id="onR">${[3, 5].map(k => `<button class="tb ${k === UI.rounds ? 'yel' : 'off'}" data-r="${k}">${t('on_rnd', { n: k })}</button>`).join('')}</div></div>
-      </div></div>` : `
+      <div class="onrow"><span>${t('on_type')}</span><div class="onpick" id="onType"><button class="tb ${UI.pub ? 'yel' : 'off'}" data-p="1">🌐 ${t('on_pub')}</button><button class="tb ${UI.pub ? 'off' : 'yel'}" data-p="0">🔒 ${t('on_priv')}</button></div></div>
+      <div class="onrow" id="onCodeRow"><span>${t('on_code_s')} <small class="onmore">${t('on_code_m')}</small></span><div class="oncode"><input id="onCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('on_code_ph')}">${create ? `<button class="tb sky" id="onRand">${t('on_rand')}</button>` : ''}</div></div>
+      ${create ? `<div class="onrow onhint full" id="onPubHint">${t('on_pub_hint')}</div>` : ''}
+      </div>` : `
       ${nameField()}
       <div class="onrow" id="onCodeRow"><span>${create ? t('on_code_priv') : t('on_code')}</span><div class="oncode"><input id="onCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t('on_code_ph')}">${create ? `<button class="tb sky" id="onRand">${t('on_rand')}</button>` : ''}</div></div>`}
       <div class="onerr" id="onErr"></div>
