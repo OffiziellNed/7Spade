@@ -65,7 +65,7 @@ function snakeStart(n) {
   LUD.arms = ST.players.map((_, l) => [0, 1, 2, 3][typeof ludGlobal === 'function' ? ludGlobal(l) : l]);
   LUD.k = 4; LUD.tok = ST.players.map(() => []);
   Object.assign(LUD, { die: 6, phase: 'roll', sixes: 0, roll: null, hop: null, opts: [], seq: 0, last: null, winner: -1, popT: now() });
-  Object.assign(SN, { pos: ST.players.map(() => 0), hop: null, slide: null, last: null, winner: -1 });
+  Object.assign(SN, { pos: ST.players.map(() => 0), rk: null, ry: null, hop: null, slide: null, last: null, winner: -1 });
   ST.active = true; ST.busy = false; ST.last = null; ST.hand = [];
   LUD.t0 = now(); LUD.tEnd = 0;
   ST.current = typeof netStarter === 'function' ? netStarter(n) : 0;
@@ -294,25 +294,41 @@ function snDrawPawns() {
     ludPawn(x, y, r * 1.1, ludColor(sl.p), LUD_DARK[ludArm(sl.p)]);
   }
 }
+// urutan di panel PEMAIN: kotak tertinggi di atas. Pindah posisinya meluncur halus.
+function snRank() {
+  const ord = ST.players.map((_, i) => i).sort((a, b) => SN.pos[b] - SN.pos[a] || (SN.rk ? SN.rk[a] - SN.rk[b] : a - b));
+  const rk = []; ord.forEach((p, k) => rk[p] = k); SN.rk = rk;
+  if (!SN.ry || SN.ry.length !== rk.length) SN.ry = rk.slice();
+  const f = S.anim ? 0.14 : 1;
+  SN.ry = SN.ry.map((y, i) => Math.abs(rk[i] - y) < 0.01 ? rk[i] : y + (rk[i] - y) * f);
+  return SN.ry;
+}
+const snRowH = () => { const top = LUD_LEFT[1] + 74; return [top, Math.min(104, (LUD_LEFT[3] - 90 - top) / Math.max(1, ST.players.length))]; };
+function snEmoPos(l) {
+  const [top, rh] = snRowH(), ry = SN.ry ? SN.ry[l] : l;
+  return [LUD_LEFT[2] + 52, top + ry * rh + (rh - 8) / 2, EMO_SC, 'l'];
+}
 function snDrawLeft() {
-  const [x1, y1, x2] = LUD_LEFT, n = ST.players.length;
+  const [x1, y1, x2] = LUD_LEFT;
   text(t('lud_players'), (x1 + x2) / 2, y1 + 44, 20, YEL, { stroke: 2 });
-  const top = y1 + 74, rh = Math.min(104, (LUD_LEFT[3] - 90 - top) / Math.max(1, n));
-  ST.players.forEach((p, i) => {
-    const y = top + i * rh, turn = ST.active && ST.current === i, col = ludColor(i);
+  const [top, rh] = snRowH(), ry = snRank();
+  // yang sedang pindah digambar terakhir (di atas)
+  const order = ST.players.map((_, i) => i).sort((a, b) => Math.abs(ry[a] - SN.rk[a]) - Math.abs(ry[b] - SN.rk[b]));
+  for (const i of order) {
+    const p = ST.players[i], y = top + ry[i] * rh, turn = ST.active && ST.current === i, col = ludColor(i);
     rrPath(x1 + 14 + 3, y + 4, x2 - 14 + 3, y + rh - 8 + 4, 16); ctx.fillStyle = INK; ctx.fill();
     rrPath(x1 + 14, y, x2 - 14, y + rh - 8, 16); ctx.fillStyle = turn ? '#3a2d63' : BAR2; ctx.fill();
     ctx.lineWidth = turn ? 4 : 3; ctx.strokeStyle = turn ? YEL : INK; ctx.stroke();
     const cy = y + (rh - 8) / 2;
-    ludPawn(x1 + 46, cy + 2, Math.min(17, rh * 0.2), col, LUD_DARK[ludArm(i)]);
-    text((turn ? '▶ ' : '') + p.name, x1 + 76, cy - 13, 17, turn ? YEL : (i === 0 ? SKY : '#fff'), { stroke: 2, align: 'left' });
-    // bar kemajuan 0..100
-    const bx1 = x1 + 78, bx2 = x2 - 30, by = cy + 16, pr = SN.pos[i] / 100;
-    rrPath(bx1, by - 6, bx2, by + 6, 6); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
-    if (pr > 0) { rrPath(bx1, by - 6, bx1 + Math.max(12, (bx2 - bx1) * pr), by + 6, 6); ctx.fillStyle = col; ctx.fill(); }
-    rrPath(bx1, by - 6, bx2, by + 6, 6); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke();
-    text(String(SN.pos[i]), bx2 + 4, by + 1, 13, '#fff', { stroke: 1.5, align: 'left' });
-  });
+    ludPawn(x1 + 44, cy + 2, Math.min(17, rh * 0.2), col, LUD_DARK[ludArm(i)]);
+    text((turn ? '▶ ' : '') + p.name, x1 + 70, cy - 13, 16, turn ? YEL : (i === 0 ? SKY : '#fff'), { stroke: 2, align: 'left' });
+    // bar kemajuan pendek + angka kotak besar di kanan
+    const bx1 = x1 + 72, bx2 = x2 - 82, by = cy + 16, pr = SN.pos[i] / 100;
+    rrPath(bx1, by - 5, bx2, by + 5, 5); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
+    if (pr > 0) { rrPath(bx1, by - 5, bx1 + Math.max(10, (bx2 - bx1) * pr), by + 5, 5); ctx.fillStyle = col; ctx.fill(); }
+    rrPath(bx1, by - 5, bx2, by + 5, 5); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke();
+    text(String(SN.pos[i]), x2 - 46, cy + 3, 34, turn ? YEL : '#fff', { stroke: 3 });
+  }
 }
 function drawSnakeGame(dtf) {
   // ludDrawRight dipakai ulang (giliran + dadu + tombol KOCOK). Kotak bawahnya menunjukkan kotak kamu.

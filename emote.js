@@ -72,7 +72,8 @@ function emoPos(l) {
   const nm = ST.players[l].name + (ST.active && ST.current === l ? '▶ ' : '');
   if (m === 'seven') { const [sx, y, h] = sevenSeat(l), c = h < 130; return emoBeside(nm, sx, y - h / 2 + 4 + (c ? 16 : 20), c ? 14 : 16); }
   if (m === 'domino') { const b = domOppBox(l); return emoBeside(nm, (b[0] + b[2]) / 2, b[1] + 42, 17); }
-  if (m === 'ludo' || m === 'snake') return ludEmoPos(l);
+  if (m === 'ludo') return ludEmoPos(l);
+  if (m === 'snake') return snEmoPos(l);
   const s = capSeat(l);                                                  // capsa & war zone
   if (s[1] > 150) return [s[0], s[1] - 50 - 72 * EMO_SC, EMO_SC, 'd'];    // kursi kiri/kanan: di atas nama
   return emoBeside(nm, s[0], s[1] - 50, 16);                             // kursi seberang: di samping nama
