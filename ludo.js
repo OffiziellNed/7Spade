@@ -459,7 +459,7 @@ function ludDrawBoard() {
     ctx.save(); rrPath(LUD_C[0] - h, LUD_C[1] - h, LUD_C[0] + h, LUD_C[1] + h, br); ctx.clip();
     ctx.beginPath(); const H2 = 2 * h, x0 = LUD_C[0] - h, y0 = LUD_C[1] - h;
     for (let d = -H2; d <= H2 * 2; d += 26) { ctx.moveTo(x0 + d, y0); ctx.lineTo(x0 + d + H2, y0 + H2); ctx.moveTo(x0 + d, y0); ctx.lineTo(x0 + d - H2, y0 + H2); }
-    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(150,110,40,0.10)'; ctx.stroke();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(150,110,40,0.06)'; ctx.stroke();
     const vg = ctx.createRadialGradient(LUD_C[0], LUD_C[1], h * 0.3, LUD_C[0], LUD_C[1], h * 1.45); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(120,80,20,0.16)');
     ctx.fillStyle = vg; ctx.fillRect(x0, y0, H2, H2);
     ctx.restore();

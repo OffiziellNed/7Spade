@@ -287,9 +287,9 @@ function fancyPanel(x1, y1, x2, y2, base = FANCY_BASE) {
     ctx.moveTo(x1 + d, y1); ctx.lineTo(x1 + d + H, y2);
     ctx.moveTo(x1 + d, y1); ctx.lineTo(x1 + d - H, y2);
   }
-  ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(216,179,92,0.13)'; ctx.stroke();
+  ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(216,179,92,0.08)'; ctx.stroke();
   // titik emas kecil di tiap persilangan
-  ctx.fillStyle = 'rgba(216,179,92,0.28)';
+  ctx.fillStyle = 'rgba(216,179,92,0.17)';
   for (let yy = y1; yy <= y2; yy += step / 2) for (let xx = x1 + ((Math.round((yy - y1) / (step / 2)) % 2) ? step / 2 : 0); xx <= x2; xx += step) {
     ctx.beginPath(); ctx.arc(xx, yy, 1.6, 0, Math.PI * 2); ctx.fill();
   }
