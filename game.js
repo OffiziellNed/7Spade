@@ -269,6 +269,34 @@ function toonPanel(x1, y1, x2, y2, fill) {
   ctx.fillStyle = PANEL_LINE; ctx.beginPath(); ctx.arc(x1 + 103.5, y1 + 11.5, 3.5, 0, Math.PI * 2); ctx.fill();
 }
 
+// panel berpola belah ketupat emas tipis (tanpa lis). Dasar: ungu tua, atau warna lain lewat 'base' (7 Spade: kartu kamu & lawan)
+const GOLD = '#d8b35c';
+var FANCY_BASE = '#2f2350';                       // warna dasar panel berpola emas
+function fancyPanel(x1, y1, x2, y2, base = FANCY_BASE) {
+  rrPath(x1 + 6, y1 + 7, x2 + 6, y2 + 7, 22); ctx.fillStyle = INK; ctx.fill();
+  rrPath(x1, y1, x2, y2, 22); ctx.fillStyle = base; ctx.fill();
+  ctx.save(); rrPath(x1, y1, x2, y2, 22); ctx.clip();
+  // vinyet halus di tepi
+  const gr = ctx.createRadialGradient((x1 + x2) / 2, (y1 + y2) / 2, 10, (x1 + x2) / 2, (y1 + y2) / 2, Math.max(x2 - x1, y2 - y1) * 0.7);
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(8,4,16,0.45)');
+  ctx.fillStyle = gr; ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+  // pola belah ketupat
+  const step = 34, H = y2 - y1;
+  ctx.beginPath();
+  for (let d = -H; d <= x2 - x1 + H; d += step) {
+    ctx.moveTo(x1 + d, y1); ctx.lineTo(x1 + d + H, y2);
+    ctx.moveTo(x1 + d, y1); ctx.lineTo(x1 + d - H, y2);
+  }
+  ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(216,179,92,0.13)'; ctx.stroke();
+  // titik emas kecil di tiap persilangan
+  ctx.fillStyle = 'rgba(216,179,92,0.28)';
+  for (let yy = y1; yy <= y2; yy += step / 2) for (let xx = x1 + ((Math.round((yy - y1) / (step / 2)) % 2) ? step / 2 : 0); xx <= x2; xx += step) {
+    ctx.beginPath(); ctx.arc(xx, yy, 1.6, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+  rrPath(x1, y1, x2, y2, 22); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+}
+
 function drawCard(cx, cy, w, h, card, { mode = 'full', face = FACE, dim = false, shadow = true } = {}) {
   const x1 = cx - w / 2, y1 = cy - h / 2, x2 = cx + w / 2, y2 = cy + h / 2, r = Math.min(w, h) * 0.2;
   let col = isRed(card.s) ? RED : INK, line = INK;
@@ -773,9 +801,9 @@ function drawGame(dtf) {
   const gr = ctx.createLinearGradient(0, 0, 0, CH);
   [[0, SKY_TOP], [0.45, SKY_MID], [0.66, SKY_LOW], [0.70, FLOOR], [1, '#2a1c3e']].forEach(([a, c]) => gr.addColorStop(a, c));
   ctx.fillStyle = gr; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
-  toonPanel(...BOARD_BOX, PANEL); toonPanel(...RIGHT_BOX, PANEL); toonPanel(...HAND_BOX, PANEL_H);
+  fancyPanel(...BOARD_BOX, PANEL); fancyPanel(...RIGHT_BOX); fancyPanel(...HAND_BOX);   // meja hijau & panel ungu, sama-sama berpola
   // ikon jenis kartu besar di kiri tiap baris (tanpa tulisan): hati & wajik merah, sekop & keriting hitam
-  SUITS.forEach((s, i) => drawSuit(s, 100, ROW_Y[i], 56, isRed(s) ? RED : INK));
+  SUITS.forEach((s, i) => drawSuit(s, 100, ROW_Y[i], 56, isRed(s) ? RED : '#9580dd'));   // sekop & keriting: ungu lilac senada langit senja
   text(youCardsLabel(), YOU_X, ST.youY || 556, 18, YEL, { stroke: 2, align: 'left' });
 
   // papan
