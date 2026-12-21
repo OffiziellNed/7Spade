@@ -275,6 +275,7 @@ function capitalStart(n) {
   ST.dialog = null; ST.overlay = null; ST.fly = null; ST.pop = null; ST.fx = []; ST.comics = []; ST.emos = [];
   ST.players = [];
   for (let i = 0; i < n; i++) ST.players.push({ name: i === 0 ? `P1-${t('you')}` : `PC ${i}`, hand: [], dead: [], human: i === 0 });
+  if (typeof netSeatPlayers === 'function') netSeatPlayers();          // pakai username dari Pengaturan
   const size = 720, cx = LUD_C[0], PW = 226, GAP = 16;
   KA_BOARD = [cx - size / 2, (CH - size) / 2, cx + size / 2, (CH + size) / 2];
   LUD_LEFT[2] = KA_BOARD[0] - 10 - GAP; LUD_LEFT[0] = LUD_LEFT[2] - PW;
