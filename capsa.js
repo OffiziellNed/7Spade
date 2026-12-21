@@ -383,7 +383,7 @@ function capPill(x, y, str) {
 function capDrawPile() {
   // meja tengah
   ctx.beginPath(); ctx.ellipse(CAP_C[0], CAP_C[1], 300, 122, 0, 0, Math.PI * 2);
-  ctx.fillStyle = PANEL_H; ctx.fill(); ctx.setLineDash([8, 6]); ctx.lineWidth = 3; ctx.strokeStyle = PANEL_LINE; ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fill(); ctx.setLineDash([8, 6]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(216,179,92,0.55)'; ctx.stroke(); ctx.setLineDash([]);
   const fade = 1 - CAP.clearK;
   ctx.save(); ctx.globalAlpha = Math.max(0, fade);
   if (CAP.under) {
@@ -441,7 +441,7 @@ function drawCapsa(dtf) {
   const gr = ctx.createLinearGradient(0, 0, 0, CH);
   [[0, SKY_TOP], [0.45, SKY_MID], [0.66, SKY_LOW], [0.70, FLOOR], [1, '#2a1c3e']].forEach(([a, c]) => gr.addColorStop(a, c));
   ctx.fillStyle = gr; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
-  toonPanel(...CAP_BOARD, PANEL); toonPanel(...CAP_YOU, PANEL_H); toonPanel(...CAP_ACT, PANEL_H);
+  fancyPanel(...CAP_BOARD, PANEL); fancyPanel(...CAP_YOU); fancyPanel(...CAP_ACT);   // meja hijau & panel ungu berpola (sama seperti 7 Spade)
   text(youCardsLabel(), YOU_X, 556, 18, YEL, { stroke: 2, align: 'left' });
   text(CAP.war ? t('wz_pick') : t('cap_pick'), YOU_X + 20 + measure(youCardsLabel(), 18), 557, 14, '#e0ffe9', { stroke: 1.5, align: 'left' });
 
