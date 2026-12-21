@@ -171,13 +171,13 @@ function ludoStart(n) {
   LUD.k = n <= 4 ? 4 : 6;
   LUD.arms = ST.players.map((_, l) => arms[ludGlobal(l)]);
   LUD.rot = Math.PI / 2 - LUD.arms[0] * Math.PI * 2 / LUD.k;        // lengan kamu selalu di bawah
-  // ukuran kotak: papan (plus garis tepi 10px & bayangan) pas setinggi area
-  const span = LUD.k === 4 ? 15 : 17.2, bw = LUD_BOARD[2] - LUD_BOARD[0] - 36, bh = LUD_BOARD[3] - LUD_BOARD[1] - 36;
+  // ukuran kotak: papan (plus garis tepi 10px, bingkai kayu & bayangan) pas setinggi area
+  const span = LUD.k === 4 ? 15.7 : 17.2, bw = LUD_BOARD[2] - LUD_BOARD[0] - 36, bh = LUD_BOARD[3] - LUD_BOARD[1] - 36;
   LUD.c = Math.min(bw, bh) / span;
   // papan 2-4 pemain: panel PEMAIN & GILIRAN menempel di kiri-kanan papan. 5-6 pemain: posisi biasa.
   const PW = 226, GAP = 16;
   if (LUD.k === 4) {
-    const half = 7.5 * LUD.c + 10;
+    const half = 7.5 * LUD.c + 10 + LUD_FRAME;
     LUD_LEFT[2] = LUD_C[0] - half - GAP; LUD_LEFT[0] = LUD_LEFT[2] - PW;
     LUD_RIGHT[0] = LUD_C[0] + half + GAP + 6; LUD_RIGHT[2] = LUD_RIGHT[0] + PW;
   } else { LUD_LEFT[0] = 20; LUD_LEFT[2] = 20 + PW; LUD_RIGHT[0] = 1114; LUD_RIGHT[2] = 1340; }
@@ -414,6 +414,7 @@ const LUD_STYLES = {
   lembut: { cell: 0, line: INK, inset: 3.2, rad: 0.24, board: 4.5, yard: 0, yardIn: 0, mid: 0, star: 0.8, pawn: 1.6, shadow: 1, bg: '#f5e4ac', boardShadow: 1 },
   klasik: { cell: 1, line: '#8f88a3', inset: 0, rad: 0, board: 2, yard: 1.2, yardIn: 1, mid: 1, star: 0.8, pawn: 1.6, shadow: 0, bg: '#ffffff', boardShadow: 0 },
 };
+const LUD_FRAME = 16;                 // tebal bingkai kayu papan 4 lengan
 const LUD_CREAM = '#fff3c4';         // warna kotak jalur & isi kandang (dulu putih)
 LUD.style = 'lembut';                // gaya terpilih: ubin lembut tanpa garis
 const LS = () => LUD_STYLES[LUD.style] || LUD_STYLES.tebal;
@@ -425,6 +426,11 @@ function ludSquare(x, y, ang, s, fill) {
   if (st.shadow) { rrPath(-h, -h + 2, h, h + 2, r); ctx.fillStyle = 'rgba(40,20,70,0.16)'; ctx.fill(); }
   if (r > 0) rrPath(-h, -h, h, h, r); else { ctx.beginPath(); ctx.rect(-h, -h, 2 * h, 2 * h); }
   ctx.fillStyle = fill; ctx.fill(); ludStroke(st.cell);
+  // kilau keramik: terang di atas, sedikit gelap di bawah
+  const g = ctx.createLinearGradient(0, -h, 0, h);
+  g.addColorStop(0, 'rgba(255,255,255,0.55)'); g.addColorStop(0.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(90,60,20,0.13)');
+  if (r > 0) rrPath(-h, -h, h, h, r); else { ctx.beginPath(); ctx.rect(-h, -h, 2 * h, 2 * h); }
+  ctx.fillStyle = g; ctx.fill();
   ctx.restore();
 }
 function ludStar(x, y, r, fill) { polyPath(starPts(x, y, r, r * 0.45)); ctx.fillStyle = fill; ctx.fill(); ludStroke(LS().star, INK); }
@@ -436,8 +442,28 @@ function ludDrawBoard() {
   if (k === 4) {
     const h = 7.5 * c + 10;
     const br = st.rad ? 26 : 6;
-    if (st.boardShadow) { rrPath(LUD_C[0] - h + 7, LUD_C[1] - h + 8, LUD_C[0] + h + 7, LUD_C[1] + h + 8, br); ctx.fillStyle = st.board ? INK : 'rgba(20,10,40,0.35)'; ctx.fill(); }
-    rrPath(LUD_C[0] - h, LUD_C[1] - h, LUD_C[0] + h, LUD_C[1] + h, br); ctx.fillStyle = BG; ctx.fill(); ludStroke(st.board, INK);
+    // bingkai kayu walnut di luar papan
+    const F = LUD_FRAME, fh = h + F;
+    if (st.boardShadow) { rrPath(LUD_C[0] - fh + 7, LUD_C[1] - fh + 8, LUD_C[0] + fh + 7, LUD_C[1] + fh + 8, br + 8); ctx.fillStyle = INK; ctx.fill(); }
+    const wood = ctx.createLinearGradient(LUD_C[0] - fh, LUD_C[1] - fh, LUD_C[0] + fh, LUD_C[1] + fh);
+    wood.addColorStop(0, '#8a5530'); wood.addColorStop(0.5, '#6b3d20'); wood.addColorStop(1, '#4e2a14');
+    rrPath(LUD_C[0] - fh, LUD_C[1] - fh, LUD_C[0] + fh, LUD_C[1] + fh, br + 8); ctx.fillStyle = wood; ctx.fill(); ctx.lineWidth = 4.5; ctx.strokeStyle = INK; ctx.stroke();
+    // serat kayu tipis
+    ctx.save(); rrPath(LUD_C[0] - fh, LUD_C[1] - fh, LUD_C[0] + fh, LUD_C[1] + fh, br + 8); ctx.clip();
+    ctx.strokeStyle = 'rgba(30,12,4,0.18)'; ctx.lineWidth = 1;
+    for (let k2 = 0; k2 < 26; k2++) { const yy = LUD_C[1] - fh + (k2 + 0.5) * (2 * fh / 26); ctx.beginPath(); ctx.moveTo(LUD_C[0] - fh, yy); ctx.bezierCurveTo(LUD_C[0] - fh / 3, yy + 4 * Math.sin(k2), LUD_C[0] + fh / 3, yy - 4 * Math.cos(k2), LUD_C[0] + fh, yy); ctx.stroke(); }
+    ctx.restore();
+    rrPath(LUD_C[0] - fh + 3, LUD_C[1] - fh + 3, LUD_C[0] + fh - 3, LUD_C[1] + fh - 3, br + 6); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,220,170,0.25)'; ctx.stroke();
+    // alas krem + tekstur belah ketupat samar
+    rrPath(LUD_C[0] - h, LUD_C[1] - h, LUD_C[0] + h, LUD_C[1] + h, br); ctx.fillStyle = BG; ctx.fill();
+    ctx.save(); rrPath(LUD_C[0] - h, LUD_C[1] - h, LUD_C[0] + h, LUD_C[1] + h, br); ctx.clip();
+    ctx.beginPath(); const H2 = 2 * h, x0 = LUD_C[0] - h, y0 = LUD_C[1] - h;
+    for (let d = -H2; d <= H2 * 2; d += 26) { ctx.moveTo(x0 + d, y0); ctx.lineTo(x0 + d + H2, y0 + H2); ctx.moveTo(x0 + d, y0); ctx.lineTo(x0 + d - H2, y0 + H2); }
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(150,110,40,0.10)'; ctx.stroke();
+    const vg = ctx.createRadialGradient(LUD_C[0], LUD_C[1], h * 0.3, LUD_C[0], LUD_C[1], h * 1.45); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(120,80,20,0.16)');
+    ctx.fillStyle = vg; ctx.fillRect(x0, y0, H2, H2);
+    ctx.restore();
+    rrPath(LUD_C[0] - h, LUD_C[1] - h, LUD_C[0] + h, LUD_C[1] + h, br); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
   } else {
     const pts = [];
     for (let a = 0; a < k; a++) for (const col of [-1, 1]) {
@@ -454,6 +480,8 @@ function ludDrawBoard() {
     if (k === 4) {
       const h = 3 * c - (st.inset ? 4 : 0), rr = st.rad ? 20 : 0;
       rrPath(cx - h, cy - h, cx + h, cy + h, rr); ctx.fillStyle = col; ctx.fill(); ludStroke(st.yard);
+      const yg = ctx.createLinearGradient(cx, cy - h, cx, cy + h); yg.addColorStop(0, 'rgba(255,255,255,0.32)'); yg.addColorStop(0.5, 'rgba(255,255,255,0)'); yg.addColorStop(1, 'rgba(0,0,0,0.14)');
+      rrPath(cx - h, cy - h, cx + h, cy + h, rr); ctx.fillStyle = yg; ctx.fill();
       const h2 = 2.05 * c;
       rrPath(cx - h2, cy - h2, cx + h2, cy + h2, st.rad ? 18 : 0); ctx.fillStyle = st.shadow ? LUD_CREAM : BG; ctx.fill(); ludStroke(st.yardIn);
     } else {
@@ -495,8 +523,12 @@ function ludDrawBoard() {
     polyPath([LUD_C[0], LUD_C[1], ...p1, ...p2]); ctx.fillStyle = used.has(a) ? LUD_COL[a] : '#f0dea2'; ctx.fill();
     ctx.lineJoin = 'round'; if (st.mid) ludStroke(st.mid); else ludStroke(2, BG);
   }
-  ctx.beginPath(); ctx.arc(LUD_C[0], LUD_C[1], c * 0.42, 0, Math.PI * 2); ctx.fillStyle = LUD_CREAM; ctx.fill(); ludStroke(st.mid);
-  ludStar(LUD_C[0], LUD_C[1], c * 0.3, YEL);
+  // medali emas di tengah
+  const mg = ctx.createRadialGradient(LUD_C[0] - c * 0.15, LUD_C[1] - c * 0.18, c * 0.05, LUD_C[0], LUD_C[1], c * 0.55);
+  mg.addColorStop(0, '#fff3b0'); mg.addColorStop(0.55, '#e8b84a'); mg.addColorStop(1, '#a8741c');
+  ctx.beginPath(); ctx.arc(LUD_C[0], LUD_C[1], c * 0.52, 0, Math.PI * 2); ctx.fillStyle = mg; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.beginPath(); ctx.arc(LUD_C[0], LUD_C[1], c * 0.4, 0, Math.PI * 2); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(120,70,10,0.6)'; ctx.stroke();
+  ludStar(LUD_C[0], LUD_C[1], c * 0.3, '#fff0a8');
 }
 
 function ludPawn(x, y, r, col, dark, { glow = false, ph = 0 } = {}) {
@@ -675,7 +707,7 @@ function drawLudoGame(dtf) {
   const gr = ctx.createLinearGradient(0, 0, 0, CH);
   [[0, SKY_TOP], [0.45, SKY_MID], [0.66, SKY_LOW], [0.70, FLOOR], [1, '#2a1c3e']].forEach(([a, c]) => gr.addColorStop(a, c));
   ctx.fillStyle = gr; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
-  toonPanel(...LUD_LEFT, PANEL_H); toonPanel(...LUD_RIGHT, PANEL_H);
+  fancyPanel(...LUD_LEFT); fancyPanel(...LUD_RIGHT);                // panel ungu berpola seperti game lain
   if (ST.players.length && LUD.tok.length === ST.players.length) {
     ludDrawBoard();
     ludDrawPawns();
