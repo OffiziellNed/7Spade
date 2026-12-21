@@ -389,3 +389,8 @@ body.compact #online .ongrid #onCode{flex:0 0 auto;width:118px;letter-spacing:3p
 body.compact #online .onbox.wide{width:fit-content;max-width:97vw}
 body.compact #online .ongrid{grid-template-columns:max-content max-content}
 body.compact #online .ongrid .onpick{overflow:visible}
+/* HP: ruang napas atas & bawah */
+body.compact #online .onbox.wide{padding:16px 20px 18px}
+body.compact #online .onbox.wide h2{margin:0 0 12px}
+body.compact #online .onbox.wide .onerr{margin-top:6px}
+body.compact #online .onbox.wide .onbtns{margin-top:8px}
