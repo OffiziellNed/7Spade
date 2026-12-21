@@ -298,7 +298,7 @@ function domLayout() {
 function domDrawSeat(i) {
   const p = ST.players[i], [x1, y1, x2, y2] = domOppBox(i), x = (x1 + x2) / 2, y = 646;
   const k = p.hand.length, turn = ST.active && ST.current === i;
-  toonPanel(x1, y1, x2, y2, PANEL_H);
+  fancyPanel(x1, y1, x2, y2);
   if (turn) {
     const pl = S.anim ? Math.sin(now() / 160) * 1.5 : 0;
     rrPath(x1 + 5 - pl, y1 + 5 - pl, x2 - 5 + pl, y2 - 5 + pl, 18); ctx.lineWidth = 5; ctx.strokeStyle = YEL; ctx.stroke();
@@ -337,7 +337,7 @@ function drawDominoGame(dtf) {
   const gr = ctx.createLinearGradient(0, 0, 0, CH);
   [[0, SKY_TOP], [0.45, SKY_MID], [0.66, SKY_LOW], [0.70, FLOOR], [1, '#2a1c3e']].forEach(([a, c]) => gr.addColorStop(a, c));
   ctx.fillStyle = gr; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
-  toonPanel(...BOARD_BOX, PANEL); toonPanel(...RIGHT_BOX, PANEL); toonPanel(...DOM_YOU, PANEL_H);
+  fancyPanel(...BOARD_BOX, PANEL); fancyPanel(...RIGHT_BOX); fancyPanel(...DOM_YOU);   // meja hijau & panel ungu berpola (sama seperti 7 Spade)
   text(youCardsLabel(), YOU_X, 556, 18, YEL, { stroke: 2, align: 'left' });
   text(t('dom_hint'), DOM_YOU[0] + 84, DOM_YOU[3] - 24, 14, '#e0ffe9', { stroke: 1.5, align: 'left' });   // petunjuk di sudut kiri bawah
 
