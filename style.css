@@ -373,3 +373,15 @@ body.compact #online .onbox.wide .onbtns{margin-top:4px}
 body.compact #online .onbox.wide .onbtns .tb{font-size:14px;padding:5px 16px;min-width:100px}
 #online .onmore{font-size:inherit;color:inherit;opacity:.85}
 body.compact #online .ongrid .onmore{display:none}
+/* Create Room: kotak username & kode room tidak terlalu panjang */
+#online .onbox.wide .onrow input:not(#onCode){width:100%;max-width:340px}
+#online .onbox.wide .onrow>input:not(#onCode){flex:0 1 340px!important}
+#online .onbox.wide .oncode{display:flex;gap:8px;align-items:center;justify-content:flex-start}
+#online .onbox.wide #onCode{flex:0 0 auto;width:170px}
+body.compact #online .onbox.wide .onrow input:not(#onCode){max-width:280px}
+body.compact #online .onbox.wide #onCode{width:130px}
+body.compact #online .ongrid .oncode{flex:0 0 auto!important}
+/* HP: kotak username & kode room tidak memanjang penuh */
+body.compact #online .ongrid .full .onrow>input,body.compact #online .ongrid .full .onrow input{flex:0 0 auto;width:240px;max-width:60%}
+body.compact #online .ongrid .oncode{flex:0 0 auto!important;width:auto}
+body.compact #online .ongrid #onCode{flex:0 0 auto;width:118px;letter-spacing:3px}
