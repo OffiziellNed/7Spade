@@ -112,13 +112,19 @@ const DEAL_MS = 5000;
 const OV_CHAR_H = 450, CHAR_TRIM_R = { win: 0, lose: 22 }, OV_RADIUS = 22;
 
 // posisi tombol menu: tiap tombol boleh punya baris (row) & kolom (col) sendiri
+// tombol back berbentuk ikon di sudut kiri atas layar (ukuran layar -> koordinat menu)
+function menuCorner() {
+  const R = COMPACT ? 28 : 32, cx = SAFE.l + 22 + R, cy = SAFE.t + 22 + R;
+  return [(cx - view.ox) / view.s, (cy - view.oy) / view.s, R / view.s];
+}
 function menuPos(i) {
+  if (ST.menuItems[i].corner) { const [x, y, r] = menuCorner(); return [x, y, r * 2]; }
   const it = ST.menuItems[i], row = it.row !== undefined ? it.row : i, w = it.w || MENU_BW;
   const x = it.col ? MENU_X + MENU_BW / 2 + 40 + w / 2 : MENU_X;      // kolom kanan (Domino) di samping tombol utama
   return [x, menuY0() + row * menuStep(), w];
 }
 // menu 5 baris (ada Online): tombol sedikit lebih rapat & pendek supaya tetap muat di HP
-const menuRows = () => ST.menuItems.reduce((m, it, i) => Math.max(m, (it.row !== undefined ? it.row : i) + 1), 0);
+const menuRows = () => ST.menuItems.reduce((m, it, i) => it.corner ? m : Math.max(m, (it.row !== undefined ? it.row : i) + 1), 0);
 const menuStep = () => menuRows() > 4 ? 70 : MENU_STEP;
 const menuY0 = () => menuRows() > 4 ? MENU_Y0 - 18 : MENU_Y0;
 const menuBH = () => menuRows() > 4 ? 56 : MENU_BH;
@@ -549,7 +555,7 @@ function endGame() {
 function layoutHand() {
   if (ST.mode === 'capsa' || ST.mode === 'warzone') { capLayout(); return; }
   if (ST.mode === 'domino') { domLayout(); return; }
-  if (ST.mode === 'ludo' || ST.mode === 'scatter') { ST.hand = []; return; }
+  if (ST.mode === 'ludo' || ST.mode === 'scatter' || ST.mode === 'snake') { ST.hand = []; return; }
   const old = {}; for (const h of ST.hand) old[cardKey(h.c)] = h.off;
   ST.hand = [];
   if (!ST.players.length) return;
@@ -937,7 +943,8 @@ function menuNew(sel = 0) {
     { lab: () => t('g_scat'), act: () => scatSetup(), style: 'main', row: 2, col: 1 },
     { lab: () => t('g_capsa'), act: () => gameSetup('capsa'), style: 'main', row: 1 },
     { lab: () => t('g_warzone'), act: () => gameSetup('warzone'), style: 'main', row: 2 },
-    { lab: () => t('back'), act: () => menuMain(0), style: 'back', row: 3 },
+    { lab: () => t('g_snake'), act: () => gameSetup('snake'), style: 'main', row: 3, col: 1 },
+    { lab: () => t('back'), act: () => menuMain(0), style: 'back', corner: true, row: 4 },
   ], sel);
 }
 function menuOnline(sel = 0) {
@@ -983,7 +990,7 @@ function menuPlayers(mode) {
 function gameSetup(mode) {
   let C = { n: 2, rounds: 3 };
   try { C = Object.assign(C, JSON.parse(localStorage.getItem('sevenScop.setup.' + mode) || '{}')); } catch (e) { }
-  const maxN = mode === 'ludo' ? 6 : 4, ludo = mode === 'ludo';
+  const maxN = mode === 'ludo' ? 6 : 4, ludo = mode === 'ludo' || mode === 'snake';   // Ludo & Snakes & Ladders: tanpa ronde
   if (C.n > maxN) C.n = 2;
   UI.screen = 'scat';
   netEl.classList.remove('hidden'); netBox.classList.remove('wide'); netBox.classList.add('setup');
@@ -1003,7 +1010,7 @@ function gameSetup(mode) {
   q('#gsGo').onclick = () => {
     try { localStorage.setItem('sevenScop.setup.' + mode, JSON.stringify(C)); } catch (e) { }
     netHide();
-    if (ludo) fadeSwap(() => { ST.mode = 'ludo'; if (typeof matchStop === 'function') { matchStop(); MATCH.done = false; } showDeal(C.n); });
+    if (ludo) fadeSwap(() => { ST.mode = mode; if (typeof matchStop === 'function') { matchStop(); MATCH.done = false; } showDeal(C.n); });
     else fadeSwap(() => { ST.mode = mode; matchBegin(C.rounds, C.n); showDeal(C.n); });
   };
 }
@@ -1045,8 +1052,19 @@ function menuActivate() {
   setTimeout(() => { ST.menuPending = false; act(); }, S.anim ? 120 : 1);
 }
 function menuHit(x, y) {
-  for (let i = 0; i < ST.menuItems.length; i++) { const [cx, cy, w] = menuPos(i); if (Math.abs(x - cx) <= w / 2 + 10 && Math.abs(y - cy) <= menuBH() / 2 + 4) return i; }
+  for (let i = 0; i < ST.menuItems.length; i++) { const [cx, cy, w] = menuPos(i); if (ST.menuItems[i].corner) { if (Math.hypot(x - cx, y - cy) <= w / 2 + 8) return i; continue; } if (Math.abs(x - cx) <= w / 2 + 10 && Math.abs(y - cy) <= menuBH() / 2 + 4) return i; }
   return -1;
+}
+function menuDrawCorner(it, st, i, dtf) {
+  const tgt = i === ST.menuSel ? 1 : 0, kSm = 1 - Math.pow(0.65, dtf * 15 / 30);
+  st.h += (tgt - st.h) * (S.anim ? kSm : 1); st.press *= Math.pow(0.75, dtf * 15 / 30);
+  const [x, y, d] = menuPos(i), r = d / 2 * (1 + 0.08 * st.h - 0.1 * st.press);
+  const fill = st.h > 0.5 ? YEL : '#4a4e69', tcol = st.h > 0.5 ? INK : '#fff';
+  ctx.beginPath(); ctx.arc(x + 4, y + 5, r, 0, Math.PI * 2); ctx.fillStyle = INK; ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 4 / Math.max(0.5, view.s) * 0.8; ctx.strokeStyle = INK; ctx.stroke();
+  // panah kembali
+  const a = r * 0.42; ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = tcol; ctx.lineWidth = r * 0.17;
+  ctx.beginPath(); ctx.moveTo(x + a * 0.9, y); ctx.lineTo(x - a, y); ctx.moveTo(x - a * 0.2, y - a * 0.8); ctx.lineTo(x - a, y); ctx.lineTo(x - a * 0.2, y + a * 0.8); ctx.stroke(); ctx.restore();
 }
 function drawCoverImage(im, anchorY = 0) {
   screenTransform();
@@ -1063,6 +1081,9 @@ function drawMenu(dtf) {
   view.ox = SAFE.l + (VW - SAFE.l) * 0.21 - MENU_X * view.s;
   // dan pas di tengah tinggi layar (logo atas = 40, tombol ke-4 bawah = 720 dalam ukuran dasar)
   view.oy = VH / 2 - ((LOGO_Y - LOGO_H / 2) + (MENU_Y0 + 3 * MENU_STEP + MENU_BH / 2)) / 2 * view.s;
+  // HP di New Game: logo disembunyikan, tombol pas di tengah tinggi layar
+  const noLogo = COMPACT && ST.menuHeader === 'new_game';
+  if (noLogo) { view.oy = VH / 2 - (menuY0() + (menuRows() - 1) * menuStep() / 2) * view.s; view.ox -= 50; }   // geser kiri: tidak menabrak wajah
   ctx.setTransform(DPR * view.s, 0, 0, DPR * view.s, DPR * view.ox, DPR * view.oy);
   const tn = now() / 1000, anim = S.anim, ph = tn * 2;
   // simbol kartu melayang
@@ -1073,7 +1094,7 @@ function drawMenu(dtf) {
   }
   // logo
   const bob = anim ? Math.sin(ph) * 6 : 0;
-  if (imgReady(IMG.logo)) {
+  if (imgReady(IMG.logo) && !noLogo) {
     const h = LOGO_H, w = IMG.logo.naturalWidth * h / IMG.logo.naturalHeight;
     // logo diam di tengah kolom tombol utama (tidak ikut bergeser saat pindah menu)
     ctx.drawImage(IMG.logo, MENU_X - w / 2, LOGO_Y - h / 2 + bob, w, h);
@@ -1083,6 +1104,7 @@ function drawMenu(dtf) {
   const kSm = 1 - Math.pow(0.65, dtf * 15 / 30);
   ST.menuItems.forEach((it, i) => {
     const st = ST.menuState[i];
+    if (it.corner) { menuDrawCorner(it, st, i, dtf); return; }
     const ap = anim ? clamp((el - i * 0.08) / 0.4, 0, 1) : 1, e = ap < 1 ? easeOutBack(ap) : 1;
     const tgt = i === ST.menuSel ? 1 : 0; st.h += (tgt - st.h) * (anim ? kSm : 1); st.press *= Math.pow(0.75, dtf * 15 / 30);
     const [mx, y, bw] = menuPos(i), h = st.h, x = mx + (1 - e) * -560 + h * (menuCol(i) ? 6 : 16), sc = 1 + 0.06 * h - 0.1 * st.press;
@@ -1114,7 +1136,7 @@ function showDeal(n) {
   ST.active = false; ST.busy = false; ST.dialog = null; ST.overlay = null; ST.fly = null; ST.fx = []; ST.comics = [];
   ST.dealN = n; ST.scene = 'deal'; ST.dealT0 = now(); ST.dealTok++;
   // Ludo tidak punya kartu: tombol sort disembunyikan
-  document.querySelectorAll('#btns [data-act=sortSuit],#btns [data-act=sortRank]').forEach(b => b.style.display = (ST.mode === 'ludo' || ST.mode === 'scatter') ? 'none' : '');
+  document.querySelectorAll('#btns [data-act=sortSuit],#btns [data-act=sortRank]').forEach(b => b.style.display = (ST.mode === 'ludo' || ST.mode === 'scatter' || ST.mode === 'snake') ? 'none' : '');
   topbar.classList.add('hidden'); logEl.classList.add('hidden');
   const tok = ST.dealTok;
   setTimeout(() => { if (tok === ST.dealTok && ST.scene === 'deal') dealFinish(); }, DEAL_MS);
@@ -1130,6 +1152,7 @@ function dealFinish() {
     else if (ST.mode === 'warzone') capStart(ST.dealN, true);
     else if (ST.mode === 'domino') domStart(ST.dealN);
     else if (ST.mode === 'ludo') ludoStart(ST.dealN);
+    else if (ST.mode === 'snake') snakeStart(ST.dealN);
     else if (ST.mode === 'scatter') scatStart(ST.dealN);
     else startGame(ST.dealN);
   });
@@ -1360,6 +1383,7 @@ cv.addEventListener('pointerdown', e => {
   if (ST.mode === 'capsa' || ST.mode === 'warzone') { capPointer(x, y, e); return; }
   if (ST.mode === 'domino') { domPointer(x, y, e); return; }
   if (ST.mode === 'ludo') { ludPointer(x, y, e); return; }
+  if (ST.mode === 'snake') { snPointer(x, y, e); return; }
   if (ST.mode === 'scatter') return;
   for (let i = ST.hand.length - 1; i >= 0; i--) {
     const h = ST.hand[i];
@@ -1411,6 +1435,7 @@ window.addEventListener('keydown', e => {
   }
   if (ST.overlay && (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ')) { closeOverlay(); return; }
   if (ST.mode === 'ludo' && !ST.overlay && ST.scene === 'game' && ludKey(e)) { e.preventDefault(); return; }
+  if (ST.mode === 'snake' && !ST.overlay && ST.scene === 'game' && snKey(e)) { e.preventDefault(); return; }
   if (ST.mode === 'scatter' && !ST.overlay && !ST.dialog && ST.scene === 'game') { if (scatKey(e)) e.preventDefault(); if (e.key !== 'Escape') return; }
   if ((ST.mode === 'capsa' || ST.mode === 'warzone') && !ST.overlay) {
     if (e.key === 'Enter') { capHumanPlay(); return; }
@@ -1430,6 +1455,7 @@ function frame() {
   else if (ST.mode === 'capsa' || ST.mode === 'warzone') drawCapsa(dtf);
   else if (ST.mode === 'domino') drawDominoGame(dtf);
   else if (ST.mode === 'ludo') drawLudoGame(dtf);
+  else if (ST.mode === 'snake') drawSnakeGame(dtf);
   else if (ST.mode === 'scatter') drawScatGame(dtf);
   else drawGame(dtf);
   if (ST.scene === 'game') { drawDealFx(); if (typeof drawEmotes === 'function') drawEmotes(); drawBanner(); }

@@ -662,7 +662,7 @@ function ludDrawRight() {
     const xa = x1 + 26, xb = x2 - 26, ya = y2 - 74, yb = ya + 42, my = (ya + yb) / 2;
     rrPath(xa + 4, ya + 5, xb + 4, yb + 5, 14); ctx.fillStyle = INK; ctx.fill();
     rrPath(xa, ya, xb, yb, 14); ctx.fillStyle = BAR2; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
-    text(`🏠 ${ludHome(0)}/4`, (xa + xb) / 2, my + 1, 18, YEL);
+    text(ST.mode === 'snake' ? `📍 ${t('sn_square')} ${SN.pos[0]}` : `🏠 ${ludHome(0)}/4`, (xa + xb) / 2, my + 1, 18, YEL);
   }
 }
 
@@ -714,7 +714,7 @@ ludTimer.innerHTML = '<div class="lthead"></div><div class="ltval">00:00</div>';
 document.body.appendChild(ludTimer);
 let LUD_TIMER_IN = false;
 function ludTimerPlace() {
-  const show = ST.scene === 'game' && ST.mode === 'ludo' && ST.players.length > 0 && !!LUD.t0;
+  const show = ST.scene === 'game' && (ST.mode === 'ludo' || ST.mode === 'snake') && ST.players.length > 0 && !!LUD.t0;
   LUD_TIMER_IN = false;
   if (!show) { ludTimer.classList.add('hidden'); return; }
   const [x1, y1] = toCss(LUD_RIGHT[2] + 16, LUD_RIGHT[1] + 8);
