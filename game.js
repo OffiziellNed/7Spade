@@ -76,7 +76,7 @@ const LANG_NAMES = { en: 'English', id: 'Bahasa Indonesia' };
 // ======================= WARNA & UKURAN =======================
 const INK = '#1d1d2c', BAR = '#2e2048', BAR2 = '#3e2d5c';
 const SKY_TOP = '#8e90d8', SKY_MID = '#9a6fa8', SKY_LOW = '#c98a86', FLOOR = '#3a2850', LAMP = '#ffb98a';
-const PANEL = '#23935a', PANEL_H = '#1f8551', PANEL_LINE = '#3fcf86', SLOT = '#1c7a4a';
+const PANEL = '#124a12', PANEL_H = '#124a12', PANEL_LINE = '#3fcf86', SLOT = '#2f7d34';   // hijau papan semua game
 const FACE = '#fffaf0', DISC_FACE = '#ffd8c2', RED = '#e63946', PLAY_C = '#7bed6a', DISC_C = '#ff9f43', ACE_C = '#ffc2d1';
 const DIM_FACE = '#cfd3d6', DIM_INK = '#7a7f85', SKY = '#4cc9f0', PINK = '#ff5d8f', YEL = '#ffd93d', PURP = '#9b5de5';
 const PARTY = [YEL, PINK, SKY, PURP, PLAY_C, DISC_C, '#ffffff'];
@@ -157,7 +157,7 @@ const dur = ms => S.anim ? ms / mult() : 0;
 
 // ======================= ASET =======================
 const IMG = {};
-for (const [k, f] of Object.entries({ menu: 'menu.jpg', deal: 'deal.jpg', dealDomino: 'deal_domino.jpg', dealLudo: 'deal_ludo.jpg', dealScatter: 'deal_scatter_v2.jpg', dealCapital: 'deal_capital_v2.jpg', dealSnake: 'deal_snake.jpg', logo: 'logo.png', win: 'win.png', lose: 'lose.png' })) {
+for (const [k, f] of Object.entries({ menu: 'menu.jpg', deal: 'deal.jpg', dealDomino: 'deal_domino.jpg', dealLudo: 'deal_ludo.jpg', dealScatter: 'deal_scatter_v2.jpg', dealCapital: 'deal_capital_v2.jpg', capCenter: 'capital_center.jpg', dealSnake: 'deal_snake.jpg', logo: 'logo.png', win: 'win.png', lose: 'lose.png' })) {
   const im = new Image(); im.src = 'assets/img/' + f; IMG[k] = im;
 }
 const SND = {};

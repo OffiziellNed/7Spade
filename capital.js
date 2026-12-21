@@ -63,6 +63,7 @@ const KA_TILES = [
   ['chance'], ['city', 'Bank', 350, 'db', '🏦'], ['tax', 'Uang Pelicin', 100, '🧧'], ['city', 'Tambang Nikel', 400, 'db', '⛏️'],
 ];
 const KA = { pos: [], money: [], own: {} };
+const KA_PANEL = '#124a12';                     // warna panel PEMAIN & GILIRAN (senada gambar tengah)
 let KA_BOARD = [320, 25, 1040, 745];
 const KA_W = () => (KA_BOARD[2] - KA_BOARD[0]) / 12.2, KA_C = () => KA_W() * 1.6;
 const kaRp = jt => jt >= 1000 ? `Rp ${(jt / 1000).toLocaleString('id-ID', { maximumFractionDigits: 2 })} M` : `Rp ${jt} jt`;
@@ -516,22 +517,23 @@ function kaDrawBoard() {
   for (let i = 0; i < 40; i++) { if (i % 10) kaDrawTile(i); else kaDrawCorner(i); }
   rrPath(x1, y1, x2, y2, 12); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
   rrPath(x1 + C, y1 + C, x2 - C, y2 - C, 4); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();
-  // judul miring di tengah + dua tumpukan kartu
-  ctx.save(); ctx.translate(cx, cy); ctx.rotate(-Math.PI / 4);
-  const by = 0;
-  rrPath(-210 + 6, by - 46 + 7, 210 + 6, by + 46 + 7, 18); ctx.fillStyle = INK; ctx.fill();
-  rrPath(-210, by - 46, 210, by + 46, 18); ctx.fillStyle = RED; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
-  text('CAPITALISM', 0, by - 4, 46, '#fff', { stroke: 4 });
-  text(t('ka_tag'), 0, by + 30, 14, YEL, { stroke: 2 });
+  // gambar CAPITALISM di tengah papan
+  const im = IMG.capCenter;
+  if (imgReady(im)) {
+    ctx.save(); rrPath(x1 + C, y1 + C, x2 - C, y2 - C, 4); ctx.clip();
+    ctx.drawImage(im, x1 + C, y1 + C, x2 - x1 - 2 * C, y2 - y1 - 2 * C);
+    ctx.restore();
+    rrPath(x1 + C, y1 + C, x2 - C, y2 - C, 4); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();
+  }
+  // dua tumpukan kartu di pojok kiri atas & kanan bawah, supaya tulisan di gambar tidak tertutup
   const card = (x, y, fill, ic, lab, col) => {
     rrPath(x - 62 + 5, y - 38 + 6, x + 62 + 5, y + 38 + 6, 10); ctx.fillStyle = INK; ctx.fill();
     rrPath(x - 62, y - 38, x + 62, y + 38, 10); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
     text(ic, x, y - 10, 24, INK, { stroke: 0 });
     kaWrap(lab, 110, 10).forEach((ln, k) => text(ln, x, y + 16 + k * 11, 10, col, { stroke: 0 }));
   };
-  card(-120, -130, '#fff0d6', '❓', t('ka_chance'), '#c0742f');
-  card(120, 130, '#e2f3ff', '🎁', t('ka_chest'), '#1d6f8f');
-  ctx.restore();
+  card(x1 + C + 82, y1 + C + 56, '#fff0d6', '❓', t('ka_chance'), '#c0742f');
+  card(x2 - C - 82, y2 - C - 56, '#e2f3ff', '🎁', t('ka_chest'), '#1d6f8f');
 }
 function kaDrawPawns() {
   const r = KA_W() * 0.3, groups = {};
@@ -632,7 +634,7 @@ function drawCapitalGame(dtf) {
   const gr = ctx.createLinearGradient(0, 0, 0, CH);
   [[0, SKY_TOP], [0.45, SKY_MID], [0.66, SKY_LOW], [0.70, FLOOR], [1, '#2a1c3e']].forEach(([a, c]) => gr.addColorStop(a, c));
   ctx.fillStyle = gr; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
-  toonPanel(...LUD_LEFT, PANEL_H); toonPanel(...LUD_RIGHT, PANEL_H);
+  toonPanel(...LUD_LEFT, KA_PANEL); toonPanel(...LUD_RIGHT, KA_PANEL);
   if (ST.players.length && KA.pos.length === ST.players.length) { kaDrawBoard(); kaDrawPawns(); kaDrawLeft(); kaDrawRight(); kaDrawCard(); }
   const [px, py] = ST.pointer;
   const hand = !ST.dialog && !ST.overlay && ST.active && ST.current === 0 && !ST.busy && LUD.phase === 'roll' && Math.abs(px - LUD_DICE[0]) <= 120 && py >= 190 && py <= 552;

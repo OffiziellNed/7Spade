@@ -3,7 +3,7 @@
   font-weight:100 900;font-style:normal;font-display:block}
 :root{
   --ink:#1d1d2c; --bar:#2e2048; --bar2:#3e2d5c; --yel:#ffd93d; --pink:#ff5d8f;
-  --green:#7bed6a; --sky:#4cc9f0; --lilac:#c8b6ff; --lamp:#ffb98a; --panel:#23935a;
+  --green:#7bed6a; --sky:#4cc9f0; --lilac:#c8b6ff; --lamp:#ffb98a; --panel:#124a12;
   --font:"Hey Comic","Comic Sans MS","Chalkboard SE",cursive;
 }
 *{box-sizing:border-box}
