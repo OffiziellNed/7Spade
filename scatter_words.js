@@ -451,7 +451,232 @@ Anak Kucing ; Kitten
 Anak Anjing ; Puppy
 Anak Sapi ; Calf
 Anak Kuda ; Foal
-Anak Domba ; Lamb`,
+Anak Domba ; Lamb
+Jago ; Cockerel
+Babon ; 
+Pudel ; Poodle
+Bulldog ; Bulldog
+Dalmatian ; Dalmatian
+Chihuahua ; Chihuahua
+Husky ; Husky
+Golden Retriever ; Golden Retriever
+Labrador ; Labrador
+Herder|Anjing Gembala ; Shepherd Dog|German Shepherd
+Beagle ; Beagle
+Pug ; Pug
+Corgi ; Corgi
+Rottweiler ; Rottweiler
+Doberman ; Doberman
+Shih Tzu ; Shih Tzu
+Pomeranian ; Pomeranian
+Kucing Bakau ; Fishing Cat
+Macan Dahan ; Clouded Leopard
+Macan Salju ; Snow Leopard
+Beruang Cokelat ; Brown Bear
+Panda Merah ; Red Panda
+Rubah Arktik ; Arctic Fox
+Koyote ; Coyote
+Rakun Anjing ; Raccoon Dog
+Monyet Babon ; Baboon
+Mandril ; Mandrill
+Yaki ; Celebes Crested Macaque
+Bonobo ; Bonobo
+Kelelawar Buah ; Fruit Bat|Flying Fox
+Kelelawar Vampir ; Vampire Bat
+Tikus Putih ; White Mouse|Lab Rat
+Celurut ; Shrew
+Tikus Tanah ; Mole
+Gerbil ; Gerbil
+Chinchilla ; Chinchilla
+Kapibara ; Capybara
+Tupai Terbang ; Flying Squirrel
+Marmot ; Marmot|Groundhog
+Berang-berang Laut ; Sea Otter
+Musang Madu ; Honey Badger
+Luak|Teledu ; Badger
+Musang Ekor Panjang ; Stoat|Ermine
+Wolverin ; Wolverine
+Trenggiling Semut|Pemakan Semut ; Anteater
+Kungkang ; Sloth
+Opossum ; Opossum
+Walabi ; Wallaby
+Tasmanian Devil|Setan Tasmania ; Tasmanian Devil
+Ekidna ; Echidna
+Kuda Liar ; Mustang|Wild Horse
+Bagal ; Mule
+Elk ; Elk|Wapiti
+Impala ; Impala
+Kudu ; Kudu
+Gnu|Wildebeest ; Wildebeest|Gnu
+Oryx ; Oryx
+Springbok ; Springbok
+Domba Gunung ; Bighorn Sheep
+Unta Arab ; Dromedary
+Vikuna ; Vicuna
+Babi Kutil ; Warthog
+Paus Biru ; Blue Whale
+Paus Bungkuk ; Humpback Whale
+Paus Sperma ; Sperm Whale
+Beluga ; Beluga
+Anjing Laut Gajah ; Elephant Seal
+Hiu Putih ; Great White Shark|White Shark
+Hiu Macan ; Tiger Shark
+Manta ; Manta Ray|Manta
+Lou Han|Louhan ; Flowerhorn
+Guppy|Gupi ; Guppy
+Molly ; Molly
+Tawes ; Silver Barb
+Nilem ; Hard-lipped Barb
+Bawal ; Pomfret
+Tenggiri ; Spanish Mackerel|King Mackerel
+Kembung ; Mackerel|Indian Mackerel
+Layang ; Scad
+Selar ; Trevally
+Baronang ; Rabbitfish
+Belanak ; Mullet
+Kuwe ; Giant Trevally
+Lemadang ; Mahi-mahi|Dorado
+Marlin|Marlin ; Marlin
+Todak ; Needlefish|Garfish
+Cod ; Cod
+Haring|Haring ; Herring
+Trout|Trout ; Trout
+Mas Koki ; Goldfish Ryukin
+Gurami Soang ; Giant Gourami
+Belida ; Clown Knifefish
+Toman ; Giant Snakehead
+Sepat ; Three-spot Gourami
+Betok ; Climbing Perch
+Wader ; Rasbora
+Tilapia Merah ; Red Tilapia
+Piranha|Piranha ; Piranha
+Arapaima|Arapaima ; Arapaima
+Sidat Jepang ; Japanese Eel
+Mola ; Sunfish|Ocean Sunfish
+Kerang Darah ; Blood Clam|Cockle
+Kerang Simping ; Scallop
+Remis ; Mussel Small
+Abalon ; Abalone
+Keong Racun ; Cone Snail
+Nautilus ; Nautilus
+Kepiting Kelapa|Ketam Kenari ; Coconut Crab
+Kepiting Laba-laba ; Spider Crab
+Kepiting Hantu ; Ghost Crab
+Belangkas|Mimi ; Horseshoe Crab
+Udang Windu ; Tiger Prawn
+Spons Laut ; Sea Sponge
+Karang Laut|Terumbu Karang ; Coral Reef
+Bintang Mengular ; Brittle Star
+Lili Laut ; Sea Lily|Crinoid
+Cacing Tanah ; Earthworm
+Cacing Pita ; Tapeworm
+Planaria ; Planaria
+Amuba ; Amoeba
+Caplak ; Tick
+Tungau ; Mite
+Lalat Buah ; Fruit Fly
+Agas ; Gnat|Midge
+Semut Api ; Fire Ant
+Lebah Madu ; Honeybee|Honey Bee
+Tawon Vespa|Tawon Ndas ; Giant Hornet
+Atlas ; Atlas Moth
+Ulat Sutra ; Silkworm
+Kumbang Tanduk ; Stag Beetle
+Kumbang Kotoran|Kumbang Tinja ; Dung Beetle
+Kepik Hijau ; Stink Bug|Green Stink Bug
+Wereng ; Planthopper|Leafhopper
+Kutu Daun ; Aphid
+Belalang Kayu ; Stick Insect
+Belalang Daun ; Leaf Insect
+Gangsir ; Mole Cricket
+Orong-orong ; Field Cricket
+Anai-anai ; Termite Queen
+Laron ; Flying Termite|Alate
+Laba-laba Janda Hitam ; Black Widow
+Laba-laba Serigala ; Wolf Spider
+Ketonggeng ; Whip Scorpion
+Ular Sendok ; Spitting Cobra
+King Kobra|Ular Raja ; King Cobra
+Boa ; Boa|Boa Constrictor
+Mamba ; Mamba|Black Mamba
+Taipan ; Taipan
+Kadal Terbang ; Flying Lizard|Flying Dragon
+Kadal Gila ; Gila Monster
+Soa-soa ; Sailfin Lizard
+Kura-kura Brazil ; Red-eared Slider
+Kura-kura Galapagos ; Galapagos Tortoise
+Penyu Belimbing ; Leatherback|Leatherback Turtle
+Penyu Sisik ; Hawksbill|Hawksbill Turtle
+Labi-labi|Bulus ; Softshell Turtle
+Buaya Muara ; Saltwater Crocodile
+Senyulong ; False Gharial
+Gavial|Gharial ; Gharial
+Kaiman|Caiman ; Caiman
+Katak Panah Beracun ; Poison Dart Frog
+Bangkong|Kodok Buduk ; Common Toad
+Kecebong|Berudu ; Tadpole
+Axolotl|Aksolotl ; Axolotl
+Sesilia ; Caecilian
+Elang Botak ; Bald Eagle
+Elang Laut ; Sea Eagle|Osprey
+Nasar|Hering ; Vulture
+Kondor|Kondor ; Condor
+Hantu Celepuk ; Scops Owl
+Hantu Serak ; Barn Owl
+Gereja Erasia ; Eurasian Tree Sparrow
+Pleci ; White-eye
+Kacer ; Oriental Magpie-robin
+Cucak Rawa ; Straw-headed Bulbul
+Kepodang ; Black-naped Oriole|Oriole
+Cendet ; Shrike
+Prenjak ; Tailorbird|Prinia
+Ciblek ; Bar-winged Prinia
+Sriti ; House Swift
+Layang-layang ; Barn Swallow
+Blekok ; Pond Heron
+Raja Udang|Cekakak ; Kingfisher
+Parkit|Parkit ; Budgie|Budgerigar
+Falk|Falk ; Peregrine Falcon
+Maleo|Maleo ; Maleo
+Mambruk|Mambruk ; Crowned Pigeon
+Cucak Hijau ; Leafbird
+Robin ; Robin
+Gelatik ; Java Sparrow
+Bondol ; Munia
+Manyar ; Weaver Bird|Weaverbird
+Tiung ; Hill Myna
+Belibis ; Whistling Duck Lesser
+Kormoran|Pecuk ; Cormorant
+Cangak ; Grey Heron
+Ibis|Ibis ; Ibis
+Undan ; Great Pelican
+Puffin|Puffin ; Puffin
+Kiwi ; Kiwi Bird
+Dodo|Dodo ; Dodo
+Kakapo|Kakapo ; Kakapo
+Tukan|Tukan ; Toucan
+Finch|Finch ; Finch
+Bulbul ; Nightingale
+Rhea|Rhea ; Rhea
+Pegar ; Pheasant
+Jenjang ; Sandhill Crane
+Kedidi ; Sandpiper
+Trinil ; Plover
+Mandar ; Moorhen|Coot
+Ayam-ayaman ; Watercock
+Kakaktua Raja ; Palm Cockatoo
+Kuau ; Argus Pheasant
+Bubut ; Coucal
+Kedasih ; Cuckoo
+Takur ; Barbet
+Paruh Kodok ; Frogmouth
+Cabak ; Nightjar
+Sikatan ; Flycatcher
+Kipasan ; Fantail
+Srigunting ; Drongo
+Kancilan ; Whistler
+Opior ; Mountain White-eye
+`,
 
   buah: `Apel ; Apple
 Apel Hijau ; Green Apple
@@ -549,7 +774,70 @@ Kolang-kaling ; Sugar Palm Fruit
 Pala ; Nutmeg
 Kepel
 Buah Merah
-Kiwano ; Horned Melon`,
+Kiwano ; Horned Melon
+Kelapa Muda ; Young Coconut
+Kurma Ajwa ; Ajwa Dates
+Zuriat|Zuriat ; Doum Palm Fruit
+Bit|Bit ; Beetroot|Beet
+Kemiri|Kemiri ; Candlenut
+Pinang|Pinang ; Areca Nut|Betel Nut
+Kenari ; Canarium Nut|Java Almond
+Kacang Mete ; Cashew Nut
+Almon|Almond ; Almond
+Kenari Walnut|Walnut ; Walnut
+Pistachio|Pistasio ; Pistachio
+Hazelnut ; Hazelnut
+Kastanye|Kastanya ; Chestnut
+Kakao|Kakao ; Cacao|Cocoa Pod
+Kopi|Ceri Kopi ; Coffee Cherry
+Vanili ; Vanilla Pod
+Labu Air ; Bottle Gourd|Calabash
+Gambas|Oyong ; Luffa|Sponge Gourd
+Terong ; Eggplant|Aubergine
+Paprika ; Bell Pepper|Paprika
+Cabai|Cabe ; Chili|Chilli|Chili Pepper
+Okra ; Okra
+Zukini|Zucchini ; Zucchini|Courgette
+Jagung ; Corn|Maize
+Kacang Panjang ; Long Bean|Yardlong Bean
+Buncis ; Green Bean
+Kapri ; Snow Pea
+Petai|Pete ; Stink Bean|Petai
+Jengkol ; Dogfruit|Jengkol
+Kluwek|Kepayang ; Pangium
+Melinjo|Belinjo ; Melinjo|Gnetum
+Nipah|Nipah ; Nipa Palm Fruit
+Kawis ; Wood Apple
+Maja|Maja ; Bael|Bael Fruit
+Mentega|Bisbul Mentega ; Mabolo
+Sawo Kecik|Sawo Kecik ; Manilkara Kauki
+Lai|Lai ; Durio Kutejensis
+Tampoi|Tampoi ; Tampoi
+Kandis ; Garcinia
+Gelugur ; Asam Gelugur
+Kemunting|Kemunting ; Rose Myrtle
+Karamunting|Karamunting ; Downy Myrtle
+Duwet Putih ; White Java Plum
+Arbei Hutan ; Wild Strawberry
+Murbei Hitam ; Black Mulberry
+Elderberry|Elderberry ; Elderberry
+Gooji|Goji ; Goji Berry|Wolfberry
+Acai|Acai ; Acai Berry|Acai
+Cempedak Air ; Breadnut
+Pulasan Liar ; Wild Pulasan
+Bergamot ; Bergamot
+Yuzu ; Yuzu
+Jeruk Darah ; Blood Orange
+Pomelo Merah ; Red Pomelo
+Kiwi Emas ; Golden Kiwi
+Persimon Jepang ; Japanese Persimmon
+Lici Kalengan ; Canned Lychee
+Tomat Cherry|Tomat Ceri ; Cherry Tomato
+Nam-nam|Namnam ; Cynometra
+Ceremai Belanda ; Otaheite Gooseberry
+Merah Papua ; Pandanus Fruit
+Pandan ; Screwpine Fruit
+`,
 
   benda: `Meja ; Table|Desk
 Kursi ; Chair
@@ -827,5 +1115,545 @@ Sarung ; Sarong
 Kerudung|Jilbab ; Headscarf|Hijab
 Peci ; Skullcap|Songkok
 Tas Belanja ; Shopping Bag
-Troli ; Trolley|Cart`,
+Troli ; Trolley|Cart
+Kursi Plastik ; Plastic Chair
+Kursi Lipat ; Folding Chair
+Kursi Goyang ; Rocking Chair
+Bangku ; Bench|Stool
+Dingklik ; Footstool
+Meja Makan ; Dining Table
+Meja Belajar ; Study Desk
+Meja Rias ; Dressing Table|Vanity
+Meja Lipat ; Folding Table
+Nakas ; Nightstand|Bedside Table
+Laci ; Drawer
+Lemari Es ; Icebox
+Lemari Buku ; Bookcase|Bookshelf
+Rak Sepatu ; Shoe Rack
+Rak Piring ; Dish Rack
+Gantungan Kunci ; Keychain|Key Ring
+Tempat Lilin ; Candlestick|Candle Holder
+Lampu Tidur ; Night Light
+Lampu Meja ; Desk Lamp
+Lampu Gantung ; Chandelier|Pendant Lamp
+Lampion ; Lantern
+Lentera ; Oil Lamp
+Obor ; Fire Torch
+Saklar ; Light Switch|Switch
+Sekring ; Fuse
+Genset ; Generator
+Kabel Roll|Terminal ; Extension Cord|Power Strip
+Bel Pintu ; Doorbell
+Gagang Pintu ; Doorknob|Door Handle
+Engsel ; Hinge
+Kait ; Hook
+Gerendel|Grendel ; Latch|Bolt Lock
+Pagar ; Fence|Gate
+Kotak Surat ; Mailbox|Letterbox
+Kanopi ; Canopy
+Genteng ; Roof Tile
+Batu Bata ; Brick
+Semen ; Cement
+Pasir ; Sand
+Keramik|Ubin ; Tile
+Kaca Jendela ; Windowpane
+Teralis ; Window Grille
+Ventilasi ; Vent
+Cerobong ; Chimney
+Talang ; Gutter
+Pipa ; Pipe
+Kran Air ; Water Tap
+Toren|Tandon ; Water Tank
+Pompa ; Pump
+Pompa Air ; Water Pump
+Shower|Pancuran ; Shower
+Gayung Mandi ; Bath Dipper
+Sabun Cuci ; Detergent
+Deterjen ; Laundry Detergent
+Pewangi ; Fabric Softener
+Pemutih ; Bleach
+Sikat WC ; Toilet Brush
+Sikat Baju ; Clothes Brush
+Spons ; Sponge
+Kemoceng|Bulu Ayam ; Feather Duster|Duster
+Kain Pel ; Mop Cloth
+Sarung Bantal ; Pillowcase
+Bed Cover ; Bedspread|Comforter
+Kelambu ; Mosquito Net
+Obat Nyamuk ; Mosquito Coil|Mosquito Repellent
+Raket Nyamuk ; Bug Zapper
+Perangkap Tikus ; Mousetrap
+Kotak P3K ; First Aid Kit
+Kotak Perhiasan ; Jewelry Box
+Kotak Pensil ; Pencil Case
+Kotak Makan ; Lunch Box
+Kotak Tisu ; Tissue Box
+Kotak Musik ; Music Box
+Rantang ; Food Carrier|Tiffin
+Termos Nasi ; Food Flask
+Baskom ; Basin
+Loyang ; Baking Pan|Baking Tray
+Cetakan Kue ; Cake Mold|Cookie Cutter
+Kukusan|Dandang ; Steamer
+Penggiling ; Grinder
+Penggiling Daging ; Meat Grinder
+Pengocok Telur ; Whisk|Egg Beater
+Sendok Sayur|Sendok Kuah ; Ladle
+Sendok Teh ; Teaspoon
+Sendok Makan ; Tablespoon
+Centong ; Rice Paddle
+Penjepit ; Tongs
+Pembuka Botol ; Bottle Opener
+Pembuka Kaleng ; Can Opener
+Pemanggang ; Grill|Toaster
+Toaster|Pemanggang Roti ; 
+Coffee Maker|Mesin Kopi ; Coffee Machine|Coffee Maker
+Juicer|Mesin Jus ; Juicer
+Air Fryer ; Air Fryer
+Kompor Gas ; Gas Stove
+Tabung Gas ; Gas Cylinder|Gas Tank
+Korek Gas ; Gas Lighter
+Cangkir Kopi ; Coffee Cup
+Gelas Plastik ; Plastic Cup
+Piring Kertas ; Paper Plate
+Tusuk Gigi ; Toothpick
+Tusuk Sate ; Skewer
+Kaleng ; Can|Tin
+Plastik Wrap ; Plastic Wrap|Cling Film
+Aluminium Foil ; Aluminum Foil|Foil
+Tempat Bumbu ; Spice Rack
+Tempat Garam ; Salt Shaker
+Tudung Saji ; Food Cover
+Gelas Ukur ; Measuring Cup
+Cawan ; Saucer
+Sendok Garpu ; Cutlery
+Pisau Dapur ; Kitchen Knife
+Golok ; Machete
+Kapak ; Axe
+Arit|Celurit ; Sickle
+Parang ; Cleaver
+Linggis ; Crowbar
+Tatah|Pahat ; Chisel
+Amplas ; Sandpaper
+Kikir ; File|Rasp
+Ketam|Serut ; Wood Plane
+Penggaris Siku ; Set Square|Try Square
+Waterpass ; Spirit Level|Level
+Kuas Cat ; 
+Rol Cat ; Paint Roller
+Dempul ; Putty
+Lem Tembak ; Glue Gun
+Solder ; Soldering Iron
+Kunci Pas ; Open-End Wrench
+Kunci L ; Allen Key|Hex Key
+Dongkrak ; Jack|Car Jack
+Kompresor ; Compressor
+Mesin Jahit ; Sewing Machine
+Benang Wol ; Yarn|Wool
+Jarum Rajut ; Knitting Needle
+Bidal ; Thimble
+Meteran Jahit ; Measuring Tape
+Kapur Jahit ; Tailor's Chalk
+Manekin ; Mannequin
+Gantungan ; Hook Hanger
+Jepitan Jemuran ; Clothespin|Clothes Peg
+Keranjang Cucian ; Laundry Basket|Hamper
+Kotak Sampah ; Dustbin
+Tong Sampah ; Garbage Bin|Wheelie Bin
+Gerobak ; Wheelbarrow
+Garu ; Rake
+Gunting Rumput ; Hedge Trimmer|Shears
+Mesin Potong Rumput ; Lawn Mower
+Penyiram Tanaman ; Watering Can
+Pupuk ; Fertilizer
+Bibit ; Seedling
+Polybag ; Grow Bag
+Pot Bunga ; 
+Pagar Kayu ; Wooden Fence
+Ayunan Bayi ; Cradle
+Boks Bayi ; Crib|Cot
+Botol Susu ; Baby Bottle|Feeding Bottle
+Empeng ; Teether
+Mainan ; Toy
+Robot ; Robot
+Mobil-mobilan ; Toy Car
+Kereta-keretaan ; Toy Train
+Lego ; Lego|Building Blocks
+Puzzle|Teka-teki ; Puzzle|Jigsaw
+Yoyo ; Yo-yo
+Ketapel ; Slingshot
+Pistol Air ; Water Gun
+Gelembung Sabun ; Bubble Blower
+Kuda-kudaan ; Rocking Horse
+Perosotan ; Slide
+Jungkat-jungkit ; Seesaw
+Trampolin ; Trampoline
+Skateboard|Papan Luncur ; Skateboard
+Sepatu Roda ; Roller Skates
+Otoped|Skuter ; Scooter
+Rubik ; Rubik's Cube
+Domino ; Dominoes
+Ular Tangga ; Snakes and Ladders
+Monopoli ; Monopoly
+Halma ; Chinese Checkers
+Congklak|Dakon ; Congkak|Mancala
+Bola Basket ; Basketball
+Bola Voli ; Volleyball
+Bola Sepak ; Soccer Ball|Football
+Kok|Shuttlecock ; Shuttlecock
+Net ; Net
+Jaring ; Fishing Net
+Pancing|Joran ; Fishing Rod
+Kail ; Fishhook
+Umpan ; Bait
+Tongkat Golf ; Golf Club
+Stik Hoki ; Hockey Stick
+Pemukul ; Bat
+Sarung Tinju ; Boxing Gloves
+Barbel ; Barbell
+Dumbel ; Dumbbell
+Matras ; Exercise Mat|Yoga Mat
+Tali Skipping ; Jump Rope|Skipping Rope
+Pelampung ; Buoy|Float|Life Ring
+Kacamata Renang ; Goggles|Swimming Goggles
+Snorkel ; Snorkel
+Papan Selancar ; Surfboard
+Pelana ; Saddle
+Tapal Kuda ; Horseshoe
+Kandang ; Cage
+Akuarium ; Aquarium|Fish Tank
+Tempat Makan Kucing ; Pet Bowl
+Kalung Anjing ; Dog Collar
+Tali Anjing ; Leash
+Sangkar ; Birdcage
+Teleskop ; 
+Mikroskop ; Microscope
+Kalkulator Ilmiah ; Scientific Calculator
+Tabung Reaksi ; Test Tube
+Gelas Kimia ; Beaker
+Pipet ; Pipette|Dropper
+Magnet ; Magnet
+Busur Derajat ; Protractor
+Jangka ; Pair of Compasses|Compasses
+Penggaris Segitiga ; Triangle Ruler
+Pensil Warna ; Colored Pencil|Colour Pencil
+Cat Air ; Watercolor
+Kanvas ; Canvas
+Palet ; Palette
+Kuda-kuda Lukis ; Easel
+Stabilo ; Highlighter
+Tip-Ex|Correction Pen ; Correction Pen|Whiteout
+Pembolong Kertas ; Hole Punch
+Isi Staples ; Staples
+Binder ; Binder|Ring Binder
+Kertas HVS ; Printer Paper
+Kertas Karton ; Cardboard|Card Stock
+Kertas Kado ; Wrapping Paper|Gift Wrap
+Sticky Notes|Kertas Tempel ; Sticky Notes|Post-it
+Buku Harian ; Diary|Journal
+Agenda ; Planner|Organizer
+Album ; Album|Photo Album
+Brosur ; Brochure
+Poster ; Poster
+Spanduk ; Banner
+Kartu Nama ; Business Card
+Kartu Pos ; Postcard
+Undangan ; Invitation
+Sertifikat ; Certificate
+Ijazah ; Diploma
+Piala ; Trophy
+Medali ; Medal
+Lencana ; Badge
+Papan Nama ; Name Plate|Signboard
+Papan Pengumuman ; Bulletin Board|Notice Board
+Proyektor ; Projector
+Layar ; Screen
+Router ; Router
+Modem ; Modem
+Antena ; Antenna|Aerial
+Parabola ; Satellite Dish
+Harddisk ; Hard Drive|Hard Disk
+Memori|Kartu Memori ; Memory Card|SD Card
+Webcam ; Webcam
+Joystick|Stik Game ; Joystick|Game Controller|Controller
+Konsol Game ; Game Console|Console
+Powerbank ; Power Bank
+Tripod ; Tripod
+Drone ; Drone
+Jam Dinding ; Wall Clock
+Jam Weker|Weker ; Alarm Clock
+Jam Pasir ; Hourglass
+Stopwatch ; Stopwatch
+Kalkulator Saku ; Pocket Calculator
+Mesin Ketik ; Typewriter
+Mesin Fotokopi ; Photocopier|Copier
+Mesin ATM|ATM ; ATM|Cash Machine
+Mesin Kasir ; Cash Register
+Brankas ; Safe|Vault
+Gembok Angka ; Combination Lock
+Kartu ATM ; Debit Card|ATM Card
+KTP ; ID Card|Identity Card
+Paspor ; Passport
+SIM ; Driver's License|Driving Licence
+Kuitansi|Struk ; Receipt
+Nota ; Invoice
+Karet Gelang|Gelang Karet ; Rubber Band|Elastic Band
+Kacamata Hitam ; Sunglasses
+Lensa Kontak ; Contact Lens
+Alat Bantu Dengar ; Hearing Aid
+Kruk ; Crutch|Crutches
+Stetoskop ; Stethoscope
+Tensimeter ; Blood Pressure Monitor
+Kapsul ; Capsule
+Tablet Obat ; Tablet Pill
+Sirup ; Syrup
+Salep ; Ointment
+Minyak Angin ; Medicated Oil
+Koyok ; Medicated Patch
+Kompres ; Compress|Ice Pack
+Kasa ; Gauze Pad
+Infus ; IV Drip
+Tandu ; Stretcher
+Kotak Obat ; Medicine Box|Medicine Cabinet
+Sikat Rambut ; Hairbrush
+Catok ; Hair Straightener|Flat Iron
+Pengering Rambut|Hair Dryer ; Hair Dryer|Blow Dryer
+Roll Rambut ; Hair Roller|Curler
+Ikat Rambut|Kuncir ; Hair Tie|Scrunchie
+Bando ; Headband
+Bros ; Brooch
+Liontin ; Pendant|Locket
+Arloji ; Pocket Watch
+Kosmetik ; Cosmetics|Makeup
+Maskara ; Mascara
+Eyeliner ; Eyeliner
+Kutek|Cat Kuku ; Nail Polish
+Krim ; Cream
+Losion ; Lotion
+Tabir Surya ; Sunscreen
+Deodoran ; Deodorant
+Kapas ; Cotton|Cotton Ball
+Cotton Bud ; Cotton Swab|Q-tip
+Pembalut ; Sanitary Pad
+Silet ; Razor Blade
+Kaca Rias ; Vanity Mirror
+Koper Kecil ; Carry-on
+Tas Pinggang ; Waist Bag|Fanny Pack|Bum Bag
+Tas Selempang ; Sling Bag|Shoulder Bag
+Tas Tangan ; Handbag
+Tas Laptop ; Laptop Bag
+Kantong ; Pouch|Pocket
+Kacamata Baca ; Reading Glasses
+Jas Hujan ; Raincoat
+Sepatu Bot ; Boots|Boot
+Sepatu Hak Tinggi ; High Heels|Heels
+Sandal Jepit ; Flip-flops|Flip-flop
+Selop ; Slippers|Slipper
+Sepatu Olahraga ; Sneakers|Trainers
+Kaos Kaki Panjang ; Stockings
+Piyama ; Pajamas|Pyjamas
+Kebaya ; Kebaya
+Batik ; Batik
+Jas ; Suit|Blazer
+Rompi ; Vest|Waistcoat
+Celana Pendek ; Shorts
+Celana Jeans|Jeans ; Jeans
+Celana Dalam ; Underwear|Underpants
+Kutang|BH ; Bra
+Singlet ; Undershirt|Tank Top
+Gaun ; Dress|Gown
+Daster ; Housedress|Nightgown
+Seragam ; Uniform
+Kostum ; Costume
+Topeng ; Face Mask
+Wig|Rambut Palsu ; Wig
+Kaus Tangan ; Mitten|Mittens
+Penutup Telinga ; Earmuffs
+Kupluk|Kopiah ; Beanie
+Baret ; Beret
+Blangkon ; 
+Sorban ; Turban
+Mukena ; 
+Sajadah ; Prayer Mat|Prayer Rug
+Tasbih ; Prayer Beads|Rosary
+Kitab ; Holy Book|Scripture
+Al-Quran|Quran ; Quran|Koran
+Alkitab ; Bible
+Beduk|Bedug ; 
+Kentongan ; 
+Gong ; Gong
+Gamelan ; Gamelan
+Angklung ; Angklung
+Kecapi ; Zither
+Sasando ; Sasando
+Harmonika ; Harmonica
+Ukulele ; Ukulele
+Bass ; Bass Guitar
+Keyboard Musik ; Synthesizer
+Saksofon ; Saxophone
+Klarinet ; Clarinet
+Akordeon ; Accordion
+Tamborin ; Tambourine
+Marakas ; Maracas
+Simbal ; Cymbal
+Xilofon ; Xylophone
+Harpa ; Harp
+Selo ; Cello
+Pianika ; Melodica
+Metronom ; Metronome
+Walkie Talkie|HT ; Walkie-talkie
+Telepon ; Telephone
+Faks|Mesin Faks ; Fax|Fax Machine
+Pager ; Pager
+Jam Pintar|Smartwatch ; Smartwatch
+Kamera CCTV|CCTV ; CCTV|Security Camera
+Alarm ; Alarm
+Pemadam Api|APAR ; Fire Extinguisher
+Selang Pemadam ; Fire Hose
+Kotak Hidran|Hidran ; Fire Hydrant|Hydrant
+Rambu ; Road Sign|Sign
+Lampu Lalu Lintas ; Traffic Light
+Kerucut Lalu Lintas|Cone ; Traffic Cone
+Polisi Tidur ; Speed Bump
+Tiang Listrik ; Utility Pole|Power Pole
+Kabel Listrik ; Power Line
+Tiang Bendera ; Flagpole
+Bangku Taman ; Park Bench
+Air Mancur ; Fountain
+Patung ; Statue|Sculpture
+Tugu ; Monument
+Halte ; Bus Stop
+Gerbang ; Gateway
+Jembatan ; Bridge
+Terowongan ; Tunnel
+Menara ; Tower
+Kincir Angin ; Windmill
+Kincir Air ; Water Wheel
+Mercusuar ; Lighthouse
+Sumur ; Well
+Kolam ; Pond|Pool
+Kendi ; Clay Jug|Water Jug
+Guci ; Urn|Ceramic Jar
+Tempayan ; 
+Bakul ; 
+Tampah ; 
+Lesung ; 
+Alu ; 
+Bajak ; Plow|Plough
+Traktor ; Tractor
+Gerobak Sapi ; Ox Cart
+Delman|Andong ; Horse Carriage|Carriage
+Becak ; Pedicab|Rickshaw
+Bajaj ; Auto Rickshaw|Tuk-tuk
+Angkot ; 
+Taksi ; Taxi|Cab
+Ambulans ; Ambulance
+Mobil Pemadam ; Fire Truck|Fire Engine
+Kereta Api ; Railway Train
+Kereta Gantung ; Cable Car
+Lift ; Elevator|Lift
+Eskalator ; Escalator
+Helikopter ; Helicopter
+Balon Udara ; Hot Air Balloon
+Parasut ; Parachute
+Roket ; Rocket
+Satelit ; Satellite
+Kapal Selam ; Submarine
+Kapal Pesiar ; Cruise Ship|Yacht
+Rakit ; Raft
+Sampan ; Small Boat|Dinghy
+Pelampung Renang ; Swim Ring
+Helm Sepeda ; Bike Helmet
+Pompa Ban ; Tire Pump|Bike Pump
+Bel Sepeda ; Bicycle Bell
+Rem ; Brake
+Pedal ; Pedal
+Knalpot ; Exhaust|Muffler
+Aki ; Car Battery
+Klakson ; Horn|Car Horn
+Wiper ; Windshield Wiper|Wiper
+Sabuk Pengaman ; Seat Belt|Seatbelt
+Kunci Mobil ; Car Key
+Plat Nomor ; License Plate|Number Plate
+Ban Serep ; Spare Tire|Spare Tyre
+Jerigen ; Jerry Can
+Bensin ; Gasoline|Petrol
+Oli ; Motor Oil|Oil
+Koper Besar ; Luggage
+Kartu Remi ; Playing Cards
+Kartu Ucapan ; Greeting Card
+Amplop Merah|Angpau ; Red Envelope
+Kembang Api ; Firework|Fireworks
+Petasan ; Firecracker
+Terompet Tahun Baru ; Party Horn
+Topi Ulang Tahun ; Party Hat
+Kue Ulang Tahun ; Birthday Cake
+Lilin Ulang Tahun ; Birthday Candle
+Hiasan ; Decoration|Ornament
+Pohon Natal ; Christmas Tree
+Ketupat ; 
+Bunga Plastik ; Artificial Flower
+Karangan Bunga ; Bouquet|Wreath
+Pigura ; Photo Frame
+Jam Kukuk ; Cuckoo Clock
+Globe Salju ; Snow Globe
+Kaleidoskop ; Kaleidoscope
+Teka-teki Silang ; Crossword
+Novel ; Novel
+Komik ; Comic|Comic Book
+Ensiklopedia ; Encyclopedia
+Atlas ; Atlas
+Buku Resep ; Cookbook
+Buku Gambar ; Sketchbook|Drawing Book
+Buku Mewarnai ; Coloring Book
+Pembatas Buku ; Bookmark
+Rak Majalah ; Magazine Rack
+Tempat Payung ; Umbrella Stand
+Cermin Besar ; Full-length Mirror
+Kaca Spion ; Rearview Mirror
+Asbak ; Ashtray
+Rokok ; Cigarette
+Cerutu ; Cigar
+Pipa Rokok ; Tobacco Pipe
+Korek Kayu ; Matchstick
+Kayu Bakar ; Firewood
+Arang ; Charcoal
+Tungku ; Furnace|Hearth
+Anglo ; Brazier
+Panggangan Sate ; Barbecue Grill|BBQ
+Tikar Pandan ; Woven Mat
+Hammock|Tempat Tidur Gantung ; Hammock
+Kantong Tidur ; Sleeping Bag
+Ransel Gunung|Carrier ; Hiking Backpack
+Tongkat Hiking ; Trekking Pole
+Pisau Lipat ; Pocket Knife|Penknife
+Peluit Darurat ; Emergency Whistle
+Botol Minum|Tumbler ; Water Bottle|Tumbler
+Gelas Kaca ; Drinking Glass
+Gelas Anggur ; Wine Glass
+Kendil ; 
+Cobek Batu ; Stone Mortar
+Gilingan ; Millstone
+Cermin Cembung ; Convex Mirror
+Lup ; Loupe
+Prisma ; Prism
+Senapan ; Rifle|Gun
+Pistol ; Pistol|Handgun
+Peluru ; Bullet
+Granat ; Grenade
+Meriam ; Cannon
+Keris ; Kris|Keris
+Kujang ; 
+Belati ; Dagger
+Rencong ; 
+Bumerang ; Boomerang
+Borgol ; Handcuffs
+Rantai Kunci ; 
+Gembok Sepeda ; Bike Lock
+Tali Sepatu ; Shoelace|Shoelaces
+Semir Sepatu ; Shoe Polish
+Sendok Sepatu ; Shoehorn
+Sikat Sepatu ; Shoe Brush
+Kotak Sepatu ; Shoebox
+`,
 };

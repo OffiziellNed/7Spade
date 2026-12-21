@@ -63,8 +63,12 @@ function scLookup(cat, word, letter) {
   if (!k) return -1;
   const ok = key => !letter || key[0] === letter;                 // harus berawalan huruf ronde ini
   if (d.map.has(k) && ok(k)) return d.map.get(k);
-  for (const p of ((SC_DICT === SC_DICTS.en ? SC_PREFIX_EN : SC_PREFIX_ID)[cat] || [])) { const r = k.slice(p.length); if (k.startsWith(p) && r && d.map.has(r) && ok(r)) return d.map.get(r); }
-  if (d.map.has(k)) return -2;                                     // ada di daftar tapi hurufnya salah
+  let wrong = d.map.has(k);
+  for (const p of ((SC_DICT === SC_DICTS.en ? SC_PREFIX_EN : SC_PREFIX_ID)[cat] || [])) {
+    const r = k.slice(p.length);
+    if (k.startsWith(p) && r && d.map.has(r)) { if (ok(r)) return d.map.get(r); wrong = true; }   // "burung kepodang" dihitung huruf K
+  }
+  if (wrong) return -2;                                     // ada di daftar tapi hurufnya salah
   return -1;
 }
 // nama (alias) dari entri yang berawalan huruf tertentu
