@@ -997,7 +997,7 @@ function gameSetup(mode) {
   const pick = (id, items, on) => `<div class="onpick" id="${id}">${items.map(([v, lab]) => `<button class="tb ${on(v) ? 'yel' : 'off'}" data-v="${v}">${lab}</button>`).join('')}</div>`;
   const ns = []; for (let i = 2; i <= maxN; i++) ns.push([i, String(i)]);
   netBox.innerHTML = `
-    <h2>${t(NET_GAMES[mode])}</h2>
+    <h2>${t(NET_GAMES[mode] || 'g_' + mode)}</h2>
     <div class="onrow"><span>${t('sc_players')}</span>${pick('gsN', ns, v => v === C.n)}</div>
     ${ludo ? '' : `<div class="onrow"><span>${t('sc_rounds')}</span>${pick('gsR', [[3, t('on_rnd', { n: 3 })], [5, t('on_rnd', { n: 5 })]], v => v === C.rounds)}</div>`}
     <div class="onbtns"><button class="tb pink" id="gsCancel">${t('on_cancel')}</button><button class="tb green" id="gsGo">${t('sc_start')}</button></div>`;
