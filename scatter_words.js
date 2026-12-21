@@ -550,4 +550,282 @@ Pala ; Nutmeg
 Kepel
 Buah Merah
 Kiwano ; Horned Melon`,
+
+  benda: `Meja ; Table|Desk
+Kursi ; Chair
+Sofa ; Sofa|Couch
+Lemari ; Cupboard|Wardrobe|Closet
+Rak ; Shelf|Rack
+Kasur ; Mattress
+Ranjang|Tempat Tidur ; Bed
+Bantal ; Pillow
+Guling ; Bolster
+Selimut ; Blanket
+Sprei|Seprai ; Bedsheet|Sheet
+Tikar ; Mat
+Karpet ; Carpet|Rug
+Keset ; Doormat
+Tirai|Gorden ; Curtain
+Jendela ; Window
+Pintu ; Door
+Kunci ; Key|Lock
+Gembok ; Padlock
+Jam ; Clock|Watch
+Jam Tangan ; Wristwatch
+Cermin|Kaca ; Mirror
+Lampu ; Lamp|Light
+Bohlam ; Light Bulb|Bulb
+Senter ; Flashlight|Torch
+Lilin ; Candle
+Korek|Korek Api ; Lighter|Matches|Match
+Kipas ; Fan
+AC|Pendingin Ruangan ; Air Conditioner|AC
+Televisi|TV ; Television|TV
+Radio
+Remot ; Remote|Remote Control
+Kulkas ; Fridge|Refrigerator
+Kompor ; Stove
+Oven
+Microwave|Microwave Oven ; Microwave
+Blender
+Mixer
+Rice Cooker|Penanak Nasi ; Rice Cooker
+Dispenser
+Setrika ; Iron
+Mesin Cuci ; Washing Machine
+Vakum|Penyedot Debu ; Vacuum|Vacuum Cleaner
+Sapu ; Broom
+Pel|Alat Pel ; Mop
+Pengki ; Dustpan
+Ember ; Bucket|Pail
+Gayung ; Water Dipper|Dipper
+Bak Mandi ; Bathtub|Tub
+Wastafel ; Sink|Washbasin
+Keran ; Faucet|Tap
+Toilet|Kloset ; Toilet
+Handuk ; Towel
+Sabun ; Soap
+Sampo ; Shampoo
+Sikat Gigi ; Toothbrush
+Pasta Gigi|Odol ; Toothpaste
+Sisir ; Comb
+Sikat ; Brush
+Gunting ; Scissors
+Pisau ; Knife
+Garpu ; Fork
+Sendok ; Spoon
+Sumpit ; Chopsticks
+Piring ; Plate
+Mangkuk|Mangkok ; Bowl
+Gelas ; Glass
+Cangkir ; Cup
+Mug
+Teko|Ceret ; Kettle|Teapot
+Termos ; Thermos|Flask
+Botol ; Bottle
+Toples ; Jar
+Panci ; Pot|Saucepan
+Wajan|Penggorengan ; Wok|Frying Pan|Pan
+Spatula|Sutil ; Spatula
+Talenan ; Cutting Board|Chopping Board
+Saringan ; Strainer|Sieve
+Parutan ; Grater
+Ulekan|Cobek ; Mortar|Pestle
+Nampan ; Tray
+Serbet|Lap ; Napkin|Rag|Cloth
+Celemek ; Apron
+Tempat Sampah ; Trash Can|Bin|Garbage Can
+Kantong Plastik|Kresek ; Plastic Bag
+Tas ; Bag
+Ransel ; Backpack
+Koper ; Suitcase
+Dompet ; Wallet|Purse
+Payung ; Umbrella
+Topi ; Hat|Cap
+Helm ; Helmet
+Kacamata ; Glasses|Spectacles
+Sepatu ; Shoe|Shoes
+Sandal ; Sandal|Sandals
+Kaus Kaki ; Socks|Sock
+Sarung Tangan ; Glove|Gloves
+Baju ; Shirt|Clothes
+Kemeja ; Dress Shirt|Button Shirt
+Kaos ; T-Shirt|Tshirt
+Celana ; Pants|Trousers
+Rok ; Skirt
+Jaket ; Jacket
+Mantel ; Coat
+Sweter ; Sweater
+Dasi ; Tie|Necktie
+Ikat Pinggang|Sabuk ; Belt
+Syal ; Scarf
+Kalung ; Necklace
+Gelang ; Bracelet
+Cincin ; Ring
+Anting ; Earring|Earrings
+Jepit Rambut ; Hairpin|Hair Clip
+Pensil ; Pencil
+Pulpen|Bolpoin ; Pen|Ballpoint
+Spidol ; Marker
+Penghapus ; Eraser|Rubber
+Rautan ; Sharpener|Pencil Sharpener
+Penggaris ; Ruler
+Buku ; Book
+Buku Tulis ; Notebook
+Kertas ; Paper
+Amplop ; Envelope
+Map ; Folder
+Lem ; Glue
+Selotip|Lakban ; Tape|Sellotape|Duct Tape
+Stapler|Hekter ; Stapler
+Klip|Penjepit Kertas ; Paper Clip|Clip
+Kalkulator ; Calculator
+Papan Tulis ; Whiteboard|Blackboard
+Kapur ; Chalk
+Tinta ; Ink
+Kuas ; Paintbrush
+Cat ; Paint
+Krayon ; Crayon
+Kalender ; Calendar
+Peta ; Map
+Globe|Bola Dunia ; Globe
+Kamus ; Dictionary
+Majalah ; Magazine
+Koran ; Newspaper
+Laptop
+Komputer ; Computer
+Keyboard|Papan Ketik ; Keyboard
+Mouse|Tetikus ; Mouse
+Monitor
+Printer
+Kamera ; Camera
+Ponsel|HP|Handphone ; Phone|Mobile Phone|Cellphone|Smartphone
+Tablet
+Charger|Pengisi Daya ; Charger
+Kabel ; Cable|Wire
+Baterai ; Battery
+Headset|Earphone ; Headphones|Earphones|Headset
+Speaker|Pengeras Suara ; Speaker|Loudspeaker
+Mikrofon ; Microphone
+Flashdisk ; Flash Drive|USB
+Stopkontak ; Socket|Outlet
+Colokan ; Plug
+Palu ; Hammer
+Paku ; Nail
+Obeng ; Screwdriver
+Sekrup ; Screw
+Baut ; Bolt
+Kunci Inggris ; Wrench|Spanner
+Tang ; Pliers
+Gergaji ; Saw
+Bor ; Drill
+Meteran ; Tape Measure
+Tangga ; Ladder|Stairs
+Tali ; Rope|String
+Rantai ; Chain
+Jarum ; Needle
+Benang ; Thread
+Kancing ; Button
+Resleting ; Zipper|Zip
+Peniti ; Safety Pin|Pin
+Sekop ; Shovel|Spade
+Cangkul ; Hoe
+Selang ; Hose
+Pot ; Flowerpot|Plant Pot
+Vas ; Vase
+Bingkai ; Frame|Picture Frame
+Lukisan ; Painting
+Foto ; Photo|Photograph
+Boneka ; Doll
+Bola ; Ball
+Layang-layang ; Kite
+Kelereng ; Marble|Marbles
+Gasing ; Spinning Top|Top
+Dadu ; Dice|Die
+Kartu ; Card|Cards
+Catur ; Chess
+Raket ; Racket
+Gitar ; Guitar
+Piano
+Drum
+Seruling|Suling ; Flute
+Biola ; Violin
+Terompet ; Trumpet
+Gendang|Kendang ; Hand Drum|Bongo
+Peluit ; Whistle
+Sepeda ; Bicycle|Bike
+Mobil ; Car
+Motor ; Motorcycle|Motorbike
+Kereta ; Train
+Pesawat ; Airplane|Plane
+Kapal ; Ship|Boat
+Perahu ; Canoe|Rowboat
+Bus
+Truk ; Truck
+Ban ; Tire|Tyre
+Setir ; Steering Wheel
+Spion ; Side Mirror
+Jangkar ; Anchor
+Dayung ; Paddle|Oar
+Tenda ; Tent
+Kompas ; Compass
+Teropong ; Binoculars|Telescope
+Kaca Pembesar ; Magnifying Glass
+Timbangan ; Scale|Scales
+Termometer ; Thermometer
+Obat ; Medicine|Pill
+Plester ; Bandage|Plaster
+Perban ; Gauze
+Masker ; Mask
+Suntikan|Jarum Suntik ; Syringe
+Kursi Roda ; Wheelchair
+Tongkat ; Stick|Cane
+Kipas Angin ; Electric Fan
+Bel ; Bell
+Lonceng ; Chime|Wind Chime
+Kotak ; Box
+Kardus ; Cardboard Box|Carton
+Peti ; Chest|Crate
+Keranjang ; Basket
+Karung ; Sack
+Gentong ; Barrel
+Celengan ; Piggy Bank
+Uang ; Money
+Koin ; Coin
+Uang Kertas ; Banknote|Bill
+Kartu Kredit ; Credit Card
+Tiket ; Ticket
+Prangko ; Stamp
+Stempel ; Rubber Stamp
+Bendera ; Flag
+Balon ; Balloon
+Kado ; Gift|Present
+Pita ; Ribbon
+Mahkota ; Crown
+Pedang ; Sword
+Tameng|Perisai ; Shield
+Panah ; Arrow
+Busur ; Bow
+Tombak ; Spear
+Cangkir Teh ; Teacup
+Sedotan ; Straw
+Tisu ; Tissue
+Popok ; Diaper|Nappy
+Dot ; Pacifier
+Kereta Bayi ; Stroller|Pram
+Ayunan ; Swing
+Jemuran ; Clothesline|Drying Rack
+Hanger|Gantungan Baju ; Hanger|Coat Hanger
+Pengharum Ruangan ; Air Freshener
+Parfum ; Perfume
+Lipstik ; Lipstick
+Bedak ; Powder
+Pisau Cukur ; Razor
+Gunting Kuku ; Nail Clipper
+Kain ; Fabric|Textile
+Sarung ; Sarong
+Kerudung|Jilbab ; Headscarf|Hijab
+Peci ; Skullcap|Songkok
+Tas Belanja ; Shopping Bag
+Troli ; Trolley|Cart`,
 };

@@ -12,7 +12,7 @@
 Object.assign(TXT.en, {
   g_scat: '🔤 Scattergories', h_scat: 'Scattergories',
   sc_cat: 'Category (pick one or more)', sc_players: 'Players', sc_rounds: 'Rounds', sc_start: 'START',
-  sc_negara: '🌍 Countries', sc_hewan: '🐾 Animals', sc_buah: '🍎 Fruits', sc_pick1: 'Pick at least one category',
+  sc_negara: '🌍 Countries', sc_hewan: '🐾 Animals', sc_buah: '🍎 Fruits', sc_benda: '📦 Objects', sc_pick1: 'Pick at least one category',
   sc_round: 'ROUND {r}/{t}', sc_ph: 'type a name starting with {l}…', sc_ok: 'OK',
   sc_good: '✓ +1 point', sc_bad: '✗ "{w}" is not on the list', sc_dup: '↺ you already wrote "{w}"', sc_taken: '✋ "{w}" was already said by {name}', sc_all: 'Words already said',
   sc_letter: 'LETTER', sc_wrongl: '✗ "{w}" must start with {l}', sc_lroll: 'Picking the letter…',
@@ -27,7 +27,7 @@ Object.assign(TXT.en, {
 Object.assign(TXT.id, {
   g_scat: '🔤 Scattergories', h_scat: 'Scattergories',
   sc_cat: 'Kategori (boleh pilih lebih dari satu)', sc_players: 'Pemain', sc_rounds: 'Ronde', sc_start: 'MULAI',
-  sc_negara: '🌍 Negara', sc_hewan: '🐾 Hewan', sc_buah: '🍎 Buah', sc_pick1: 'Pilih minimal satu kategori',
+  sc_negara: '🌍 Negara', sc_hewan: '🐾 Hewan', sc_buah: '🍎 Buah', sc_benda: '📦 Benda', sc_pick1: 'Pilih minimal satu kategori',
   sc_round: 'RONDE {r}/{t}', sc_ph: 'ketik nama berawalan {l}…', sc_ok: 'OK',
   sc_good: '✓ +1 poin', sc_bad: '✗ "{w}" tidak ada di daftar', sc_dup: '↺ "{w}" sudah kamu tulis', sc_taken: '✋ "{w}" sudah disebut {name}', sc_all: 'Kata yang sudah disebut',
   sc_letter: 'HURUF', sc_wrongl: '✗ "{w}" harus berawalan {l}', sc_lroll: 'Mengacak huruf…',
@@ -43,8 +43,8 @@ Object.assign(TXT.id, {
 // ======================= KAMUS =======================
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const scNorm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
-const SC_PREFIX_ID = { negara: ['negara', 'republik', 'kerajaan'], hewan: ['hewan', 'binatang', 'burung', 'ikan', 'ular', 'seekor'], buah: ['buah', 'jeruk'] };
-const SC_PREFIX_EN = { negara: ['the', 'republicof', 'kingdomof'], hewan: ['the', 'a'], buah: ['the', 'a'] };
+const SC_PREFIX_ID = { negara: ['negara', 'republik', 'kerajaan'], hewan: ['hewan', 'binatang', 'burung', 'ikan', 'ular', 'seekor'], buah: ['buah', 'jeruk'], benda: ['sebuah', 'benda'] };
+const SC_PREFIX_EN = { negara: ['the', 'republicof', 'kingdomof'], hewan: ['the', 'a'], buah: ['the', 'a'], benda: ['the', 'an', 'a'] };
 // kamus per bahasa jawaban: SC_DICTS.id / SC_DICTS.en. Baris "Indonesia ; English" dipecah jadi dua.
 const SC_DICTS = { id: {}, en: {} };
 for (const cat in SCAT_WORDS) {
@@ -97,7 +97,7 @@ function scatSetup() {
   const pick = (id, items, on) => `<div class="onpick" id="${id}">${items.map(([v, lab]) => `<button class="tb ${on(v) ? 'yel' : 'off'}" data-v="${v}">${lab}</button>`).join('')}</div>`;
   netBox.innerHTML = `
     <h2>🔤 Scattergories</h2>
-    <div class="onrow"><span>${t('sc_cat')}</span>${pick('scCat', [['negara', t('sc_negara')], ['hewan', t('sc_hewan')], ['buah', t('sc_buah')]], v => C.cats.includes(v))}</div>
+    <div class="onrow"><span>${t('sc_cat')}</span>${pick('scCat', [['negara', t('sc_negara')], ['hewan', t('sc_hewan')], ['buah', t('sc_buah')], ['benda', t('sc_benda')]], v => C.cats.includes(v))}</div>
     <div class="onrow"><span>${t('sc_alang')}</span>${pick('scL', [['id', '🇮🇩 Indonesia'], ['en', '🇬🇧 English']], v => v === C.lang)}</div>
     <div class="onrow"><span>${t('sc_players')}</span>${pick('scN', [[2, '2'], [3, '3'], [4, '4']], v => v === C.n)}</div>
     <div class="onrow"><span>${t('sc_rounds')}</span>${pick('scR', [[3, t('on_rnd', { n: 3 })], [5, t('on_rnd', { n: 5 })]], v => v === C.rounds)}</div>
@@ -365,7 +365,7 @@ function scatBeep(kind) {
 const scEl = document.createElement('div');
 scEl.id = 'scatGame'; scEl.className = 'hidden';
 document.body.appendChild(scEl);
-const SC_ICON = { negara: '🌍', hewan: '🐾', buah: '🍎' };
+const SC_ICON = { negara: '🌍', hewan: '🐾', buah: '🍎', benda: '📦' };
 
 function scatRender(full) {
   if (!full) return;
