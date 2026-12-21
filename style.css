@@ -429,3 +429,7 @@ body.compact #online .kalist{max-height:38vh}
   background-size:34px 34px,auto,auto;background-position:0 0,0 0,0 0;
   box-shadow:6px 7px 0 var(--ink),inset 0 0 90px rgba(8,4,16,.45)}
 #scatGame.compact .scmain,#scatGame.compact .scside{box-shadow:4px 5px 0 var(--ink),inset 0 0 60px rgba(8,4,16,.45)}
+#online .kabtns{flex-wrap:wrap;gap:8px}
+#online .kabtns .tb{min-width:0;padding:6px 14px}
+#online .kahead{margin-bottom:4px}
+#online .kaprice .tb{min-width:44px;padding:4px 8px}

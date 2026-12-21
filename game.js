@@ -297,6 +297,19 @@ function fancyPanel(x1, y1, x2, y2, base = FANCY_BASE) {
   rrPath(x1, y1, x2, y2, 22); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
 }
 
+// bingkai kayu walnut di sekeliling papan (x1..y2 = papan dalam, F = tebal bingkai)
+function woodFrame(x1, y1, x2, y2, F, r = 26) {
+  rrPath(x1 - F + 7, y1 - F + 8, x2 + F + 7, y2 + F + 8, r); ctx.fillStyle = INK; ctx.fill();
+  const wood = ctx.createLinearGradient(x1 - F, y1 - F, x2 + F, y2 + F);
+  wood.addColorStop(0, '#8a5530'); wood.addColorStop(0.5, '#6b3d20'); wood.addColorStop(1, '#4e2a14');
+  rrPath(x1 - F, y1 - F, x2 + F, y2 + F, r); ctx.fillStyle = wood; ctx.fill(); ctx.lineWidth = 4.5; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.save(); rrPath(x1 - F, y1 - F, x2 + F, y2 + F, r); ctx.clip();
+  ctx.strokeStyle = 'rgba(30,12,4,0.18)'; ctx.lineWidth = 1;
+  for (let k = 0; k < 26; k++) { const yy = y1 - F + (k + 0.5) * ((y2 - y1 + 2 * F) / 26); ctx.beginPath(); ctx.moveTo(x1 - F, yy); ctx.bezierCurveTo(x1 + (x2 - x1) / 3, yy + 4 * Math.sin(k), x1 + 2 * (x2 - x1) / 3, yy - 4 * Math.cos(k), x2 + F, yy); ctx.stroke(); }
+  ctx.restore();
+  rrPath(x1 - F + 3, y1 - F + 3, x2 + F - 3, y2 + F - 3, r - 3); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,220,170,0.25)'; ctx.stroke();
+}
+
 function drawCard(cx, cy, w, h, card, { mode = 'full', face = FACE, dim = false, shadow = true } = {}) {
   const x1 = cx - w / 2, y1 = cy - h / 2, x2 = cx + w / 2, y2 = cy + h / 2, r = Math.min(w, h) * 0.2;
   let col = isRed(card.s) ? RED : INK, line = INK;

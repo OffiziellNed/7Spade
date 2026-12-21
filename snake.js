@@ -31,6 +31,7 @@ const SN_SNAKE = { 17: [7, 0], 47: [26, 1], 49: [34, 2], 62: [19, 3], 87: [24, 4
 const SN_SNAKES = Object.fromEntries(Object.entries(SN_SNAKE).map(([a, [b]]) => [a, b]));
 const SN_SNAKE_COL = [['#43aa5b', '#2b7a3d'], ['#e76f51', '#a8432c'], ['#9b5de5', '#6a32b0'], ['#f4a261', '#c0742f'],
   ['#2a9df4', '#1a6aa8'], ['#e63946', '#a3202c'], ['#80b918', '#557a10'], ['#ff6fb5', '#c2407f']];
+const SN_FRAME = 16;                  // tebal bingkai kayu
 const SN = { pos: [], hop: null, slide: null, last: null, winner: -1 };
 let SN_BOARD = [320, 25, 1040, 745];
 const snCs = () => (SN_BOARD[2] - SN_BOARD[0]) / 10;
@@ -57,10 +58,10 @@ function snakeStart(n) {
   for (let i = 0; i < n; i++) ST.players.push({ name: i === 0 ? `P1-${t('you')}` : `PC ${i}`, hand: [], dead: [], human: i === 0 });
   if (typeof netSeatPlayers === 'function') netSeatPlayers();
   // papan persegi setinggi area, panel PEMAIN & GILIRAN menempel di kiri-kanannya (seperti Ludo 4 pemain)
-  const size = 720, cx = LUD_C[0], PW = 226, GAP = 16;
+  const size = 696, cx = LUD_C[0], PW = 226, GAP = 16;            // papan sedikit lebih kecil: ruang untuk bingkai kayu
   SN_BOARD = [cx - size / 2, (CH - size) / 2, cx + size / 2, (CH + size) / 2];
-  LUD_LEFT[2] = SN_BOARD[0] - 10 - GAP; LUD_LEFT[0] = LUD_LEFT[2] - PW;
-  LUD_RIGHT[0] = SN_BOARD[2] + 10 + GAP + 6; LUD_RIGHT[2] = LUD_RIGHT[0] + PW;
+  LUD_LEFT[2] = SN_BOARD[0] - SN_FRAME - GAP; LUD_LEFT[0] = LUD_LEFT[2] - PW;
+  LUD_RIGHT[0] = SN_BOARD[2] + SN_FRAME + GAP + 6; LUD_RIGHT[2] = LUD_RIGHT[0] + PW;
   LUD_DICE[0] = (LUD_RIGHT[0] + LUD_RIGHT[2]) / 2;
   LUD.arms = ST.players.map((_, l) => [0, 1, 2, 3][typeof ludGlobal === 'function' ? ludGlobal(l) : l]);
   LUD.k = 4; LUD.tok = ST.players.map(() => []);
@@ -184,15 +185,30 @@ function snKey(e) { if (e.key === 'Enter' || e.key === ' ') { snRollMe(); return
 const SN_CELL_A = ['#fff4d6', '#ffe3ad'], SN_CELL_B = ['#e8f6ff', '#c9e8ff'];
 function snDrawBoard() {
   const [x1, y1, x2, y2] = SN_BOARD, cs = snCs();
-  // bayangan + bingkai
-  rrPath(x1 - 10 + 8, y1 - 10 + 10, x2 + 10 + 8, y2 + 10 + 10, 26); ctx.fillStyle = 'rgba(20,10,40,0.45)'; ctx.fill();
-  rrPath(x1 - 10, y1 - 10, x2 + 10, y2 + 10, 26); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 4.5; ctx.strokeStyle = INK; ctx.stroke();
+  // bayangan + bingkai kayu walnut (sama seperti Ludo)
+  const F = SN_FRAME;
+  rrPath(x1 - F + 7, y1 - F + 8, x2 + F + 7, y2 + F + 8, 26); ctx.fillStyle = INK; ctx.fill();
+  const wood = ctx.createLinearGradient(x1 - F, y1 - F, x2 + F, y2 + F);
+  wood.addColorStop(0, '#8a5530'); wood.addColorStop(0.5, '#6b3d20'); wood.addColorStop(1, '#4e2a14');
+  rrPath(x1 - F, y1 - F, x2 + F, y2 + F, 26); ctx.fillStyle = wood; ctx.fill(); ctx.lineWidth = 4.5; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.save(); rrPath(x1 - F, y1 - F, x2 + F, y2 + F, 26); ctx.clip();
+  ctx.strokeStyle = 'rgba(30,12,4,0.18)'; ctx.lineWidth = 1;
+  for (let k = 0; k < 26; k++) { const yy = y1 - F + (k + 0.5) * ((y2 - y1 + 2 * F) / 26); ctx.beginPath(); ctx.moveTo(x1 - F, yy); ctx.bezierCurveTo(x1 + (x2 - x1) / 3, yy + 4 * Math.sin(k), x1 + 2 * (x2 - x1) / 3, yy - 4 * Math.cos(k), x2 + F, yy); ctx.stroke(); }
+  ctx.restore();
+  rrPath(x1 - F + 3, y1 - F + 3, x2 + F - 3, y2 + F - 3, 23); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,220,170,0.25)'; ctx.stroke();
   ctx.save(); rrPath(x1, y1, x2, y2, 18); ctx.clip();
   for (let n = 1; n <= 100; n++) {
     const r = Math.floor((n - 1) / 10), [cx, cy] = snCell(n), alt = (r + Math.floor((n - 1) % 10)) % 2;
     const pal = r % 2 ? SN_CELL_B : SN_CELL_A;
     ctx.fillStyle = pal[alt]; ctx.fillRect(cx - cs / 2, cy - cs / 2, cs + 0.5, cs + 0.5);
+    // kilau ubin: tepi atas terang, tepi bawah sedikit gelap
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(cx - cs / 2, cy - cs / 2, cs, 3);
+    ctx.fillStyle = 'rgba(90,60,20,0.08)'; ctx.fillRect(cx - cs / 2, cy + cs / 2 - 3, cs, 3);
   }
+  // bayangan lembut di tepi papan
+  const vg = ctx.createRadialGradient((x1 + x2) / 2, (y1 + y2) / 2, (x2 - x1) * 0.3, (x1 + x2) / 2, (y1 + y2) / 2, (x2 - x1) * 0.75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(90,60,20,0.14)');
+  ctx.fillStyle = vg; ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
   ctx.restore();
   // garis kotak tipis
   ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(42,27,61,0.12)'; ctx.beginPath();
@@ -339,7 +355,7 @@ function drawSnakeGame(dtf) {
   const gr = ctx.createLinearGradient(0, 0, 0, CH);
   [[0, SKY_TOP], [0.45, SKY_MID], [0.66, SKY_LOW], [0.70, FLOOR], [1, '#2a1c3e']].forEach(([a, c]) => gr.addColorStop(a, c));
   ctx.fillStyle = gr; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
-  toonPanel(...LUD_LEFT, PANEL_H); toonPanel(...LUD_RIGHT, PANEL_H);
+  fancyPanel(...LUD_LEFT); fancyPanel(...LUD_RIGHT);                // panel ungu berpola seperti game lain
   if (ST.players.length && SN.pos.length === ST.players.length) {
     snDrawBoard();
     snDrawPawns();
