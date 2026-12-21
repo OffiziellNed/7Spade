@@ -1,5 +1,5 @@
 /* Capitalism — papan bisnis ala "beli tanah, tagih sewa" (butuh game.js, ludo.js dimuat lebih dulu).
- * 2 sampai 4 pemain, 2 dadu, tanpa ronde. Papan 40 kotak: 4 pojok + 22 kota (8 grup warna) + 4 transportasi
+ * 2 sampai 4 pemain, 2 dadu, tanpa ronde. Papan 40 kotak: 4 pojok + 22 aset usaha (8 grup warna) + 4 infrastruktur
  * + 2 utilitas + 3 Insentif + 3 Bansos + 2 pajak.
  * Aturan (versi cepat):
  * - Modal Rp 1.500 jt. Lewat START = +Rp 200 jt. Dadu kembar = kocok lagi (kembar 3x = masuk bui).
@@ -40,17 +40,17 @@ const KA_GRP = { br: '#8d5a3b', lb: '#7fd3f7', pk: '#e85aa6', or: '#f7941d', rd:
 // [jenis, nama, harga(jt), grup/ikon]
 const KA_TILES = [
   ['start'],
-  ['city', 'Wamena', 60, 'br'], ['chest'], ['city', 'Ternate', 60, 'br'], ['tax', 'Pungli', 200, '💸'], ['rail', 'Terminal Pulogadung', 200, '🚌'],
-  ['city', 'Kupang', 100, 'lb'], ['chance'], ['city', 'Mataram', 100, 'lb'], ['city', 'Ambon', 120, 'lb'],
+  ['city', 'Warung Kopi', 60, 'br', '☕'], ['chest'], ['city', 'Laundry', 60, 'br', '🧺'], ['tax', 'Pungli', 200, '💸'], ['rail', 'Jalan Tol', 200, '🛣️'],
+  ['city', 'Barbershop', 100, 'lb', '💈'], ['chance'], ['city', 'Konter HP', 100, 'lb', '📱'], ['city', 'Warteg', 120, 'lb', '🍜'],
   ['jail'],
-  ['city', 'Palu', 140, 'pk'], ['util', 'PLN', 150, '💡'], ['city', 'Kendari', 140, 'pk'], ['city', 'Manado', 160, 'pk'], ['rail', 'Stasiun Gambir', 200, '🚆'],
-  ['city', 'Pontianak', 180, 'or'], ['chest'], ['city', 'Banjarmasin', 180, 'or'], ['city', 'Balikpapan', 200, 'or'],
+  ['city', 'Gym', 140, 'pk', '🏋️'], ['util', 'PLN', 150, '💡'], ['city', 'Salon & Spa', 140, 'pk', '💅'], ['city', 'Kafe', 160, 'pk', '🧋'], ['rail', 'Stasiun', 200, '🚆'],
+  ['city', 'Minimarket', 180, 'or', '🏪'], ['chest'], ['city', 'Bengkel', 180, 'or', '🔧'], ['city', 'Karaoke', 200, 'or', '🎤'],
   ['park'],
-  ['city', 'Padang', 220, 'rd'], ['chance'], ['city', 'Pekanbaru', 220, 'rd'], ['city', 'Palembang', 240, 'rd'], ['rail', 'Pelabuhan Tg. Priok', 200, '🚢'],
-  ['city', 'Semarang', 260, 'yl'], ['city', 'Yogyakarta', 260, 'yl'], ['util', 'PDAM', 150, '🚰'], ['city', 'Solo', 280, 'yl'],
+  ['city', 'Restoran', 220, 'rd', '🍽️'], ['chance'], ['city', 'Bioskop', 220, 'rd', '🎬'], ['city', 'Club Malam', 240, 'rd', '🪩'], ['rail', 'Pelabuhan', 200, '🚢'],
+  ['city', 'Hotel', 260, 'yl', '🏨'], ['city', 'Rumah Sakit', 260, 'yl', '🏥'], ['util', 'PDAM', 150, '🚰'], ['city', 'Stadion', 280, 'yl', '🏟️'],
   ['gojail'],
-  ['city', 'Makassar', 300, 'gr'], ['city', 'Medan', 300, 'gr'], ['chest'], ['city', 'Bandung', 320, 'gr'], ['rail', 'Bandara Soetta', 200, '✈️'],
-  ['chance'], ['city', 'Bali', 350, 'db'], ['tax', 'Uang Pelicin', 100, '🧧'], ['city', 'Jakarta', 400, 'db'],
+  ['city', 'Mall', 300, 'gr', '🏬'], ['city', 'Pabrik', 300, 'gr', '🏭'], ['chest'], ['city', 'Apartemen', 320, 'gr', '🏢'], ['rail', 'Bandara', 200, '✈️'],
+  ['chance'], ['city', 'Bank', 350, 'db', '🏦'], ['tax', 'Uang Pelicin', 100, '🧧'], ['city', 'Tambang Nikel', 400, 'db', '⛏️'],
 ];
 const KA = { pos: [], money: [], own: {} };
 let KA_BOARD = [320, 25, 1040, 745];
@@ -78,7 +78,7 @@ const KA_CHANCE = [
   ['Dapat proyek titipan. Terima Rp 150 jt', 'Got a "favor" project. Collect Rp 150 jt', { m: 150 }],
   ['Kena OTT! Langsung masuk bui', 'Caught red-handed! Go to jail', { jail: 1 }],
   ['Maju ke START, terima Rp 200 jt', 'Advance to START, collect Rp 200 jt', { go: 0 }],
-  ['Studi banding ke Bali', 'Comparative study trip to Bali', { go: 37 }],
+  ['Dipanggil ke Bank. Maju ke Bank', 'Summoned to the Bank. Advance to the Bank', { go: 37 }],
   ['Mundur 3 langkah', 'Go back 3 spaces', { back: 3 }],
   ['Subsidi salah sasaran. Terima Rp 50 jt', 'Misdirected subsidy. Collect Rp 50 jt', { m: 50 }],
   ['Bayar "uang damai" tilang Rp 50 jt', 'Pay a "peace fee" for a ticket Rp 50 jt', { m: -50 }],
@@ -321,9 +321,8 @@ function kaDrawTile(i) {
   ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(42,27,61,0.55)'; ctx.strokeRect(x1, y1, W, H);
   const mx = (cx1 + cx2) / 2, cw = cx2 - cx1 - 6, ch = cy2 - cy1, wide = cw > ch;   // kotak sisi kiri/kanan = melebar
   const lines = [];   // [teks, ukuran, warna]
-  if (kind === 'city') { kaWrap(T[1], cw, fs).forEach(l => lines.push([l, fs, INK])); lines.push([kaRp(T[2]), 8.5, '#5a4a70']); }
-  else if (kind === 'rail' || kind === 'util' || kind === 'tax') {
-    lines.push([T[3], wide ? 16 : 19, INK]);
+  if (kind === 'city' || kind === 'rail' || kind === 'util' || kind === 'tax') {
+    lines.push([kind === 'city' ? T[4] : T[3], wide ? 16 : 19, INK]);
     kaWrap(T[1], cw, fs - 0.5).forEach(l => lines.push([l, fs - 0.5, INK]));
     lines.push([kaRp(T[2]), 8.5, kind === 'tax' ? RED : '#5a4a70']);
   } else if (kind === 'chance' || kind === 'chest') {
