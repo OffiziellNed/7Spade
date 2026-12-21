@@ -411,9 +411,10 @@ function ludKey(e) {
 const LUD_STYLES = {
   tebal: { cell: 2.5, line: INK, inset: 1.5, rad: 0.14, board: 4, yard: 3.5, yardIn: 3, mid: 2.5, star: 1.6, pawn: 2.6, shadow: 0, bg: '#fffaf0', boardShadow: 1 },
   tipis: { cell: 1.2, line: '#4a4361', inset: 1.2, rad: 0.12, board: 2.5, yard: 1.8, yardIn: 1.4, mid: 1.2, star: 1, pawn: 1.8, shadow: 0, bg: '#fffaf0', boardShadow: 1 },
-  lembut: { cell: 0, line: INK, inset: 3.2, rad: 0.24, board: 4.5, yard: 0, yardIn: 0, mid: 0, star: 0.8, pawn: 1.6, shadow: 1, bg: '#efe8f6', boardShadow: 1 },
+  lembut: { cell: 0, line: INK, inset: 3.2, rad: 0.24, board: 4.5, yard: 0, yardIn: 0, mid: 0, star: 0.8, pawn: 1.6, shadow: 1, bg: '#f5e4ac', boardShadow: 1 },
   klasik: { cell: 1, line: '#8f88a3', inset: 0, rad: 0, board: 2, yard: 1.2, yardIn: 1, mid: 1, star: 0.8, pawn: 1.6, shadow: 0, bg: '#ffffff', boardShadow: 0 },
 };
+const LUD_CREAM = '#fff3c4';         // warna kotak jalur & isi kandang (dulu putih)
 LUD.style = 'lembut';                // gaya terpilih: ubin lembut tanpa garis
 const LS = () => LUD_STYLES[LUD.style] || LUD_STYLES.tebal;
 function ludStroke(lw, col) { if (lw > 0) { ctx.lineWidth = lw; ctx.strokeStyle = col || LS().line; ctx.stroke(); } }
@@ -449,15 +450,15 @@ function ludDrawBoard() {
   ctx.restore();
   // kandang di sela-sela lengan
   for (let a = 0; a < k; a++) {
-    const on = used.has(a), col = on ? LUD_COL[a] : '#c9c3d6', [cx, cy] = ludYardCenter(a);
+    const on = used.has(a), col = on ? LUD_COL[a] : '#e8d18c', [cx, cy] = ludYardCenter(a);
     if (k === 4) {
       const h = 3 * c - (st.inset ? 4 : 0), rr = st.rad ? 20 : 0;
       rrPath(cx - h, cy - h, cx + h, cy + h, rr); ctx.fillStyle = col; ctx.fill(); ludStroke(st.yard);
       const h2 = 2.05 * c;
-      rrPath(cx - h2, cy - h2, cx + h2, cy + h2, st.rad ? 18 : 0); ctx.fillStyle = st.shadow ? '#fffaf0' : BG; ctx.fill(); ludStroke(st.yardIn);
+      rrPath(cx - h2, cy - h2, cx + h2, cy + h2, st.rad ? 18 : 0); ctx.fillStyle = st.shadow ? LUD_CREAM : BG; ctx.fill(); ludStroke(st.yardIn);
     } else {
       ctx.beginPath(); ctx.arc(cx, cy, 1.62 * c, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); ludStroke(st.yard);
-      ctx.beginPath(); ctx.arc(cx, cy, 1.2 * c, 0, Math.PI * 2); ctx.fillStyle = st.shadow ? '#fffaf0' : BG; ctx.fill(); ludStroke(st.yardIn);
+      ctx.beginPath(); ctx.arc(cx, cy, 1.2 * c, 0, Math.PI * 2); ctx.fillStyle = st.shadow ? LUD_CREAM : BG; ctx.fill(); ludStroke(st.yardIn);
     }
     if (on) {
       const p = LUD.arms.indexOf(a);
@@ -472,8 +473,8 @@ function ludDrawBoard() {
   const n = 13 * k;
   for (let i = 0; i < n; i++) {
     const [x, y, th] = ludTrack(i), a = Math.floor(i / 13), j = i % 13, on = used.has(a);
-    let fill = '#ffffff';
-    if (j === 8) fill = on ? LUD_COL[a] : '#d9d4e3';
+    let fill = LUD_CREAM;
+    if (j === 8) fill = on ? LUD_COL[a] : '#ecd897';
     ludSquare(x, y, th, c, fill);
     if (j === 3) ludStar(x, y, c * 0.3, '#ffe27a');
     if (j === 8) {                                                 // panah start
@@ -485,16 +486,16 @@ function ludDrawBoard() {
   // jalan pulang (kolom tengah)
   for (let a = 0; a < k; a++) for (let r = 0; r < 5; r++) {
     const [x, y, th] = ludCell(a, 0, r);
-    ludSquare(x, y, th, c, used.has(a) ? LUD_COL[a] : '#e6e1ee');
+    ludSquare(x, y, th, c, used.has(a) ? LUD_COL[a] : '#f0dea2');
   }
   // pusat: segitiga warna tiap lengan
   const R = 1.5 * c / Math.sin(Math.PI / k), V = a => { const th = ludTheta(a) + Math.PI / k; return [LUD_C[0] + Math.cos(th) * R, LUD_C[1] + Math.sin(th) * R]; };
   for (let a = 0; a < k; a++) {
     const p1 = V(a - 1), p2 = V(a);
-    polyPath([LUD_C[0], LUD_C[1], ...p1, ...p2]); ctx.fillStyle = used.has(a) ? LUD_COL[a] : '#e6e1ee'; ctx.fill();
+    polyPath([LUD_C[0], LUD_C[1], ...p1, ...p2]); ctx.fillStyle = used.has(a) ? LUD_COL[a] : '#f0dea2'; ctx.fill();
     ctx.lineJoin = 'round'; if (st.mid) ludStroke(st.mid); else ludStroke(2, BG);
   }
-  ctx.beginPath(); ctx.arc(LUD_C[0], LUD_C[1], c * 0.42, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ludStroke(st.mid);
+  ctx.beginPath(); ctx.arc(LUD_C[0], LUD_C[1], c * 0.42, 0, Math.PI * 2); ctx.fillStyle = LUD_CREAM; ctx.fill(); ludStroke(st.mid);
   ludStar(LUD_C[0], LUD_C[1], c * 0.3, YEL);
 }
 
