@@ -802,7 +802,7 @@ function gameArea() {
     const side = topbar.offsetWidth || 66;
     return { x: side + 4, y: 4 + SAFE.t, w: VW - side - 8 - SAFE.r, h: VH - 8 - SAFE.t - SAFE.b };
   }
-  const top = topbar.offsetHeight || 60, bottom = (logEl.offsetHeight || 40) + 10;
+  const top = topbar.offsetHeight || 60, bottom = 10;               // catatan permainan di bawah sudah tidak ditampilkan
   return { x: 10, y: top + 4, w: VW - 20, h: VH - top - bottom - 8 };
 }
 function drawGame(dtf) {
@@ -1510,6 +1510,7 @@ function frame() {
   if (typeof emoPlace === 'function') { emoPlace(); scorePlace(); }
   if (typeof ludTimerPlace === 'function') ludTimerPlace();
   if (typeof scatPlace === 'function') scatPlace();
+  document.body.classList.toggle('dealing', ST.scene === 'deal');   // layar loading: tombol musik disembunyikan
   requestAnimationFrame(frame);
 }
 

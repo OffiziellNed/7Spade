@@ -445,3 +445,8 @@ body.compact #online .kalist{max-height:38vh}
 #musicBtn.off{background:#b9b1c9}
 body.compact #musicBtn{width:38px;height:38px;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
 body.compact #musicBtn svg{width:21px;height:21px}
+
+/* catatan permainan (log) di bawah layar tidak ditampilkan */
+#log{display:none!important}
+/* layar loading: tombol musik disembunyikan */
+body.dealing #musicBtn{display:none}
