@@ -433,3 +433,15 @@ body.compact #online .kalist{max-height:38vh}
 #online .kabtns .tb{min-width:0;padding:6px 14px}
 #online .kahead{margin-bottom:4px}
 #online .kaprice .tb{min-width:44px;padding:4px 8px}
+
+/* tombol musik di pojok kanan bawah */
+#musicBtn{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;
+  width:46px;height:46px;border-radius:50%;border:3px solid var(--ink);background:#ffd93d;box-shadow:3px 4px 0 var(--ink);
+  display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#musicBtn:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--ink)}
+#musicBtn svg{width:26px;height:26px}
+#musicBtn svg path{fill:var(--ink)}
+#musicBtn svg path.w{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+#musicBtn.off{background:#b9b1c9}
+body.compact #musicBtn{width:38px;height:38px;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
+body.compact #musicBtn svg{width:21px;height:21px}

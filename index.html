@@ -67,6 +67,7 @@
   <div id="fader"></div>
 
   <noscript>Seven Scop butuh JavaScript untuk berjalan.</noscript>
+  <button id="musicBtn" type="button" aria-label="Musik"></button>
   <script src="game.js"></script>
   <script src="capsa.js"></script>
   <script src="domino.js"></script>
@@ -77,6 +78,7 @@
   <script src="net.js"></script>
   <script src="scatter.js"></script>
   <script src="emote.js"></script>
+  <script src="music.js"></script>
   <script>
     // simpan game di perangkat supaya bisa dimainkan offline (lawan PC)
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { }));
