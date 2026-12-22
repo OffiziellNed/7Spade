@@ -1510,7 +1510,7 @@ function frame() {
   if (typeof emoPlace === 'function') { emoPlace(); scorePlace(); }
   if (typeof ludTimerPlace === 'function') ludTimerPlace();
   if (typeof scatPlace === 'function') scatPlace();
-  document.body.classList.toggle('dealing', ST.scene === 'deal');   // layar loading: tombol musik disembunyikan
+  document.body.classList.toggle('dealing', ST.scene === 'deal' || ST.scene === 'intro');   // layar pembuka & loading: tombol musik disembunyikan
   requestAnimationFrame(frame);
 }
 
