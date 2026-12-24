@@ -433,7 +433,7 @@ function netShow(screen, msg) {
       ${create ? `<div class="ongrid">
       <div class="full">${nameField()}</div>
       <div class="onrow full"><span>${t('on_game')}</span><div class="onpick" id="onGame">${Object.keys(NET_GAMES).map(g => `<button class="tb ${g === UI.game ? 'yel' : 'off'}" data-g="${g}">${esc(t(NET_GAMES[g]))}</button>`).join('')}</div></div>
-      <div class="onrow scopt" id="onScCat"><span>${t('sc_cat_s')} <small class="onmore">${t('sc_cat_m')}</small></span><div class="onpick">${['negara', 'hewan', 'buah', 'benda'].map(c => `<button class="tb ${UI.scCats.includes(c) ? 'yel' : 'off'}" data-c="${c}">${t('sc_' + c)}</button>`).join('')}</div></div>
+      <div class="onrow scopt" id="onScCat"><span>${t('sc_cat_s')} <small class="onmore">${t('sc_cat_m')}</small></span><div class="onpick">${['negara', 'hewan', 'buah', 'benda', 'merk'].map(c => `<button class="tb ${UI.scCats.includes(c) ? 'yel' : 'off'}" data-c="${c}">${t('sc_' + c)}</button>`).join('')}</div></div>
       <div class="onrow scopt" id="onScLang"><span>${t('sc_alang')}</span><div class="onpick">${[['id', '🇮🇩 Indonesia'], ['en', '🇬🇧 English']].map(([v, l]) => `<button class="tb ${UI.scLang === v ? 'yel' : 'off'}" data-l="${v}">${l}</button>`).join('')}</div></div>
       <div class="onrow"><span>${t('on_players')}</span><div class="onpick" id="onN"></div></div>
       <div class="onrow" id="onRRow"><span>${t('on_rounds')}</span><div class="onpick" id="onR">${[3, 5].map(k => `<button class="tb ${k === UI.rounds ? 'yel' : 'off'}" data-r="${k}">${t('on_rnd', { n: k })}</button>`).join('')}</div></div>

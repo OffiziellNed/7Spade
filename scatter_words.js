@@ -1656,4 +1656,1885 @@ Sendok Sepatu ; Shoehorn
 Sikat Sepatu ; Shoe Brush
 Kotak Sepatu ; Shoebox
 `,
+  merk: `100Plus|100 Plus
+3M
+3Second|3 Second
+7-Eleven|7 Eleven|Seven Eleven
+7Up|Seven Up
+Abarth
+ABB
+Abbott
+ABC
+ABC Battery|Baterai ABC
+ABC News
+ABC Sarden
+Abercrombie & Fitch|Abercrombie
+Absolut
+Accenture
+Accor
+Ace Hardware|Ace
+Acer
+Achilles
+Activia
+Activision
+Acura
+Adem Sari
+Ades
+Adidas
+Adobe
+Advan
+Aeon|AEON Mall
+Aero
+Aeropostale
+After Eight
+Agoda
+Agung Podomoro|Podomoro
+AIA
+Aice
+Aion
+AirAsia
+Airbnb
+Airbus
+Air France
+Airland
+Air Mancur
+AirPods
+Ajaib
+Ajinomoto
+Aki Amaron|Amaron
+Akulaku
+Alam Sutera
+Aldi
+Alexander McQueen
+Alexandre Christie
+Alfamart
+Alfamidi
+Alfa Romeo
+Alibaba
+Alienware
+AliExpress
+Al Jazeera
+Allianz
+Alpenliebe
+Always
+Aman
+Amaris
+Amazfit
+Amazon
+AMD
+American Airlines
+American Eagle
+American Express|Amex
+American Standard
+Amway
+ANA|All Nippon Airways
+Anastasia Beverly Hills
+Ancol
+Android
+Anker
+Anker Beer
+Anlene
+Antam
+Antangin
+Anteraja
+Anthropic
+ANTV
+Anytime Fitness
+Apple
+Apple Music
+Apple TV
+Apple Watch
+Aprilia
+Aqua
+Aquafina
+Aqua Japan
+Aquaproof
+Arashi
+Arc'teryx|Arcteryx
+Ardiles
+Arena
+Ariel
+Arizona
+ARM
+Armaggeddon
+Armani|Giorgio Armani|Emporio Armani
+Asahi
+ASDP
+Asia Tile
+Asics
+Aspira
+ASRock
+Aston
+Aston Martin
+Astor
+Astra
+AstraZeneca
+Asus
+Atari
+Atria
+Attack
+AT&T|ATT
+Auchan
+Audemars Piguet
+Audi
+Audio-Technica|Audio Technica
+Autan
+Avene|Avène
+Avian
+Avon
+Avoskin
+A&W
+AXA
+Axe|Lynx
+Axioo
+Axis
+Ayam Brand
+Ayataka
+Azarine
+Babolat
+Bacardi
+Baidu
+Baileys
+Bain
+Bajaj
+Bakmi GM
+Balenciaga
+Balmain
+Bamboe
+Banana Republic
+Bandai Namco|Bandai
+Bang & Olufsen|B&O
+Bank BCA|BCA
+Bank Jago|Jago
+Bank Mandiri|Mandiri
+Bank of America
+Banyan Tree
+Bape|A Bathing Ape
+Barbie
+Barclays
+Bareksa
+Barenbliss
+Baseus
+Baskin-Robbins|Baskin Robbins
+Bata
+Bath & Body Works|Bath and Body Works
+Batik Air
+Bayclin
+Bayer
+Baygon
+BBC
+BCG|Boston Consulting Group
+Bear Brand|Susu Beruang
+Beats|Beats by Dre
+Bebelac
+Beck's|Becks
+Becom-Zet
+Beefeater
+Belfoods
+Bendera|Frisian Flag
+Benefit
+Benelli
+Benetton|United Colors of Benetton
+Beng-Beng|Beng Beng
+Ben & Jerry's|Ben and Jerry's|Ben & Jerrys
+Bentley
+Bentoel
+Bernardi
+Bershka
+Best Foods
+Best Western
+Betadine
+Better
+Bianchi
+Bibit
+Bic
+Bic Pen
+Big Babol
+Bigboss
+Billabong
+Bimoli
+Bing
+Bintang
+Bintaro Jaya
+Bioderma
+Biofarma|Bio Farma
+Biokul
+Biore
+Birkenstock
+Biskuat
+Biznet
+Black & Decker|Black and Decker
+Blibli
+Blizzard
+Bloomberg
+Blu|blu by BCA
+Blue Band
+Blue Bird|Bluebird
+Blue Origin
+BMW
+BNI|Bank BNI
+BNP Paribas
+Bobbi Brown
+Bodrex
+Bodrexin
+Boeing
+Bogasari
+Bombardier
+Bombay Sapphire
+Booking.com|Booking
+Boots
+Bosch
+Bose
+Botan
+Bottega Veneta
+Bounty
+Bourbon
+BP
+Bread Life
+Breadtalk
+Breitling
+BRI|Bank BRI
+Bridgestone
+Brioni
+British Airways
+Broadcom
+Broco
+Brodo
+Brompton
+Brooks
+Brut
+BSI|Bank Syariah Indonesia
+BTN|Bank BTN
+Buavita
+Budweiser
+Bugatti
+Buick
+Bukalapak
+Bukit Asam
+Bulgari|Bvlgari
+Burberry
+Burger King
+Butterfinger
+BYD
+by.U|byU
+Cadbury
+Cadbury Dairy Milk|Dairy Milk
+Cadillac
+Calbee
+Callaway
+Calpico|Calpis
+Caltex
+Calvin Klein
+Camel
+Campbell's|Campbells
+Campina
+Campus
+Canada Goose
+Cannondale
+Canon
+Canva
+Capcom
+Captain Morgan
+Cardinal
+Cargill
+Carhartt
+Carlsberg
+Carl's Jr|Carls Jr
+Carrefour
+Cartier
+Casio
+Castrol
+Caterpillar
+Cathay Pacific|Cathay
+Catrice
+CBS
+Cedea
+Celebrations
+Celebrity Fitness
+Celine
+Central Park
+Century|Apotek Century
+Cerave
+Cervelo|Cervélo
+Cetaphil
+CGV
+Cha Cha
+Chamisul
+Champ
+Chanel
+Chang
+Changan
+Changhong
+Charlotte Tilbury
+Charm
+Charoen Pokphand
+ChatGPT
+Chatime
+Cheetos
+Chery
+Chevrolet|Chevy
+Chevron
+Chicco
+Chiki
+Chil Kid|Chilkid
+Chipotle
+Chips Ahoy
+Chitato
+Chitose
+Chivas Regal|Chivas
+Chloe|Chloé
+Chocolatos
+Choki-Choki|Choki Choki
+Chopard
+Chrome
+Chrysler
+Chupa Chups
+Cigna
+CIMB Niaga|CIMB
+Cimory
+Cinema XXI|XXI|Cinema 21
+Cinepolis
+Ciptadent
+Ciputra
+Circle K
+Cisco
+Citibank|Citi
+Citilink
+Citizen
+Citra
+Citroen|Citroën
+Claris
+Clarks
+Claude
+Clear
+Cleo
+Clinique
+Close Up|Closeup
+Club
+Club Med
+CNBC
+CNN
+Coach
+Coca-Cola|Coca Cola|Coke
+CoCo Ichibanya|Coco Ichi
+Coffee Joy
+Colgate
+Collon
+Columbia
+Columbia Pictures
+Combantrin
+Comfort
+Comforta
+Compass|Sepatu Compass
+Conch
+Consina
+Continental
+Converse
+Coocaa
+Cooler Master
+Coors
+Copilot
+Cornetto
+Corona
+Coros
+Corsa
+Corsair
+Cosmos
+Cosrx
+Costa Coffee|Costa
+Costco
+Cote d'Or
+Cotton On
+Counterpain
+Courts
+Courtyard
+CoverGirl
+Crayola
+Crocs
+Crowne Plaza
+Cupra
+Cussons
+Daia
+Daihatsu
+Daikin
+Daiso
+Damn I Love Indonesia|DMN
+DAMRI
+Dana
+Danamon
+Dancow
+Daniel Wellington
+Dapur Cokelat
+Dasani
+Datsun
+Days Inn
+DBS
+DC|DC Comics
+Dear Me Beauty
+Debenhams
+Decathlon
+Decolgen
+Deezer
+Delfi
+Dell
+Deloitte
+Delta
+Denpoo
+Depo Bangunan
+Detik|Detikcom
+Dettol
+Deutsche Bank
+DeWalt
+DFSK
+DHL
+Diadora
+Diamond
+Diapet
+Dickies
+Didi
+Diesel
+Digimap
+Dilmah
+Dior|Christian Dior
+Discord
+Discovery
+Disney+|Disney Plus|Disney
+Disneyland
+Djarum
+DJI
+Dji Sam Soe
+Dodge
+Dolce & Gabbana|Dolce Gabbana|D&G
+Domestos
+Domino's|Dominos|Domino's Pizza
+Dom Perignon
+Doritos
+Doublemint
+Dove|Dove Chocolate
+Downy
+Dr. Brown's|Dr Browns
+DreamWorks
+Dr. Martens|Doc Martens|Dr Martens
+Dropbox
+Dr Pepper|Dr. Pepper
+DS
+Dua Kelinci
+Ducati
+Dufan
+Dulux
+Dunhill
+Dunkin|Dunkin Donuts|Dunkin'
+Dunlop
+Duracell
+Durex
+Dyson
+Eastpak
+EasyJet
+eBay
+Ecco
+Echo|Alexa
+Edge
+Eiger
+Electrolux
+Electronic Arts
+Electronic City
+e.l.f.|ELF
+Elizabeth
+Ellips
+Embraer
+Emeron
+Emina
+Emirates
+Energizer
+Enervon-C|Enervon
+Enfagrow|Enfamil
+Ensure
+Entrostop
+Enzim
+Epic Games
+Erafone
+Erajaya
+Erha
+Erigo
+Ermenegildo Zegna|Zegna
+Esemka
+Esprit
+Esqa
+Esse
+Essence
+Estee Lauder|Estée Lauder
+Es Teh Indonesia
+Eterna
+Etihad
+Etsy
+Etude House|Etude
+Eucerin
+Evercoss
+Eveready
+Everlast
+Evian
+Excelso
+Executive
+Expedia
+Express Taxi
+Exsport
+Extra
+Extra Joss
+ExxonMobil|Exxon|Mobil
+EY|Ernst & Young
+F45
+Faber-Castell|Faber Castell
+Facebook
+Fairmont
+FamilyMart|Family Mart
+Fanta
+Fantech
+Farmers Market
+Fave Hotel|Favehotel
+FDR
+Federal
+FedEx
+Fendi
+Fenty Beauty|Fenty
+Ferrari
+Ferrero
+Fiat
+Fiesta
+Fiesta Condom
+Figma
+Fiji Water|Fiji
+Fila
+Filma
+Firefox|Mozilla
+First Media
+Fisher-Price|Fisher Price
+Fitbit
+Fitness First
+Five Guys
+Flash Coffee
+Flip
+Flipkart
+Florence
+Florida's Natural
+Floridina
+F&N
+Folgers
+Foodhall
+Foot Locker
+Forbes
+Ford
+Fore Coffee|Fore
+Forever 21
+Formula
+Fortune
+Fossil
+Four Seasons
+Fox's|Fox
+Frank & Co|Frank and Co
+Fred Perry
+Freeport
+French's|Frenchs
+Freshcare
+Freshtea
+Frestea
+Fruit Tea
+Fry's
+Fujifilm|Fuji
+Fullo
+Funko
+Fun World
+Fuso
+Fuze Tea
+Gaga 100
+Galaxy
+Galaxy Mall
+Galaxy Tab
+Gandaria City
+Gap
+Garena
+Garmin
+Garnier
+Garnier Fructis
+Gartner
+Garuda|Garudafood
+Garuda Indonesia
+Gatorade
+Gatsby
+Geely
+Geliga
+Gemini
+Generali
+General Mills
+Genesis
+Genki Sushi
+Gery
+Gesits
+Ghirardelli
+Giant
+Gigabyte
+Gillette
+Giordano
+Giv
+Givenchy
+Glad2Glow
+Glade
+Glenfiddich
+Glico
+Glico Pretz|Pretz
+Gmail
+GMC
+Godiva
+Gojek
+Gokana
+Goldman Sachs
+Gold's Gym|Golds Gym
+Gong Cha
+Good Day
+Goodyear
+Google
+Google Maps
+Goon
+Gopay
+GoPro
+Gordon's|Gordons
+GP Batteries
+Grab
+Grand Hyatt
+Grand Indonesia
+Grand Lucky
+Grand Mercure
+Great Wall|GWM
+Gree
+Greenfields
+Greenlight
+Grey Goose
+Grohe
+Grundfos
+GS Astra
+G-Shock|G Shock
+GSK|GlaxoSmithKline
+G-Star|G-Star Raw
+GT Radial
+GTV
+GU
+Guardian
+Gucci
+Gudang Garam
+Guess
+Guhdo
+Guinness
+Gulaku
+Guylian
+Gym Master|Gymmaster
+Haagen-Dazs|Häagen-Dazs|Haagen Dazs
+Haan
+Hada Labo
+Haier
+Halls
+Hanamasa
+Hanasui
+Hankook
+Hannochs
+Hansaplast
+Happydent
+Haribo
+Harley-Davidson|Harley Davidson|Harley
+Harman Kardon
+Harpic
+Harris
+Harrods
+Hasbro
+Hatari
+Haus!|Haus
+Havaianas
+Haval
+HBO|HBO Max|Max
+Head
+Head & Shoulders|Head and Shoulders
+Heavenly Blush
+Heineken
+Heinz
+Hellmann's|Hellmanns
+Hello Kitty
+Hello Panda
+Hemaviton
+Hennessy
+Herbal Essences
+Herbalife
+Herman Miller
+Hermes|Hermès
+Hero
+Heroes
+Hero MotoCorp
+Herschel
+Hershey's|Hershey
+Hershey's Kisses
+Hilo
+Hilton
+Hino
+Hisense
+Hit
+Hitachi
+H&M|Hennes & Mauritz
+HNI|HPAI
+Hoegaarden
+Hoka|Hoka One One
+Hokben|Hoka Hoka Bento
+Holcim|Dynamix
+Holiday Inn
+Holisticare
+Holland Bakery
+Hollister
+Home Depot
+Honda
+Honeywell
+Honor
+Horlicks
+Hormel
+Hot Wheels
+HP|Hewlett-Packard|Hewlett Packard
+HSBC
+Huawei
+Hubba Bubba
+Hublot
+Huda Beauty
+Huggies
+Hugo Boss|Boss
+Hulu
+Hush Puppies
+Husqvarna
+Hyatt
+Hypermart
+HyperX
+Hyundai
+Ibis
+IBM
+iBox
+Ichi Ocha
+Ikea
+Illy
+IMAX
+Imboost
+Imperion
+Implora
+Inaco
+Inalum
+Incoe
+IndiHome
+Indocafe
+Indofarma
+Indofood
+Indomaret
+Indomie
+Indomilk
+Indosat|IM3
+Indosiar
+Indovision
+InDrive|inDriver
+Infiniti
+Infinix
+Informa
+Informa Furniture
+INKA
+Innisfree
+In-N-Out|In N Out
+Insta360
+Instagram
+Insto
+Intel
+Intercontinental
+iOS
+iPad
+iPhone
+Ipsos
+iQIYI|iQiyi
+IRC
+Isuzu
+Itel
+IWC
+Jack Daniel's|Jack Daniels
+Jack 'n Jill|Jack n Jill
+Jägermeister|Jagermeister
+Jaguar
+Jameson
+Jamu Jago
+Janji Jiwa|Kopi Janji Jiwa
+JanSport
+Japan Airlines|JAL
+Japfa
+JBL
+JCB
+J.Co|JCo
+JD.id|JD
+JD Sports
+Jeep
+Jenius
+Jetour
+Jetstar
+Jetz
+Jif
+Jim Beam
+JNE
+Jobb
+John Deere
+Johnnie Walker
+Johnson's|Johnson & Johnson
+Jollibee
+Jolly Time
+Joox
+Jose Cuervo
+Jotun
+Joyko
+JPMorgan|JP Morgan|Chase
+J&T|J&T Express|JNT
+JW Marriott
+K-24|Apotek K24
+Kacang Garuda
+Kahf
+Kahlua
+KAI|Kereta Api Indonesia
+Kakao
+Kalbe|Kalbe Farma
+Kalibre
+Kalpanax
+Kantar
+Kanzler
+Kao
+Kappa
+Kate Spade
+Kawasaki
+KCIC|Whoosh
+Kecap Bango|Bango
+Kelapa Roma
+Kellogg's|Kelloggs
+Kempinski
+Kenko
+Kenzo
+Kettler
+Kewpie
+KFC|Kentucky Fried Chicken
+Khong Guan
+Kia
+Kidzania
+Kiehl's|Kiehls
+Kikkoman
+Kiky
+Kimbo
+Kimia Farma
+Kinder
+Kinder Joy
+Kindle
+King Koil
+Kingston
+Kino
+Kipling
+Kiranti
+Kirin
+Kispray
+Kith
+Kit Kat|KitKat
+KLM
+Klook
+Knorr
+Koenigsegg
+Kohler
+Koikeya
+Koi|Koi The
+Kokita
+Komatsu
+Komix
+Kompas
+Kompas TV
+Konami
+Konidin
+Kopi Kapal Api|Kapal Api
+Kopi Kenangan
+Kopiko
+Kopi Tuku|Tuku
+Korean Air
+Kota Kasablanka|Kokas
+Kotex
+KPMG
+Kracie
+Kraft
+Kraft Singles
+Krakatau Steel
+Krating Daeng
+Kredivo
+Krisbow
+Krispy Kreme
+Kroger
+KTM
+Kubota
+Kuku Bima|Kuku Bima Ener-G
+Kunci Biru
+Kusuka
+Kymco
+Lacoste
+Lactogen
+Ladang Lima
+Lamborghini
+Lancia
+Lancome|Lancôme
+Land Rover|Range Rover
+Laneige
+Lanvin
+La Roche-Posay|La Roche Posay
+Larutan Cap Kaki Tiga|Cap Kaki Tiga
+Laurier
+Lavazza
+Lawson
+Layrite
+Lay's|Lays
+Lazada
+League
+Le Coq Sportif
+Lee
+Lee Kum Kee
+Leffe
+Lego
+Legoland
+Legrand
+Leica
+Le Meridien|Le Méridien
+Le Minerale
+Lemonilo
+Lenovo
+Leonidas
+Levi's|Levis|Levi Strauss
+Lexus
+LG
+Li Auto
+Lidl
+Lifebuoy
+Lincoln
+Lindt
+Line
+Li-Ning|Li Ning
+LinkAja
+LinkedIn
+Linux
+Lion Air
+Lion|Lion Bar
+Lion Parcel
+Lionsgate
+Lion Spring
+Lion Star
+Lippo
+Lippo Mall
+Lipton
+Liputan6
+Listerine
+Living Plaza
+Living World
+Lockheed Martin
+Lock & Lock|Lock and Lock|LocknLock
+Loewe
+Logitech
+Longchamp
+Longines
+L'Oreal|Loreal|L'Oréal
+Lotte Choco Pie|Choco Pie
+Lotte Mart|Lotte
+Lotto
+Lotus
+Lotus Biscoff|Biscoff
+Louis Vuitton
+Lowe's|Lowes
+Lucid
+Lucky Strike
+Lufthansa
+Lulu|Lulu Hypermarket
+Luwak White Koffie|Luwak
+Lux
+Luxcrime
+Luxottica
+Lyft
+M-150|M150
+Macallan
+MacBook
+MAC|M.A.C
+Macy's|Macys
+Maersk
+Maestro
+Maggi
+Magnum
+Mahindra
+Maicih
+Makarizo
+Make Over
+Makita
+Makuku
+Malaysia Airlines
+Maleo
+Malibu
+Malkist
+Mall Taman Anggrek|Taman Anggrek
+Maltesers
+Mama Lemon
+Mama Lime
+Mamasuka
+Mamy Poko|MamyPoko
+Mandarin Oriental
+Mango
+Manulife
+Marc Jacobs
+Marie Regal|Regal
+Marina
+Marlboro
+Marriott
+Mars
+Marshall
+Martell
+Martha Tilaar
+Marugame|Marugame Udon
+Maruti Suzuki|Maruti
+Marvel
+Mary Kay
+Masako
+Maserati
+Maspion
+Massimo Dutti
+Mastercard
+Matahari|Matahari Department Store
+Mattel
+Max Factor
+Maxim
+Maxwell House
+Maxx Coffee
+Maybach
+Maybank
+Maybelline
+Mayora
+Mazda
+McCormick
+McDonald's|McDonalds|McD
+McKinsey
+McLaren
+MediaTek
+Mega|Bank Mega
+Meiji
+Melts
+Mentos
+Mercedes-Benz|Mercedes|Mercy
+Merck
+Mercure
+Merrell
+Merries
+Messenger
+Meta
+Metro|Metro Department Store
+Metro TV
+MG|Morris Garages
+Michael Kors
+Michelin
+Microsoft
+Midea
+Mie Gacoan|Gacoan
+Mie Gaga|Gaga
+Mie Sedaap|Sedaap
+Mikasa
+Milka
+Milkita
+Milky Way
+Miller
+Milo
+Milwaukee
+Mini
+Miniso
+Minute Maid
+Minyak Kayu Putih Cap Lang|Cap Lang
+Mitra10|Mitra 10
+Mitsubishi
+Mitsubishi Motors
+Miu Miu
+Mixagrip
+Mixue
+Miyako
+Mizone
+Mizuno
+M&M's|M&M|MnM
+MNCTV
+MNC Vision
+Modena
+Moderna
+Moet & Chandon|Moët|Moet
+Mogu Mogu
+Mojang
+Molten
+Molto
+Moncler
+Monde
+Mondelez
+Monopoly
+Monsanto
+Monster|Monster Energy
+Moonton
+Morgan Stanley
+Morinaga
+Morinaga Hi-Chew|Hi-Chew
+Mortein
+Moschino
+Motel 6
+Moto Guzzi
+Motorola
+Motul
+Mountain Dew
+Mowilex
+Mr DIY|Mr. DIY
+MRT
+MS Glow
+MSI
+Muji
+Mulia
+Mulia Hotel
+Mustika
+Mustika Ratu
+MV Agusta
+My Baby
+Mylanta
+Nabati
+NARS
+NASA
+Nata de Coco Wong Coco|Wong Coco
+National Geographic|Nat Geo
+Natur
+Naver
+NBC
+Neozep
+Nerf
+Nescafe|Nescafé
+Nespresso
+Nesquik
+Nestea
+Nestle Crunch|Crunch
+Nestle|Nestlé
+Nestle Pure Life
+Neta
+NetEase
+Netflix
+Neuhaus
+Neutrogena
+Nevada
+New Balance
+Nextar
+Nice
+Nielsen
+Nike
+Nikon
+Ninja Xpress|Ninja Van
+Nintendo
+Nio
+Nippon Paint
+Nissan
+Nissin
+Nissin Cup Noodles|Cup Noodles
+Nivea
+No Drop
+Nokia
+Nordstrom
+Notion
+Novartis
+Novotel
+Nu Green Tea|Nu
+Nu Skin
+Nutella
+Nutrilon
+Nuvo
+Nvidia
+Nyonya Meneer
+NYX
+Oakley
+Oakwood
+OBH Combi|OBH
+OCBC
+Ocean Spray
+Off-White|Off White
+Oishi
+Okky Jelly Drink|Okky
+Ola
+Olay
+Old Navy
+Old Spice
+Olympic
+Olympus
+Omega
+OnePlus
+On Running
+Opel
+OpenAI
+Opera
+Oppo
+Ora
+Oracle
+Oral-B|Oral B
+Orange
+Orang Tua
+Orbit
+Oreo
+Oriflame
+Orion
+Oronamin C
+Ortuseight
+Oscar Mayer
+Ovaltine
+OVO
+Oxone
+OYO
+Pacific
+Pacific Place
+Paddle Pop
+Pagani
+Pakuwon
+PAL
+Palace
+Palmia
+Pampers
+Panadol
+Panasonic
+Pandora
+Panin|Panin Bank
+Pan Pacific
+Pantene
+Papa John's|Papa Johns
+Paperone|PaperOne
+Paragon
+Paramex
+Paramount
+Paris Baguette
+Paris Van Java|PVJ
+Paseo
+Patagonia
+Patek Philippe
+Patron
+Paypal
+PDAM
+Pediasure
+Pegipegi
+Pejoy
+Pelita Air
+Pelni
+Peloton
+Peninsula
+Penn
+Pepe Jeans
+Pepero
+Pepper Lunch
+Pepsi
+Pepsodent
+Permata|Bank Permata
+Perodua
+Perrier
+Persil
+Persol
+Pertamax
+Pertamina
+Petronas
+Peugeot
+Pfizer
+Philips
+Philips Avent|Avent
+Photoshop
+Piero
+Pigeon
+Pilot
+Pinarello
+Ping
+Pinterest
+Pirelli
+Pixar
+Pixel
+Pixy
+Pizza Hut
+Planet Fitness
+Planet Sports
+Platinum
+Playmobil
+PlayStation
+Plaza Indonesia
+PLN
+Pluang
+Pocari Sweat|Pocari
+Pocky
+Poco
+Point Coffee
+Pokemon|Pokémon
+Polar
+Polestar
+Polygon
+Polytron
+Polytron Speaker
+Pomade Murray's|Murray's
+Pondan
+Pondok Indah Mall|PIM
+Pond's|Ponds
+Popeyes
+Pop Hotel
+Pop Mie
+Porsche
+Pos Indonesia
+Potabee
+Powerade
+Prada
+Prenagen
+Primark
+Prime Video|Amazon Prime
+Prince
+Pringles
+Prochiz
+Proclin
+Procold
+Procter & Gamble|P&G|Procter and Gamble
+Promag
+Pronas
+Propan
+Proton
+Prudential
+PT DI|Dirgantara Indonesia
+PT Pindad|Pindad
+Pull & Bear|Pull and Bear
+Pullman
+Puma
+Purbasari
+Pure Life
+PwC|PricewaterhouseCoopers
+Qantas
+Qatar Airways|Qatar
+Qtela
+Quaker
+Qualcomm
+Quality Street
+Quiksilver
+Raa Cha
+Radisson
+Raffles
+Raid
+Rakuten
+Ralph Lauren|Polo Ralph Lauren
+Ram
+Ramada
+Ramayana
+Ranch Market
+Rare Beauty
+Rawlings
+Ray-Ban|Rayban
+Razer
+RCTI
+Realme
+Red Bull
+Reddit
+RedDoorz
+Redmi
+Redoxon
+Reebok
+Reese's|Reeses
+Rejoice
+Relaxa
+Remy Martin|Rémy Martin
+Renault
+Repsol
+Reuters
+Revlon
+Rexona
+Rexus
+Richard Mille
+Richeese
+Richeese Factory
+Rimmel
+Rimowa
+Rinso
+Riot Games|Riot
+Rip Curl
+Ritter Sport
+Ritz
+Ritz-Carlton|Ritz Carlton
+Rivian
+Roblox
+Robot
+Roche
+Rocher|Ferrero Rocher
+Rockstar
+Rockstar Games
+Rohto
+Rolex
+Rolls-Royce|Rolls Royce
+Rolo
+Roma
+Roman
+Ron 88
+Rose All Day
+Rose Brand
+Rosewood
+Roti Boy
+Roti O|Rotio
+Roughneck
+Rown Division
+Roxy
+Royal Enfield
+Royce
+Royco
+Rubik
+Ruffles
+Ryanair
+Ryobi
+Saab
+Safari
+Sainsbury's|Sainsburys
+Saint Laurent|Yves Saint Laurent|YSL
+Sajiku
+Salesforce
+Salim
+Salomon
+Salonpas
+Sampoerna
+Samsonite
+Samsung
+Samsung Galaxy
+Samyang
+SanDisk
+Sangobion
+Sania
+Sanken
+San Miguel
+Sanofi
+San Pellegrino
+Sanrio
+Santander
+Santika
+Sanyo
+SAP
+Sapporo
+Sariayu
+Sari Gandum
+Sarimi
+Sari Roti
+Sariwangi
+Sasa
+Saucony
+Saudia
+Saus Del Monte|Del Monte
+Scania
+Scarlett
+Schick
+Schneider|Schneider Electric
+Schweppes
+Scoot
+Scott
+SCTV
+Seabank
+Seagate
+Seat
+Sea World
+See U
+Sega
+Segitiga Biru
+Seibu
+Seiko
+Selamat
+Semen Gresik
+Semen Padang
+Semen Tiga Roda|Tiga Roda
+Senayan City
+Senka
+Sennheiser
+Sensodyne
+Sephora
+Serta
+SGM
+Shake Shack
+Shangri-La|Shangri La
+Sharp
+Sharp Aquos
+Shazam
+Shein
+Shell
+Sheraton
+Shihlin
+Shimano
+Shimizu
+Shin Ramyun|Nongshim
+Shinzui
+Shiseido
+Shopee
+ShopeePay
+Siantar Top
+SiCepat
+Sido Muncul
+Siemens
+Signal
+Siladex
+Silverqueen|Silver Queen
+Simmons
+Sinar Dunia|SiDU
+Sinar Mas Agro
+Sinarmas|Sinar Mas
+Singapore Airlines
+Singha
+Singtel
+Skechers
+SK-II|SK2
+Skintific
+Skippy
+Skittles
+Skoda|Škoda
+Skullcandy
+Skype
+Skyworth
+Slack
+Smart
+Smartfren
+Smarties
+SmartWater|Smartwater
+Smirnoff
+Smithfield
+Smucker's|Smuckers
+Snapchat
+Snapdragon
+Snapple
+Snickers
+Snowman
+Sociolla
+Soffell
+Sofitel
+Softex
+Sogo
+So Good
+Soju Jinro|Jinro
+So Klin|Soklin
+Solaria
+Some By Mi
+Somethinc
+So Nice
+Sony
+Sophie Martin|Sophie Paris
+Sorella
+SoundCloud
+Sour Sally
+Southwest
+Sozzis
+SpaceX
+Spalding
+Spam
+Specialized
+Specs
+Speedo
+Sports Direct
+Sport Station
+Spotify
+Spring Air
+Sprite
+Square Enix
+Sriracha|Huy Fong
+Sriwijaya Air
+Stabilo
+Staedtler
+Standard Chartered
+Standard|Pulpen Standard
+Stanley
+Starbucks
+Starlink
+Steam|Valve
+Steelcase
+Stella
+Stella Artois
+Stella McCartney
+Stockbit
+Stone Island
+Stradivarius
+St. Regis|St Regis
+Stripe
+Studio Ghibli|Ghibli
+Stussy|Stüssy
+Suavecito
+Subaru
+Subway
+Sugar Group
+Sugus
+Sukiya
+Sulwhasoo
+Summarecon
+Summarecon Mall
+SunCo
+Sunkist
+Sunlight
+Sunny Gold
+Sunsilk
+Super Air Jet
+Superco
+Superdry
+Superindo|Super Indo
+Supermi
+Super Pell|Superpell
+Superstar
+Supreme
+Surf
+Surface
+Sushi Tei
+Sutra
+Suunto
+Suzuki
+Swarovski
+Swatch
+Sweety
+Swiss Army|Victorinox
+Swiss-Belhotel|Swissbel
+SYM
+Syngenta
+Tabasco
+Taco Bell
+Tag Heuer
+Taman Safari
+Tamiya
+Tango
+Tango Wafer
+Tank
+Tanqueray
+Taobao
+Tao Kae Noi
+Target
+Taro
+Tata
+TaylorMade|Taylor Made
+TCL
+Tebs
+Technogym
+Tecno
+Teh Botol|Teh Botol Sosro|Sosro
+Teh Gelas
+Teh Javana|Javana
+Teh Kotak
+Teh Pucuk|Teh Pucuk Harum
+Teh Tjap Botol|Tjap Botol
+Tekiro
+Telegram
+Telkomsel
+Telkomsigma
+Telkom|Telkom Indonesia
+Tempo
+Temu
+Tencent
+Tesco
+Tesla
+Tessa
+Texas Chicken|Church's
+Thai Airways
+Thanksinsomnia
+The Body Shop|Body Shop
+The Guardian
+The New York Times|New York Times|NYT
+The North Face|North Face
+The Ordinary
+ThinkPad
+Threads
+Tianshi|Tiens
+Tic Tac
+Tidal
+Tide
+Tiffany|Tiffany & Co
+Tiger
+Tiger Sugar
+Tiket.com|Tiket
+TIKI
+TikTok
+Timberland
+Time
+Timezone
+Tim Hortons
+Timor
+Tim Tam
+Tipp-Ex|Tipp Ex
+Tissot
+Titleist
+Tmall
+T-Mobile|T Mobile
+TNT
+Toblerone
+Toei|Toei Animation
+Tohato
+Tokopedia
+Tolak Angin
+Tom Ford
+Tomica
+Tommee Tippee
+Tommy Hilfiger
+Tomoro|Tomoro Coffee
+Tong Tji
+Too Faced
+Top
+Top Coffee
+Topshop
+Torabika
+Tory Burch
+Toshiba
+Tostitos
+Total|TotalEnergies
+Toto
+Tous Les Jours
+Toyota
+Trans7|Trans 7
+Transjakarta
+Transmart
+TransNusa
+Trans Studio
+Trans TV
+Transvision
+Traveloka
+Trek
+Tresemme|TRESemmé
+Tribun|Tribunnews
+Trident
+Tri|Three
+Triumph
+Trivago
+Tropical
+Tropicana
+True Religion
+Tsingtao
+Tudor
+Tumi
+Tune Hotel
+Tunjungan Plaza
+Tupperware
+Turkish Airlines
+TVOne|TV One
+TVS
+Twinings
+Twister
+Twitter
+Twix
+Tyson
+Uber
+Ubisoft
+UBS
+Ubuntu
+Uchida
+UD Trucks
+Ugreen
+Ultrajaya
+Ultra Milk|Ultra
+Umbro
+Under Armour
+Uni Charm
+Unilever
+UnionPay
+Uniqlo
+United Airlines
+United Bike|United
+Universal
+Universal Studios
+Uno
+UOB
+Uppercut Deluxe|Uppercut
+UPS
+Urban Decay
+Uticon
+Valentino
+Valvoline
+Van Cleef & Arpels|Van Cleef
+Van Houten
+Vans
+Vape
+Vaseline
+Vauxhall
+Venmo
+Ventela
+Verizon
+Versace
+Vespa|Piaggio
+Veuve Clicquot
+Viar
+Vicks
+Victor
+Victoria's Secret|Victorias Secret
+Vidio
+Vinfast|VinFast
+Visa
+Visine
+Vit
+Vitaminwater|Vitamin Water
+Viu
+Viva
+Vivan
+Vivo
+Vivo Energy
+Vixal
+Vodafone
+Vogue
+Volkswagen|VW
+Volta
+Volvic
+Volvo
+Wacoal
+Wahana
+Walls|Wall's
+Walmart
+Want Want
+Wardah
+Warner Bros|Warner Brothers
+Washington Post
+Watsons
+Waze
+WeChat
+Welch's|Welchs
+Wells Fargo
+Wendy's|Wendys
+Werther's|Werthers
+Western Digital
+Western Union
+Westin
+Wet n Wild
+WeTV
+WhatsApp
+Whirlpool
+Whisper
+Whitelab
+Whiz
+Whole Foods
+W Hotels
+Wikipedia
+Wilmar
+Wilson
+Wimcycle
+Windows
+Wings Air
+Wings Food|Wings
+Wings Glico
+Wingstop
+Wipol
+Wismilak
+Wispa
+Wonokoyo
+Woods
+Wrangler
+Wrigley's|Wrigley
+Wuling
+Wyndham
+Xbox
+Xiaomi
+Xing Fu Tang
+XL|XL Axiata
+Xpeng
+Yahoo
+Yakult
+Yamaha
+Yandex
+Yan Yan
+Yeo's|Yeos
+Yokohama
+Yomart
+Yonex
+Yongki Komaladi
+Yoshinoya
+YouTube
+Y.O.U|YOU Beauty
+Yuasa
+Yupi
+Zalora
+Zara
+Zest
+Zinc
+Zoom
+Zotac
+Zwitsal
+`,
 };
