@@ -157,7 +157,7 @@ const dur = ms => S.anim ? ms / mult() : 0;
 
 // ======================= ASET =======================
 const IMG = {};
-for (const [k, f] of Object.entries({ menu: 'menu.jpg', deal: 'deal.jpg', dealDomino: 'deal_domino.jpg', dealLudo: 'deal_ludo.jpg', dealScatter: 'deal_scatter_v2.jpg', dealCapital: 'deal_capital_v2.jpg', capCenter: 'capital_center.jpg', dealSnake: 'deal_snake.jpg', logo: 'logo.png', win: 'win.png', lose: 'lose.png' })) {
+for (const [k, f] of Object.entries({ menu: 'menu.jpg', deal: 'deal.jpg', dealDomino: 'deal_domino.jpg', dealLudo: 'deal_ludo.jpg', dealScatter: 'deal_scatter_v2.jpg', dealSnake: 'deal_snake.jpg', logo: 'logo.png', win: 'win.png', lose: 'lose.png' })) {
   const im = new Image(); im.src = 'assets/img/' + f; IMG[k] = im;
 }
 const SND = {};
@@ -596,7 +596,7 @@ function endGame() {
 function layoutHand() {
   if (ST.mode === 'capsa' || ST.mode === 'warzone') { capLayout(); return; }
   if (ST.mode === 'domino') { domLayout(); return; }
-  if (ST.mode === 'ludo' || ST.mode === 'scatter' || ST.mode === 'snake' || ST.mode === 'capital') { ST.hand = []; return; }
+  if (ST.mode === 'ludo' || ST.mode === 'scatter' || ST.mode === 'snake' || ST.mode === 'chess') { ST.hand = []; return; }
   const old = {}; for (const h of ST.hand) old[cardKey(h.c)] = h.off;
   ST.hand = [];
   if (!ST.players.length) return;
@@ -984,7 +984,7 @@ function menuNew(sel = 0) {
     { lab: () => t('g_scat'), act: () => scatSetup(), style: 'main', row: 2, col: 1 },
     { lab: () => t('g_capsa'), act: () => gameSetup('capsa'), style: 'main', row: 1 },
     { lab: () => t('g_warzone'), act: () => gameSetup('warzone'), style: 'main', row: 2 },
-    { lab: () => t('g_capital'), act: () => gameSetup('capital'), style: 'main', row: 3 },
+    { lab: () => t('g_chess'), act: () => gameSetup('chess'), style: 'main', row: 3 },
     { lab: () => t('g_snake'), act: () => gameSetup('snake'), style: 'main', row: 3, col: 1 },
     { lab: () => t('back'), act: () => menuMain(0), style: 'back', corner: true, row: 4 },
   ], sel);
@@ -1030,9 +1030,10 @@ function menuPlayers(mode) {
 }
 // Board pengaturan (mirip Scattergories): pilih jumlah pemain & ronde di satu board, lalu MULAI
 function gameSetup(mode) {
+  if (mode === 'chess') { chessSetup(); return; }
   let C = { n: 2, rounds: 3 };
   try { C = Object.assign(C, JSON.parse(localStorage.getItem('sevenScop.setup.' + mode) || '{}')); } catch (e) { }
-  const maxN = mode === 'ludo' ? 6 : 4, ludo = mode === 'ludo' || mode === 'snake' || mode === 'capital';   // Ludo & Snakes & Ladders: tanpa ronde
+  const maxN = mode === 'ludo' ? 6 : 4, ludo = mode === 'ludo' || mode === 'snake';   // Ludo & Snakes & Ladders: tanpa ronde
   if (C.n > maxN) C.n = 2;
   UI.screen = 'scat';
   netEl.classList.remove('hidden'); netBox.classList.remove('wide'); netBox.classList.add('setup');
@@ -1054,6 +1055,36 @@ function gameSetup(mode) {
     netHide();
     if (ludo) fadeSwap(() => { ST.mode = mode; if (typeof matchStop === 'function') { matchStop(); MATCH.done = false; } showDeal(C.n); });
     else fadeSwap(() => { ST.mode = mode; matchBegin(C.rounds, C.n); showDeal(C.n); });
+  };
+}
+// board pengaturan Catur: lawan (PC / 2 pemain), level PC, warna kamu
+function chessSetup() {
+  let C = { vs: 'pc', level: 1, color: 'w' };
+  try { C = Object.assign(C, JSON.parse(localStorage.getItem('sevenScop.setup.chess') || '{}')); } catch (e) { }
+  UI.screen = 'scat';
+  netEl.classList.remove('hidden'); netBox.classList.remove('wide'); netBox.classList.add('setup');
+  const pick = (id, key, items) => `<div class="onpick" id="${id}" data-k="${key}">${items.map(([v, lab]) => `<button class="tb ${String(C[key]) === String(v) ? 'yel' : 'off'}" data-v="${v}">${lab}</button>`).join('')}</div>`;
+  netBox.innerHTML = `
+    <h2>${t('g_chess')}</h2>
+    <div class="onrow"><span>${t('ch_vs')}</span>${pick('gsVs', 'vs', [['pc', t('ch_pc')], ['2p', t('ch_2p')]])}</div>
+    <div class="onrow chpc"><span>${t('ch_lvl')}</span>${pick('gsLv', 'level', [[0, t('ch_easy')], [1, t('ch_mid')], [2, t('ch_hard')]])}</div>
+    <div class="onrow chpc"><span>${t('ch_color')}</span>${pick('gsCol', 'color', [['w', t('ch_white')], ['b', t('ch_black')], ['r', t('ch_rand')]])}</div>
+    <div class="onbtns"><button class="tb pink" id="gsCancel">${t('on_cancel')}</button><button class="tb green" id="gsGo">${t('sc_start')}</button></div>`;
+  const q = x => netBox.querySelector(x);
+  const dim = () => netBox.querySelectorAll('.chpc').forEach(r => r.classList.toggle('dis', C.vs === '2p'));
+  netBox.querySelectorAll('.onpick').forEach(el => el.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const k = el.dataset.k; if (k !== 'vs' && C.vs === '2p') return;
+    C[k] = k === 'level' ? +b.dataset.v : b.dataset.v;
+    el.querySelectorAll('button').forEach(x => x.className = 'tb ' + (x === b ? 'yel' : 'off'));
+    dim();
+  }));
+  dim();
+  q('#gsCancel').onclick = () => netHide();
+  q('#gsGo').onclick = () => {
+    try { localStorage.setItem('sevenScop.setup.chess', JSON.stringify(C)); } catch (e) { }
+    CH_CFG = Object.assign({}, C);
+    netHide();
+    fadeSwap(() => { ST.mode = 'chess'; if (typeof matchStop === 'function') { matchStop(); MATCH.done = false; } showDeal(2); });
   };
 }
 function menuOptions(sel = 0) {
@@ -1178,7 +1209,7 @@ function showDeal(n) {
   ST.active = false; ST.busy = false; ST.dialog = null; ST.overlay = null; ST.fly = null; ST.fx = []; ST.comics = [];
   ST.dealN = n; ST.scene = 'deal'; ST.dealT0 = now(); ST.dealTok++;
   // Ludo tidak punya kartu: tombol sort disembunyikan
-  document.querySelectorAll('#btns [data-act=sortSuit],#btns [data-act=sortRank]').forEach(b => b.style.display = (ST.mode === 'ludo' || ST.mode === 'scatter' || ST.mode === 'snake' || ST.mode === 'capital') ? 'none' : '');
+  document.querySelectorAll('#btns [data-act=sortSuit],#btns [data-act=sortRank]').forEach(b => b.style.display = (ST.mode === 'ludo' || ST.mode === 'scatter' || ST.mode === 'snake' || ST.mode === 'chess') ? 'none' : '');
   topbar.classList.add('hidden'); logEl.classList.add('hidden');
   const tok = ST.dealTok;
   setTimeout(() => { if (tok === ST.dealTok && ST.scene === 'deal') dealFinish(); }, DEAL_MS);
@@ -1195,7 +1226,7 @@ function dealFinish() {
     else if (ST.mode === 'domino') domStart(ST.dealN);
     else if (ST.mode === 'ludo') ludoStart(ST.dealN);
     else if (ST.mode === 'snake') snakeStart(ST.dealN);
-    else if (ST.mode === 'capital') capitalStart(ST.dealN);
+    else if (ST.mode === 'chess') chessStart();
     else if (ST.mode === 'scatter') scatStart(ST.dealN);
     else startGame(ST.dealN);
   });
@@ -1207,7 +1238,6 @@ function drawDeal() {
   if (ludo && imgReady(IMG.dealLudo)) drawCoverImage(IMG.dealLudo, 0);          // rata atas: topi tidak terpotong
   else if (ST.mode === 'scatter' && imgReady(IMG.dealScatter)) drawCoverImage(IMG.dealScatter, 0.15);   // Scattergories: gambar sendiri
   else if (ST.mode === 'snake' && imgReady(IMG.dealSnake)) drawCoverImage(IMG.dealSnake, 0.15);          // Snakes & Ladders: gambar sendiri
-  else if (ST.mode === 'capital' && imgReady(IMG.dealCapital)) drawCoverImage(IMG.dealCapital, COMPACT ? 0.3 : 0);   // Capitalism: HP sedikit lebih ke bawah, topi tetap utuh
   else drawCoverImage(domino && imgReady(IMG.dealDomino) ? IMG.dealDomino : IMG.deal, domino ? 0.45 : 1 / 3);
   screenTransform();
   const el = (now() - ST.dealT0) / 1000, r = COMPACT ? 22 : 30, lw = COMPACT ? 6 : 8;
@@ -1429,7 +1459,7 @@ cv.addEventListener('pointerdown', e => {
   if (ST.mode === 'domino') { domPointer(x, y, e); return; }
   if (ST.mode === 'ludo') { ludPointer(x, y, e); return; }
   if (ST.mode === 'snake') { snPointer(x, y, e); return; }
-  if (ST.mode === 'capital') { kaPointer(x, y, e); return; }
+  if (ST.mode === 'chess') { chPointer(x, y, e); return; }
   if (ST.mode === 'scatter') return;
   for (let i = ST.hand.length - 1; i >= 0; i--) {
     const h = ST.hand[i];
@@ -1482,7 +1512,6 @@ window.addEventListener('keydown', e => {
   if (ST.overlay && (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ')) { closeOverlay(); return; }
   if (ST.mode === 'ludo' && !ST.overlay && ST.scene === 'game' && ludKey(e)) { e.preventDefault(); return; }
   if (ST.mode === 'snake' && !ST.overlay && ST.scene === 'game' && snKey(e)) { e.preventDefault(); return; }
-  if (ST.mode === 'capital' && !ST.overlay && ST.scene === 'game' && kaKey(e)) { e.preventDefault(); return; }
   if (ST.mode === 'scatter' && !ST.overlay && !ST.dialog && ST.scene === 'game') { if (scatKey(e)) e.preventDefault(); if (e.key !== 'Escape') return; }
   if ((ST.mode === 'capsa' || ST.mode === 'warzone') && !ST.overlay) {
     if (e.key === 'Enter') { capHumanPlay(); return; }
@@ -1503,7 +1532,7 @@ function frame() {
   else if (ST.mode === 'domino') drawDominoGame(dtf);
   else if (ST.mode === 'ludo') drawLudoGame(dtf);
   else if (ST.mode === 'snake') drawSnakeGame(dtf);
-  else if (ST.mode === 'capital') drawCapitalGame(dtf);
+  else if (ST.mode === 'chess') drawChessGame(dtf);
   else if (ST.mode === 'scatter') drawScatGame(dtf);
   else drawGame(dtf);
   if (ST.scene === 'game') { drawDealFx(); if (typeof drawEmotes === 'function') drawEmotes(); drawBanner(); }

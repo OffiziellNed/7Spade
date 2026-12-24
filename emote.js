@@ -39,7 +39,7 @@ function emoPlace() {
   const show = ST.scene === 'game' && ST.players.length > 0 && ST.mode !== 'scatter';
   emoBtn.classList.toggle('hidden', !show);
   if (!show) { emoBar.classList.add('hidden'); return; }
-  const bx = (ST.mode === 'ludo' || ST.mode === 'snake' || ST.mode === 'capital') ? LUD_LEFT[0] : HAND_BOX[0];               // Ludo: panel PEMAIN bisa bergeser
+  const bx = (ST.mode === 'ludo' || ST.mode === 'snake' || ST.mode === 'chess') ? LUD_LEFT[0] : HAND_BOX[0];               // Ludo: panel PEMAIN bisa bergeser
   const [x, y] = toCss(bx + 16, HAND_BOX[3] - 14), sz = Math.max(34, 54 * view.s);
   Object.assign(emoBtn.style, { left: x + 'px', top: (y - sz) + 'px', width: sz + 'px', height: sz + 'px', fontSize: (sz * 0.55) + 'px' });
   // pilihan emoticon: kolom tegak di KIRI panel "Kartu Kamu", rata bawah dengan tombolnya
@@ -68,13 +68,13 @@ const EMO_SC = 1.05;                                                   // ukuran
 function emoBeside(name, cx, cy, size) { return [cx - measure(name, size) / 2 - 70 * EMO_SC, cy, EMO_SC, 'r']; }
 function emoPos(l) {
   const m = ST.mode;
-  if (l === 0 && ST.mode !== 'ludo' && ST.mode !== 'snake' && ST.mode !== 'capital') return [YOU_X - 68 * EMO_SC, (ST.youY || 556) - 3, EMO_SC, 'r'];                         // kiri tulisan "KARTU KAMU"
+  if (l === 0 && ST.mode !== 'ludo' && ST.mode !== 'snake' && ST.mode !== 'chess') return [YOU_X - 68 * EMO_SC, (ST.youY || 556) - 3, EMO_SC, 'r'];                         // kiri tulisan "KARTU KAMU"
   const nm = ST.players[l].name + (ST.active && ST.current === l ? '▶ ' : '');
   if (m === 'seven') { const [sx, y, h] = sevenSeat(l), c = h < 130; return emoBeside(nm, sx, y - h / 2 + 4 + (c ? 16 : 20), c ? 14 : 16); }
   if (m === 'domino') { const b = domOppBox(l); return emoBeside(nm, (b[0] + b[2]) / 2, b[1] + 42, 17); }
   if (m === 'ludo') return ludEmoPos(l);
   if (m === 'snake') return snEmoPos(l);
-  if (m === 'capital') return kaEmoPos(l);
+  if (m === 'chess') return chEmoPos(l);
   const s = capSeat(l);                                                  // capsa & war zone
   if (s[1] > 150) return [s[0], s[1] - 50 - 72 * EMO_SC, EMO_SC, 'd'];    // kursi kiri/kanan: di atas nama
   return emoBeside(nm, s[0], s[1] - 50, 16);                             // kursi seberang: di samping nama
@@ -157,7 +157,7 @@ document.body.appendChild(scoreSide);
 let scoreSig = '';
 function scorePlace() {
   const online = typeof NET !== 'undefined' && NET.on && NET.seats.length > 0, offline = MATCH.on || MATCH.done;
-  const show = ST.scene === 'game' && ST.mode !== 'ludo' && ST.mode !== 'snake' && ST.mode !== 'capital' && ST.mode !== 'scatter' && (online || (offline && ST.players.length > 0));
+  const show = ST.scene === 'game' && ST.mode !== 'ludo' && ST.mode !== 'snake' && ST.mode !== 'chess' && ST.mode !== 'scatter' && (online || (offline && ST.players.length > 0));
   scoreSide.classList.toggle('hidden', !show);
   if (!show) return;
   const [x1, y1] = toCss(RIGHT_BOX[2] + 14, 96), [, y2] = toCss(0, HAND_BOX[3]);

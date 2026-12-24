@@ -2,7 +2,7 @@
  * Mode online (Supabase) tetap butuh internet.
  * Naikkan VERSION setiap kali daftar file berubah supaya cache lama dibuang.
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'sevenscop-' + VERSION;
 const FILES = [
 "/",
@@ -13,7 +13,7 @@ const FILES = [
 "domino.js",
 "ludo.js",
 "snake.js",
-"capital.js",
+"chess.js",
 "scatter_words.js",
 "net.js",
 "scatter.js",
@@ -28,9 +28,7 @@ const FILES = [
 "assets/snd/win.mp3",
 "assets/snd/yes.mp3",
 "assets/img/apple-touch-icon.png",
-"assets/img/capital_center.jpg",
 "assets/img/deal.jpg",
-"assets/img/deal_capital_v2.jpg",
 "assets/img/deal_domino.jpg",
 "assets/img/deal_ludo.jpg",
 "assets/img/deal_scatter_v2.jpg",

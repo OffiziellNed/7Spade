@@ -747,7 +747,7 @@ ludTimer.innerHTML = '<div class="lthead"></div><div class="ltval">00:00</div>';
 document.body.appendChild(ludTimer);
 let LUD_TIMER_IN = false;
 function ludTimerPlace() {
-  const show = ST.scene === 'game' && (ST.mode === 'ludo' || ST.mode === 'snake' || ST.mode === 'capital') && ST.players.length > 0 && !!LUD.t0;
+  const show = ST.scene === 'game' && (ST.mode === 'ludo' || ST.mode === 'snake' || ST.mode === 'chess') && ST.players.length > 0 && !!LUD.t0;
   LUD_TIMER_IN = false;
   if (!show) { ludTimer.classList.add('hidden'); return; }
   const [x1, y1] = toCss(LUD_RIGHT[2] + 16, LUD_RIGHT[1] + 8);
